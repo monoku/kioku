@@ -11,7 +11,7 @@ Machine
               refreshes the brains
   completion  prints your shell's completion script, which setup makes the shell source
   config      lists, reads and sets the machine's preferences, the owners it trusts and its team
-  plugin      install or uninstall a host's integration (2 verbs)
+  plugin      install or uninstall a host's integration (4 verbs)
 
 In a project folder
   init        links a project folder to its project brain, cloned from an address or made by name;
@@ -40,7 +40,7 @@ Machine
               refreshes the brains
   completion  prints your shell's completion script, which setup makes the shell source
   config      lists, reads and sets the machine's preferences, the owners it trusts and its team
-  plugin      install or uninstall a host's integration (2 verbs)
+  plugin      install or uninstall a host's integration (4 verbs)
 
 In a project folder
   init        links a project folder to its project brain, cloned from an address or made by name;
@@ -69,7 +69,7 @@ Machine
               refreshes the brains
   completion  prints your shell's completion script, which setup makes the shell source
   config      lists, reads and sets the machine's preferences, the owners it trusts and its team
-  plugin      install or uninstall a host's integration (2 verbs)
+  plugin      install or uninstall a host's integration (4 verbs)
 
 In a project folder
   init        links a project folder to its project brain, cloned from an address or made by name;
@@ -158,6 +158,10 @@ Install or uninstall a host's integration.
   claude-code install    adds Claude Code's integration as a plugin, with Claude Code's own
                          commands; asks first
   claude-code uninstall  removes that plugin and its marketplace
+  codex install          adds Kioku's hooks, rules file and skill to Codex's configuration, beside
+                         what it holds; asks first
+  codex uninstall        takes those three out, and leaves the rest of Codex's configuration as it
+                         is
 
 kioku help plugin <verb> shows one.
 
@@ -234,6 +238,10 @@ Install or uninstall a host's integration.
   claude-code install    adds Claude Code's integration as a plugin, with Claude Code's own
                          commands; asks first
   claude-code uninstall  removes that plugin and its marketplace
+  codex install          adds Kioku's hooks, rules file and skill to Codex's configuration, beside
+                         what it holds; asks first
+  codex uninstall        takes those three out, and leaves the rest of Codex's configuration as it
+                         is
 
 kioku help plugin <verb> shows one.
 
@@ -296,6 +304,22 @@ Removes that plugin and its marketplace.
 
 More in the reference, under `kioku plugin claude-code uninstall`:
 https://github.com/monoku/kioku/blob/main/docs/reference/cli.md#kioku-plugin-claude-code-uninstall
+
+$ kioku help plugin codex install
+kioku plugin codex install [--dry-run]
+
+Adds Kioku's hooks, rules file and skill to Codex's configuration, beside what it holds; asks first.
+
+More in the reference, under `kioku plugin codex install`:
+https://github.com/monoku/kioku/blob/main/docs/reference/cli.md#kioku-plugin-codex-install
+
+$ kioku help plugin codex uninstall
+kioku plugin codex uninstall [--dry-run]
+
+Takes those three out, and leaves the rest of Codex's configuration as it is.
+
+More in the reference, under `kioku plugin codex uninstall`:
+https://github.com/monoku/kioku/blob/main/docs/reference/cli.md#kioku-plugin-codex-uninstall
 
 $ kioku help config
 kioku config

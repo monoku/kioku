@@ -42,7 +42,12 @@ test("the groups are the first words of the verbs in two or more, and the first-
   const firsts = new Set(VERB_NAMES.filter((n) => n.includes(" ")).map((n) => n.split(" ")[0]!));
   assert.deepEqual([...firsts].sort(), [...GROUPS].sort());
   assert.deepEqual(Object.keys(commands).sort(), [...topLevel(), "hook"].sort());
-  assert.deepEqual(groupVerbs("plugin"), ["claude-code install", "claude-code uninstall"]);
+  assert.deepEqual(groupVerbs("plugin"), [
+    "claude-code install",
+    "claude-code uninstall",
+    "codex install",
+    "codex uninstall",
+  ]);
   assert.ok(groupVerbs("page").includes("save"));
 });
 

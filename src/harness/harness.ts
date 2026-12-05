@@ -75,6 +75,11 @@ export interface Integration {
     /** Where the host has the plugin's marketplace from; undefined when it has none. */
     marketplace: () => MarketplaceSource | undefined;
   };
+  /**
+   * Where the host holds the integration as files of its configuration and no plugin (§6.2): whether each is in place
+   * and this tool's, given the folder beside the tool, as one line of `doctor`.
+   */
+  held?: (pluginFolder: string | undefined) => HostCheck;
 }
 
 /** Where a host has the plugin's marketplace from: a folder, read in place (§6.2), a GitHub repository, or else. */

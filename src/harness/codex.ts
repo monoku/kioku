@@ -1,7 +1,7 @@
-import { existsSync, readFileSync } from "node:fs";
-import { join } from "node:path";
+import { existsSync } from "node:fs";
 import { installDirs, onPath, whichOnPath } from "../core/setup/install.ts";
-import type { Harness, HookAnswer, ToolPath } from "./harness.ts";
+import { codexConfigDir, codexHeld, codexHooksInstalled } from "./codex-integration.ts";
+import type { Harness, HookAnswer, HostCheck, ToolPath } from "./harness.ts";
 import {
   parseNamespaceAdd,
   parsePreCompact,
@@ -16,17 +16,6 @@ import {
   subagentContextAnswer,
   toolContextAnswer,
 } from "./hook-json.ts";
-
-/** Where Codex keeps its configuration: `CODEX_HOME`, else `~/.codex`. */
-export const codexConfigDir = (home: string, env: NodeJS.ProcessEnv): string =>
-  env.CODEX_HOME?.trim() || join(home, ".codex");
-
-/** The file Codex reads the person's hooks from (§6.2). */
-export const codexHooksPath = (home: string, env: NodeJS.ProcessEnv): string =>
-  join(codexConfigDir(home, env), "hooks.json");
-
-/** What a hook of Kioku's is known by in Codex's hooks file: the host it names to the tool. */
-export const CODEX_HOST_FLAG = "--host codex";
 
 /** The tool Codex changes files with: one patch, naming each file it adds, updates, deletes or moves. */
 const PATCH_TOOL = "apply_patch";
@@ -64,13 +53,27 @@ function onItsLine<A extends HookAnswer | undefined>(answer: A): A {
   return { ...answer, data: { ...data, systemMessage: data.systemMessage.replace(/^\n/, "") } };
 }
 
-/** Whether Codex's hooks file holds hooks of Kioku's. */
-function hooksInstalled(home: string, env: NodeJS.ProcessEnv): boolean {
-  try {
-    return readFileSync(codexHooksPath(home, env), "utf8").includes(CODEX_HOST_FLAG);
-  } catch {
-    return false;
-  }
+/** The line of `doctor` for what Codex holds of Kioku (§6.2): its hooks, its rules file and its skill's link. */
+function heldCheck(configDir: string, person: string, pluginFolder: string | undefined): HostCheck {
+  const held = codexHeld({ configDir, person, pluginFolder });
+  const name = "Codex integration";
+  const words = { hooks: "the hooks", rules: "the rules file", skill: "the skill's link" } as const;
+  const parts = Object.keys(words) as (keyof typeof words)[];
+  const absent = parts.filter((p) => held[p] === "absent").map((p) => words[p]);
+  const other = parts.filter((p) => held[p] === "other").map((p) => words[p]);
+  if (absent.length === 0 && other.length === 0)
+    return { name, ok: true, detail: `Kioku's hooks, rules file and skill are in place for Codex, in ${configDir}` };
+  const list = (items: string[]): string => items.join(items.length > 2 ? ", " : " and ");
+  const detail = [
+    ...(absent.length > 0 ? [`${list(absent)} of Kioku's ${absent.length > 1 ? "are" : "is"} not in place`] : []),
+    ...(other.length > 0 ? [`${list(other)} ${other.length > 1 ? "are" : "is"} not this version's`] : []),
+  ].join(", and ");
+  return {
+    name,
+    ok: false,
+    detail: `Codex holds Kioku in part: ${detail}`,
+    fix: "kioku plugin codex install puts in place what is not",
+  };
 }
 
 /**
@@ -109,11 +112,12 @@ export function codex(home: string, env: NodeJS.ProcessEnv): Harness {
     integration: {
       found: () => whichOnPath("codex", env) !== undefined || existsSync(codexConfigDir(home, env)),
       plugin: {
-        installed: () => hooksInstalled(home, env),
+        installed: () => codexHooksInstalled(codexConfigDir(home, env)),
         // The hooks call the tool and the skill is a link to the tool's: no version apart from the tool's (§6.2).
         version: () => undefined,
         marketplace: () => undefined,
       },
+      held: (pluginFolder) => heldCheck(codexConfigDir(home, env), home, pluginFolder),
     },
     checks: () => [],
   };

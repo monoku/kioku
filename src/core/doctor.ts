@@ -9,7 +9,7 @@ import { readFolderConfig } from "./config/folder-config.ts";
 import { configPath, readMachineConfig, mutes, remindsUnpublished, type MachineConfig } from "./config/machine.ts";
 import { gitQuiet } from "./git.ts";
 import { SCHEMA_VERSION } from "./index/db.ts";
-import { pluginBehind, pluginHarnesses, type Harness, type MarketplaceSource } from "../harness/index.ts";
+import { allHarnesses, pluginBehind, type Harness, type MarketplaceSource } from "../harness/index.ts";
 import {
   currentVersion,
   installDirs,
@@ -392,8 +392,16 @@ function trustCheck(env: DoctorEnv, config: MachineConfig): Check[] {
  */
 function hostChecks(harness: Harness, tool: string, origin: InstallOrigin, folder: string | undefined): Check[] {
   if (!harness.integration.found()) return [];
-  const name = `${harness.name} plugin`;
   const fix = `kioku plugin ${harness.id} install`;
+  // A host that holds the integration as files of its configuration (§6.2) says of them itself.
+  const held = harness.integration.held;
+  if (held !== undefined) {
+    if (!harness.integration.plugin.installed())
+      return [warn(`${harness.name} integration`, `${harness.name} is on this machine and does not use Kioku`, fix)];
+    const c = held(folder);
+    return [c.ok ? ok(c.name, c.detail) : warn(c.name, c.detail, c.fix ?? fix)];
+  }
+  const name = `${harness.name} plugin`;
   const checks: Check[] = [];
   // The plugin follows the tool (§6.2): one older than the tool runs the hooks, mod and skill of that older version.
   const behind = pluginBehind(harness, tool);
@@ -539,7 +547,7 @@ export function runDoctor(env: DoctorEnv): DoctorReport {
     launcherCheck(env),
     ...versionCheck(env),
     updatesCheck(env, config),
-    ...(env.harnesses ?? pluginHarnesses(env.hostHome ?? env.home, env.env ?? {})).flatMap((h) =>
+    ...(env.harnesses ?? allHarnesses(env.hostHome ?? env.home, env.env ?? {})).flatMap((h) =>
       hostChecks(h, env.tool ?? currentVersion(dirsOf(env)) ?? VERSION, env.origin ?? "other", env.pluginFolder),
     ),
   );

@@ -25,6 +25,7 @@
     "lint:fix": "biome check --write .",
     "test": "node scripts/build.mjs && node --test \"tests/**/*.test.ts\"",
     "plugin:hooks": "node scripts/plugin-hooks.mjs",
+    "plugin:skill": "node scripts/codex-skill.mjs",
     "docs:cli": "node scripts/cli-reference.ts",
     "demo": "node scripts/demo/make.ts",
     "dev:claude": "node scripts/dev/claude.ts",

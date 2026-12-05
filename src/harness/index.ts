@@ -38,37 +38,25 @@ const brainFiles: Record<HarnessId, (name: string) => OwnedFile[]> = {
 /** The files an agent host keeps at a brain's root (§2.7): Markdown there that is not a page. */
 export const hostRootFiles = (): string[] => [CLAUDE_MD];
 
-/**
- * The hosts `kioku plugin <host>` puts the integration into, which `doctor` and `setup` speak of (§6.2): Codex's files
- * are not put in place by the tool yet.
- */
-export const PLUGIN_HOSTS = ["claude-code"] as const satisfies readonly HarnessId[];
-export type PluginHost = (typeof PLUGIN_HOSTS)[number];
-
 /** `word` as a host id, or the one refusal for a word that is none. */
-function knownId<Id extends HarnessId>(word: string, hosts: readonly Id[]): Id {
-  if (!(hosts as readonly string[]).includes(word)) {
+function knownId(word: string): HarnessId {
+  if (!(HARNESS_IDS as readonly string[]).includes(word)) {
     throw userError(
-      `unknown host "${word}" (the tool knows ${hosts.join(", ")}; \`claude\` means claude-code)`,
+      `unknown host "${word}" (the tool knows ${HARNESS_IDS.join(", ")}; \`claude\` means claude-code)`,
       "unknown_host",
     );
   }
-  return word as Id;
+  return word as HarnessId;
 }
 
-/** A host of `kioku plugin` as a person types it: its id, or `claude` for Claude Code; anything else is refused. */
-export const pluginHostOf = (word: string): PluginHost =>
-  knownId(word === "claude" ? "claude-code" : word, PLUGIN_HOSTS);
+/** A host id as a person types it: an id, or `claude` for Claude Code; anything else is refused. */
+export const harnessIdOf = (word: string): HarnessId => knownId(word === "claude" ? "claude-code" : word);
 
 export const harnessFor = (id: string, home: string, env: NodeJS.ProcessEnv): Harness =>
-  adapters[knownId(id, HARNESS_IDS)](home, env);
+  adapters[knownId(id)](home, env);
 
 export const allHarnesses = (home: string, env: NodeJS.ProcessEnv): Harness[] =>
   Object.values(adapters).map((make) => make(home, env));
-
-/** The adapters of the hosts `kioku plugin` installs into. */
-export const pluginHarnesses = (home: string, env: NodeJS.ProcessEnv): Harness[] =>
-  PLUGIN_HOSTS.map((id) => adapters[id](home, env));
 
 /** The files every known agent host needs in a brain's folder, relative to it. */
 export const harnessBrainFiles = (name: string): OwnedFile[] =>

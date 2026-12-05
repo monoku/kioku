@@ -61,6 +61,13 @@ finds the launcher by `KIOKU_BIN`, then the `PATH`, then `KIOKU_BIN_DIR` or
 `hooks/register.tsx`, under `modules`, which also serves the commands; the skill
 `skills/kioku/SKILL.md`.
 
+`plugins/codex/` is what Codex is linked to, which is no plugin (spec §6.2):
+its skill, `skills/kioku/SKILL.md`, written from Claude Code's by `pnpm
+plugin:skill` with what differs there, how the tool is called, said once in
+`scripts/codex-skill.mjs`. The release's archive carries it under `codex/`,
+beside the plugin. Codex's hooks and rules are in no file of the repository:
+`kioku plugin codex install` writes them from `src/harness/codex-integration.ts`.
+
 ## The path of one save
 
 1. The agent decides something is worth keeping (spec §1.1) and runs

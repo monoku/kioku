@@ -164,6 +164,40 @@ Removes that plugin and its marketplace.
 Runs `claude plugin uninstall kioku@kioku`, then removes the marketplace; the
 brains and the tool stay. Same rules as `install`.
 
+### `kioku plugin codex install`
+
+```text
+kioku plugin codex install [--dry-run]
+```
+
+Adds Kioku's hooks, rules file and skill to Codex's configuration, beside what it holds; asks first.
+<!-- /generated -->
+
+Codex holds no plugin (spec §6.2). Does what is not done of: adding Kioku's
+hooks to `hooks.json` in Codex's configuration folder (`CODEX_HOME`, else
+`~/.codex`), after what the file holds and moving nothing of it; writing
+`rules/kioku.rules` there; and linking `~/.agents/skills/kioku` to the skill
+beside the tool. A hook of an earlier version is replaced in its place. Asks
+first; `--dry-run` only says. Codex has the person review the hooks when it
+next starts. Errors: `codex_hooks_unreadable` (the hooks file is not JSON of
+the shape Codex reads), `codex_skill_exists` (something that is not Kioku's
+link stands where the skill goes), `plugin_missing` (a tool with no skill
+beside it); each before anything changes. More in
+[Use Kioku with Codex](../how-to/codex.md).
+
+### `kioku plugin codex uninstall`
+
+```text
+kioku plugin codex uninstall [--dry-run]
+```
+
+Takes those three out, and leaves the rest of Codex's configuration as it is.
+<!-- /generated -->
+
+Removes Kioku's hooks from the hooks file, and the file when it holds nothing
+else and is no link; the rules file; and the link, when it is Kioku's. The
+brains and the tool stay. Same rules as `install`.
+
 ### `kioku config`
 
 ```text

@@ -121,6 +121,16 @@ export const SECTIONS = [
       "kioku plugin claude-code uninstall [--dry-run]",
       { "dry-run": bool() },
     ),
+    "plugin codex install": v(
+      "adds Kioku's hooks, rules file and skill to Codex's configuration, beside what it holds; asks first",
+      "kioku plugin codex install [--dry-run]",
+      { "dry-run": bool() },
+    ),
+    "plugin codex uninstall": v(
+      "takes those three out, and leaves the rest of Codex's configuration as it is",
+      "kioku plugin codex uninstall [--dry-run]",
+      { "dry-run": bool() },
+    ),
     config: v(
       "lists, reads and sets the machine's preferences, the owners it trusts and its team",
       ["kioku config", "kioku config get <key>", "kioku config set <key> <value>", "kioku config unset <key>"],
