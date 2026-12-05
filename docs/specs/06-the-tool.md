@@ -299,7 +299,7 @@ installer installed it, or else the command of what installed it (§6.4).
 |---|---|---|
 | Node 24 or later | running the tool | the installer and `doctor` say so and how to install it |
 | git | brains | |
-| Claude Code, or Codex 0.174 or later | the agent integration (§6.2) | the tool works from the terminal; nothing saves on its own |
+| Claude Code, or Codex 0.174 or later | the agent integration (§6.2) | the tool works from the terminal; nothing saves on its own. An older Codex is said by `doctor`, and by `kioku plugin codex install`, which installs all the same |
 | An account on the git host of the shared brains, with access to their repositories | reading and writing published shared brains; none for a brain with no remote or published to a repository on disk; nothing needs GitHub | access is granted by whoever administers the brain's repository |
 
 There is no Kioku account, no service, no token of its own and nothing that
