@@ -6,8 +6,10 @@ The summary of the chain comes in two parts, each injected by a `SessionStart`
 hook of its own, once per session, with no model call: they only read files.
 The host caps what one hook injects at 10,000 characters, and past it keeps a
 short preview and leaves the rest in a file the agent would have to open; so
-each part takes that cap, is never past it, and nothing lowers it. While Kioku
-is on, every session has both. The two hooks run at once and their parts reach
+each part takes that cap, is never past it, and nothing lowers it. Codex's cap
+is its own, lower and counted in tokens, and a hook there may ask for more:
+Kioku's ask for the room a part takes, so the parts are the same in both
+hosts. While Kioku is on, every session has both. The two hooks run at once and their parts reach
 the agent in either order, so each opens with a heading that names it and
 stands alone.
 
@@ -354,7 +356,8 @@ numbers.
 to touch: "fix the failing test" says nothing of the folder the lesson is
 about. So a page of the project brain may say which files it is about
 (`applies_to`, §3.3), and when the agent reads or changes a file one of its
-globs matches, with the host's tools that read or change one file, a
+globs matches, with the host's tools that read or change one file, or in
+Codex a patch, for each file it changes (§6.2), a
 `PreToolUse` hook names the page beside the tool's result: one line, as a
 prompt's recall, under a line that says it was found by the file. The file is
 taken relative to the project folder, the one whose `kioku.yaml` names the
