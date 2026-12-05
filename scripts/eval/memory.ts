@@ -1,6 +1,6 @@
 /**
- * `pnpm eval:memory [-- --host claude-code|codex] [--runs <n>] [--only <id,id>] [--model <m>]`: how often the agent
- * uses the brains on its own. Not a check: a measure, like `pnpm bench`, to judge a change to the summary, the skill or
+ * `pnpm eval:memory [-- --host claude-code|codex] [--runs <n>] [--only <id,id>] [--model <m>] [--effort <level>]`: how
+ * often the agent uses the brains on its own. Not a check: a measure, like `pnpm bench`, to judge a change to the summary, the skill or
  * the hooks against.
  *
  * Each scenario is one prompt, sent with `claude -p` in the demo's code repository (`pnpm demo` makes it), with this
@@ -10,7 +10,8 @@
  * `kioku` alone, let out by its rule, changes anything: the person's own Codex is not written, and what it holds is
  * read as in any session of theirs. The report holds the commands each of its sessions ran, and a run that failed
  * prints them in short. Codex says what a run took in tokens, not in money, and its model is the one the
- * person's Codex is set to unless `--model` names one; `--budget` is Claude Code's alone. The prompts never
+ * person's Codex is set to unless `--model` names one, reasoning as much as that says unless `--effort` names a level
+ * of Codex's (`low`, `medium`, `high`…); `--budget` is Claude Code's alone, and `--effort` Codex's. The prompts never
  * name the memory. What the session did is read from its journal (§4.6), never from the agent's words: a `recall`
  * scenario passes when the agent read the brains past the summary and its answer carries what only a page held; `skill`
  * when it opened the brain's Skill; `save` when it wrote; `quiet` when it wrote nothing. The demo's brains are put back
@@ -141,6 +142,7 @@ const { values } = parseArgs({
     only: { type: "string" },
     host: { type: "string", default: "claude-code" },
     model: { type: "string" },
+    effort: { type: "string" },
     budget: { type: "string", default: "0.30" },
   },
   strict: true,
@@ -354,6 +356,7 @@ function runCodex(prompt: string, session: { args: string[]; env: NodeJS.Process
       "--ephemeral",
       ...session.args,
       ...(model === undefined ? [] : ["--model", model]),
+      ...(values.effort === undefined ? [] : ["-c", `model_reasoning_effort=${JSON.stringify(values.effort)}`]),
       prompt,
     ],
     { ...SPAWN, cwd: app, env: session.env, stdio: ["ignore", "pipe", "pipe"] },
@@ -464,10 +467,16 @@ const tokens =
         }),
         { input: 0, cached: 0, output: 0 },
       );
-console.log(`${host}, model ${model ?? "the one Codex is set to"}, ${results.length} runs, ${took(cost, tokens)}`);
+const effort = codex === undefined || values.effort === undefined ? "" : `, effort ${values.effort}`;
+console.log(
+  `${host}, model ${model ?? "the one Codex is set to"}${effort}, ${results.length} runs, ${took(cost, tokens)}`,
+);
 
 const report = join(out, "eval");
 mkdirSync(report, { recursive: true });
 const file = join(report, `memory-${new Date().toISOString().replace(/[:.]/g, "-")}.json`);
-writeFileSync(file, `${JSON.stringify({ host, model: model ?? null, results }, null, 2)}\n`);
+writeFileSync(
+  file,
+  `${JSON.stringify({ host, model: model ?? null, effort: values.effort ?? null, results }, null, 2)}\n`,
+);
 console.log(`report: ${file}`);
