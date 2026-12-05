@@ -6,6 +6,11 @@ What changed in each version of Kioku. What is true now is in the
 
 ## Unreleased
 
+- **The Codex guide says that saving on its own moves with the model's
+  effort.** Measured on the demo: at the effort Codex came set to, the agent
+  saved what was said in passing in 9 of 15 sessions; with
+  `model_reasoning_effort = "high"`, in 15 of 15, and still in none where
+  nothing is worth saving.
 - **A namespace given as a page's folder is read as the namespace.** An agent
   that sees a page at `knowledge/app/api/decisions/…` often gives
   `--namespace knowledge/app/api/decisions`, which was refused as unknown and
