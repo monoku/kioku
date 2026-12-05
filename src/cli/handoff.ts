@@ -13,6 +13,7 @@ import {
 } from "../core/handoff.ts";
 import { parseVerb } from "./args.ts";
 import type { Handler } from "./run.ts";
+import { stdinBody } from "./writing.ts";
 
 /** The pages a handoff names, for a person: what the session that left it wrote and opened. */
 const pagesText = (pages: HandoffPage[] | undefined): string =>
@@ -37,7 +38,7 @@ export const runHandoff: Handler = async (args, ctx) => {
   if (what === "set") {
     if (values.branch !== undefined)
       throw userError("a handoff is left for the branch the folder is on; --branch is for show and clear", "usage");
-    const left = setHandoff(ctx.home, here, await ctx.stdin(), ctx.now());
+    const left = setHandoff(ctx.home, here, await stdinBody(ctx, values), ctx.now());
     return {
       data: { status: "done", folder: here.folder, branch: here.branch ?? null, at: left.at },
       text: `Left the handoff of ${where(here)}.`,

@@ -152,7 +152,10 @@ export function handoffsElsewhere(home: string, place: Place, now: Date): { bran
 export function setHandoff(home: string, place: Place, text: string, now: Date): Handoff {
   const clean = text.replace(/\r\n?/g, "\n").trim();
   if (clean === "")
-    throw userError("the handoff comes on stdin: where the work stands, what comes next", "handoff_empty");
+    throw userError(
+      "the handoff comes on stdin, or in --body or --body-file: where the work stands, what comes next",
+      "handoff_empty",
+    );
   if (clean.length > HANDOFF_MAX)
     throw userError(
       `a handoff is ${HANDOFF_MAX} characters at most, and this is ${clean.length}: say what it takes to go on, not all that was done`,

@@ -364,3 +364,10 @@ test("each folder has a file of its own, and one nobody wrote for thirty days is
     await handoff(w, "clear");
     assert.ok(!existsSync(dir));
   }));
+
+test("a handoff's text comes in --body as it does on stdin (§6.1)", () =>
+  world(async (w) => {
+    const set = await w.kioku(["handoff", "set", "--body", NOTE], { stdin: "Not this one." });
+    assert.equal(set.out.status, "done", JSON.stringify(set.out));
+    assert.equal((await handoff(w, "show")).out.handoff.text, NOTE);
+  }));

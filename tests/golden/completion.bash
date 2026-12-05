@@ -47,9 +47,10 @@ _kioku() {
     handoff)
       case "$prev" in
       --cwd) COMPREPLY=( $(compgen -f -- "$cur") ); return ;;
+      --body-file) COMPREPLY=( $(compgen -f -- "$cur") ); return ;;
       esac
       if (( COMP_CWORD == 2 )) && [[ "$cur" != -* ]]; then COMPREPLY=( $(compgen -W "set show clear" -- "$cur") ); return; fi
-      COMPREPLY=( $(compgen -W "--cwd --branch --json" -- "$cur") ); return ;;
+      COMPREPLY=( $(compgen -W "--cwd --branch --body --body-file --json" -- "$cur") ); return ;;
     "brain create")
       case "$prev" in
       --tier) COMPREPLY=( $(compgen -W "personal project team" -- "$cur") ); return ;;
@@ -148,18 +149,21 @@ _kioku() {
       --brain) COMPREPLY=( $(compgen -W "$(kioku brain list --json 2>/dev/null | grep -o '"name":"[^"]*"' | cut -d'"' -f4 | sort -u)" -- "$cur") ); return ;;
       --sub) COMPREPLY=( $(compgen -W "decision playbook context instinct" -- "$cur") ); return ;;
       --see-also) COMPREPLY=( $(compgen -f -- "$cur") ); return ;;
+      --body-file) COMPREPLY=( $(compgen -f -- "$cur") ); return ;;
       esac
-      COMPREPLY=( $(compgen -W "--brain --kind --title --source --sub --evidence --summary --aliases --namespace --stale-after --source-version --applies-to --create --see-also --json" -- "$cur") ); return ;;
+      COMPREPLY=( $(compgen -W "--brain --kind --title --source --sub --evidence --summary --aliases --namespace --stale-after --source-version --applies-to --create --see-also --body --body-file --json" -- "$cur") ); return ;;
     "page update")
       case "$prev" in
       --brain) COMPREPLY=( $(compgen -W "$(kioku brain list --json 2>/dev/null | grep -o '"name":"[^"]*"' | cut -d'"' -f4 | sort -u)" -- "$cur") ); return ;;
+      --body-file) COMPREPLY=( $(compgen -f -- "$cur") ); return ;;
       esac
-      COMPREPLY=( $(compgen -W "--brain --section --evidence --source --note --summary --aliases --stale-after --source-version --applies-to --json" -- "$cur") ); return ;;
+      COMPREPLY=( $(compgen -W "--brain --section --evidence --source --note --summary --aliases --stale-after --source-version --applies-to --body --body-file --json" -- "$cur") ); return ;;
     "page supersede")
       case "$prev" in
       --brain) COMPREPLY=( $(compgen -W "$(kioku brain list --json 2>/dev/null | grep -o '"name":"[^"]*"' | cut -d'"' -f4 | sort -u)" -- "$cur") ); return ;;
+      --body-file) COMPREPLY=( $(compgen -f -- "$cur") ); return ;;
       esac
-      COMPREPLY=( $(compgen -W "--brain --title --source --evidence --summary --aliases --namespace --stale-after --source-version --json" -- "$cur") ); return ;;
+      COMPREPLY=( $(compgen -W "--brain --title --source --evidence --summary --aliases --namespace --stale-after --source-version --body --body-file --json" -- "$cur") ); return ;;
     "page forget")
       case "$prev" in
       --brain) COMPREPLY=( $(compgen -W "$(kioku brain list --json 2>/dev/null | grep -o '"name":"[^"]*"' | cut -d'"' -f4 | sort -u)" -- "$cur") ); return ;;
@@ -188,8 +192,9 @@ _kioku() {
     "page merge")
       case "$prev" in
       --brain) COMPREPLY=( $(compgen -W "$(kioku brain list --json 2>/dev/null | grep -o '"name":"[^"]*"' | cut -d'"' -f4 | sort -u)" -- "$cur") ); return ;;
+      --body-file) COMPREPLY=( $(compgen -f -- "$cur") ); return ;;
       esac
-      COMPREPLY=( $(compgen -W "--brain --json" -- "$cur") ); return ;;
+      COMPREPLY=( $(compgen -W "--brain --body --body-file --json" -- "$cur") ); return ;;
     "page move")
       case "$prev" in
       --brain) COMPREPLY=( $(compgen -W "$(kioku brain list --json 2>/dev/null | grep -o '"name":"[^"]*"' | cut -d'"' -f4 | sort -u)" -- "$cur") ); return ;;
@@ -205,8 +210,9 @@ _kioku() {
       case "$prev" in
       --to) COMPREPLY=( $(compgen -W "$(kioku brain list --json 2>/dev/null | grep -o '"name":"[^"]*"' | cut -d'"' -f4 | sort -u) personal project team" -- "$cur") ); return ;;
       --brain) COMPREPLY=( $(compgen -W "$(kioku brain list --json 2>/dev/null | grep -o '"name":"[^"]*"' | cut -d'"' -f4 | sort -u)" -- "$cur") ); return ;;
+      --body-file) COMPREPLY=( $(compgen -f -- "$cur") ); return ;;
       esac
-      COMPREPLY=( $(compgen -W "--to --brain --title --summary --aliases --namespace --evidence --create --keep --forget --json" -- "$cur") ); return ;;
+      COMPREPLY=( $(compgen -W "--to --brain --title --summary --aliases --namespace --evidence --create --keep --forget --body --body-file --json" -- "$cur") ); return ;;
     "page evolve")
       case "$prev" in
       --to) COMPREPLY=( $(compgen -W "skill rule playbook" -- "$cur") ); return ;;
