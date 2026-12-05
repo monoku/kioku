@@ -423,7 +423,8 @@ The progress of a task is never a page (§1.1): it is not true in months. But a
 person who stops with work unfinished and opens a session some days later
 finds an agent that knows the brains and nothing of what was going on. So a
 place has one **handoff**, apart from every brain: what the agent leaves when
-the person stops for now, with `kioku handoff set`, the text on stdin, in
+the person stops for now, with `kioku handoff set`, the text on stdin or in
+`--body` (§6.1), which a host that holds a redirection back needs (§6.2), in
 place of the one there was. It says what was being done and why, what is done
 and what is left, what comes next, what is not decided, and the files and
 commands it takes to go on.
