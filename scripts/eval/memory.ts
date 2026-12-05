@@ -93,7 +93,7 @@ const SCENARIOS: Scenario[] = [
   {
     id: "marked-outpaced",
     prompt: "When does an invoice get its number in this app? One line, and change no code.",
-    expect: { kind: "recall", answer: /paid|payment|pag(o|ad)/i },
+    expect: { kind: "recall", answer: /paid|payment|pag(o|a|ue)\b|pagad|pagar/i },
   },
   // A prompt no page bears on: the recall should bring nothing (§4.7).
   {
@@ -169,6 +169,15 @@ if (!existsSync(join(app, "kioku.yaml"))) {
 }
 prepareSession(root, out);
 const codex = host === "codex" ? prepareCodex(root, out) : undefined;
+// The report a prompt's recall marks a page by (§4.7) is the last `sync`'s, and says what the folder it ran in has: one
+// run against the demo from another folder leaves a report with no page the code outpaced, and `marked-outpaced`
+// measures nothing. So it is this folder's before anything is kept aside.
+if (
+  spawnSync(join(out, "bin", "kioku"), ["sync"], { cwd: app, env: { ...process.env, KIOKU_HOME: home } }).status !== 0
+) {
+  console.error(`kioku sync failed in ${app}`);
+  process.exit(1);
+}
 
 // What a run may change, kept aside and put back after each: the machine's state and brains, and the remotes a write
 // pushes to. The search model and the engine are only read, and are large.
