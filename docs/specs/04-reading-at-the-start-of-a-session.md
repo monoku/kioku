@@ -243,6 +243,18 @@ ends the moment the page is confirmed or changed. A retired page has none. Not
 in the session summary (§4.1): its lines are counted against the host's cap,
 and a Rule, whole there, is the person's to confirm from the report.
 
+**Said in words where the page is read.** `page show` of a marked page also
+answers `tell`, for the agent, after the page's text, where it reads last
+before it answers: for a page the code has outpaced, that its files changed
+after it, which they are, how many commits and since when, that those files
+are read before the page is relied on, that where they disagree the code is
+what is true now, so the answer comes from it, says the page is behind, and
+the page is updated or superseded, and that `confirm` is for a page checked
+and found true; for one past its date or long unconfirmed, that it is checked
+against what is true now first, and confirmed only then. The mark alone, a
+field among the page's, was read past: an agent answered from a page the code
+had outpaced, or confirmed it unchecked.
+
 ## 4.5 What is opened
 
 This machine keeps a count, per page, of two things, never added up:
@@ -371,8 +383,8 @@ for it.
 
 **Due a second look.** The line of a page that is (§4.4) ends with why and
 since when, and the line above the pages then says that a marked page is
-checked before it is relied on, and that `kioku page confirm` says it is still
-true. The mark is part of its line. That a page is past its date is read from
+checked before it is relied on, and that, once checked, `kioku page confirm`
+says it is still true. The mark is part of its line. That a page is past its date is read from
 the page. That nobody changed or confirmed it is taken from the report `sync`
 or `brain lint` last recorded for its brain, since a hook does not read a
 brain's whole history, and then asked of the page as it is, so one confirmed
