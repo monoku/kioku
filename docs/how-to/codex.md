@@ -48,6 +48,14 @@ setup` puts it there, and the session's start says so when it is not.
   made.
 - **Pages about a file** are named when a patch changes it, not when it is
   only read: Codex reads files with shell commands.
+- **How often it saves on its own moves with how much the model reasons.**
+  Told a preference or a decision in passing, in a message that asks for one
+  line, the agent saved it in 9 of 15 sessions at the effort Codex came set
+  to, and answered at once in the other six, with no command run; with
+  `model_reasoning_effort = "high"` in Codex's `config.toml` it saved in 15 of
+  15, and in none of the four where nothing is worth saving. Measured with
+  `pnpm eval:memory` on the demo, Codex 0.174.0 and `gpt-6-luna`, in December
+  2026: another model or version may differ.
 - **Before a compaction** nothing is asked of Codex's summary; the start after
   it tells the agent to save what the summary kept, as everywhere.
 - **No `/kioku-evolve`, `/kioku-history` or `/kioku-search`.** Ask in words:
