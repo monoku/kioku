@@ -38,7 +38,7 @@ pnpm typecheck:plugin # the mod, against `types/claude-code.d.ts`: what it uses 
 pnpm typecheck:plugin:real # the same against the types Claude Code laid here; skipped where there are none, not in ci
 pnpm test:plugin      # the mod, in Claude Code's engine: needs `claude`, no login
 pnpm bench            # not a check: time and answer size per command, against your last --save (--compare)
-pnpm eval:memory      # not a check: how often the agent reads and saves on its own, with `claude -p` on the demo (needs a login; costs)
+pnpm eval:memory      # not a check: how often the agent reads and saves on its own, with `claude -p` on the demo, or `codex exec` with `-- --host codex` (needs a login; costs)
 pnpm eval:recall      # not a check: how the prompt's recall scores a labelled set of prompts on the demo, by rule; no agent, no cost
 ```
 
