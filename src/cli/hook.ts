@@ -1,6 +1,7 @@
 import { resolve } from "node:path";
 import { machineReader, mutes, type MachineConfig } from "../core/config/machine.ts";
 import { loadedRow, startHandoff, startHolds, startSession, startSubagent } from "../core/session/start.ts";
+import { SAVE_REMINDER } from "../core/session/summary.ts";
 import { currentVersion, installDirs, installOrigin, managerCommand, newerThan } from "../core/setup/install.ts";
 import { dueForCheck, recordCheck, takeAvailable } from "../core/setup/update.ts";
 import { entriesFor, labelled, nextTurn, ownTurn, readJournal, record } from "../core/session/journal.ts";
@@ -417,7 +418,9 @@ export const userPromptSubmit: Handler = guarded(async (harness, ctx) => {
     ctx.semantic,
     ctx.recall ?? RECALL_TUNING,
   );
-  if (pages.length === 0) return undefined;
+  // Said to the agent alone, at every prompt and whatever it holds (§4.7): the person is shown nothing of it.
+  const reminder = harness.remindsToSave === true ? SAVE_REMINDER : undefined;
+  if (pages.length === 0) return reminder === undefined ? undefined : harness.promptContextAnswer(reminder);
   // What a prompt recalled is a read of the journal, with the pages and never the prompt (§4.6), and counts as surfaced (§4.5).
   const labels = labelsFor(ctx.home, cwd, { machine: machineOf(ctx) });
   const brains = [...new Set(pages.map((p) => p.brain))].join(", ");
@@ -452,5 +455,5 @@ export const userPromptSubmit: Handler = guarded(async (harness, ctx) => {
   }
   // The person sees what the agent was given, under their message (§1.2): never muted, as the summary is not.
   const said = render(recalledRow(pages, labels.label, by), layoutOf(config, ctx.env));
-  return harness.promptContextAnswer(recallText(pages, by), said);
+  return harness.promptContextAnswer([recallText(pages, by), reminder].filter(Boolean).join("\n\n"), said);
 });

@@ -6,11 +6,17 @@ What changed in each version of Kioku. What is true now is in the
 
 ## Unreleased
 
-- **The Codex guide says that saving on its own moves with the model's
-  effort.** Measured on the demo: at the effort Codex came set to, the agent
-  saved what was said in passing in 9 of 15 sessions; with
-  `model_reasoning_effort = "high"`, in 15 of 15, and still in none where
-  nothing is worth saving.
+- **In Codex the agent is told when to save at each prompt.** With the
+  session's start alone, at the effort Codex comes set to, it answered a
+  preference or a decision said in passing without saving it in 6 of 15
+  sessions, in one call of the model and with no command run. The prompt's
+  hook now adds one line to each prompt's context there, for the agent alone:
+  what to save before answering, and that nothing else is. Measured with
+  `pnpm eval:memory` on the demo: the two saving scenarios went from 9 of 15
+  to 10 of 10, and the four where nothing is worth saving stayed at none.
+  With `model_reasoning_effort = "high"` Codex already saved every time, and
+  the guide says so. Claude Code, which saved every time with Haiku, is not
+  told again.
 - **A namespace given as a page's folder is read as the namespace.** An agent
   that sees a page at `knowledge/app/api/decisions/…` often gives
   `--namespace knowledge/app/api/decisions`, which was refused as unknown and
