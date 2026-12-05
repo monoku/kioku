@@ -127,6 +127,15 @@ holds (`page show`, `page forget`, `namespace describe`, `brain log`,
 without it the brain the folder is inside, else the brains of the chain
 answer, and where more than one would answer a write, it is the error above.
 
+**A body.** The verbs that take a body, `page save`, `page update`,
+`page supersede`, `page merge` and `page promote`, and `handoff set` its text
+(§4.8), read it on standard input. `--body <text>` gives it as an argument
+instead, and `--body-file <file>` in a file, which the tool reads and leaves
+as it is: for a caller that cannot redirect, and for a host that lets a
+command of plain words run and holds one with a redirection back. It is one
+body however it comes: with either flag standard input is not read, both
+flags at once are refused (`usage`), and so is a file that cannot be read.
+
 **Bounded answers.** A verb whose answer grows with a brain gives 20 entries
 unless `--limit` says otherwise, one number for all. `page list` and `brain
 log` answer a window whether or not a flag was given, saying how many there
