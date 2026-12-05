@@ -312,7 +312,7 @@ test("plugin codex uninstall takes Kioku's three out and leaves the rest as it w
     assert.deepEqual([r.code, r.out.status], [0, "done"], r.raw);
     assert.equal(readFileSync(join(dotfiles, "hooks.json"), "utf8"), theirs());
     assert.ok(lstatSync(join(b.config, "hooks.json")).isSymbolicLink());
-    assert.equal(existsSync(join(b.config, "rules/kioku.rules")), false);
+    assert.equal(existsSync(join(b.config, "rules")), false, "the folder the install made goes with its one file");
     assert.throws(() => lstatSync(link));
     assert.equal((await b.kioku(["plugin", "codex", "uninstall"])).out.status, "unchanged");
 
@@ -321,8 +321,10 @@ test("plugin codex uninstall takes Kioku's three out and leaves the rest as it w
     await b.kioku(["plugin", "codex", "install"]);
     rmSync(link);
     mkdirSync(link);
+    writeFileSync(join(b.config, "rules/other.rules"), "");
     assert.equal((await b.kioku(["plugin", "codex", "uninstall"])).out.changes.length, 2);
     assert.equal(existsSync(join(b.config, "hooks.json")), false);
+    assert.ok(existsSync(join(b.config, "rules/other.rules")), "another tool's rules stay");
     assert.ok(existsSync(link));
   }));
 

@@ -6,6 +6,7 @@ import {
   readlinkSync,
   realpathSync,
   renameSync,
+  rmdirSync,
   rmSync,
   symlinkSync,
   writeFileSync,
@@ -329,7 +330,19 @@ export function codexUninstall(p: Omit<CodexPlaces, "pluginFolder">): CodexChang
     });
   }
   const rulesPath = codexRulesPath(p.configDir);
-  if (existsSync(rulesPath)) changes.push({ says: `remove ${rulesPath}`, apply: () => rmSync(rulesPath) });
+  if (existsSync(rulesPath))
+    changes.push({
+      says: `remove ${rulesPath}`,
+      apply: () => {
+        rmSync(rulesPath);
+        // The folder too, when the install made it and nothing else is in it.
+        try {
+          rmdirSync(dirname(rulesPath));
+        } catch {
+          /* it holds another tool's rules */
+        }
+      },
+    });
   const link = codexSkillLink(p.person);
   if (kiokuLink(link)) changes.push({ says: `remove the link ${link}`, apply: () => rmSync(link) });
   return changes;

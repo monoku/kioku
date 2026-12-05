@@ -24,8 +24,9 @@ things go into its configuration instead:
 what other tools keep in `hooks.json` stays where it is: Codex remembers your
 review of a hook by its place in the file, so Kioku only adds after it.
 
-The next time Codex starts it asks you to review the new hooks, and runs none
-until you do. A new version of Kioku asks again only when its hooks changed:
+The next time Codex starts it says "Hooks need review" and offers to review
+them, trust them all, or go on without them; it runs none until you trust
+them, and what you had trusted before stays so. A new version of Kioku asks again only when its hooks changed:
 the hooks call the tool by name and the skill is a link, so both follow the
 tool with no command. `kioku` must be on the `PATH` Codex runs with; `kioku
 setup` puts it there, and the session's start says so when it is not.
@@ -34,9 +35,9 @@ setup` puts it there, and the session's start says so when it is not.
 
 ## What is different
 
-- **A write is a message, not a row.** After a save Codex shows a hook's
-  message, `⬢ kioku.md ↑ saved  <title> (<brain>)`. A read is not shown; the
-  summary, the notices and what a prompt recalled are.
+- **A write is a message, not a row.** After a save Codex shows
+  `↳ Hook · ⬢ kioku.md ↑ saved  <title> (<brain>)`. A read is not shown; the
+  summary, the notices and what a prompt recalled are, the same way.
 - **The agent calls the tool in plain words.** Codex lets a command out of its
   sandbox only when it has no heredoc, pipe or redirection, so a page's body
   goes in `--body`. A call Codex kept in the sandbox cannot write a brain and
