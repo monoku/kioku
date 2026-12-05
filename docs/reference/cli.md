@@ -619,7 +619,9 @@ Pages on the same subject come back as `similar` and nothing is written:
 `update`, `supersede`, or `--create`, which links them under `## See also`
 (`--see-also` narrows them, `none` links none). In a brain with several
 namespaces and no `--namespace`, it answers `namespace` with each; with none,
-`namespace_none`; an unknown one is `namespace_unknown`. `--stale-after`
+`namespace_none`; an unknown one is `namespace_unknown`. A namespace given as
+the folder its pages are in (`knowledge/app/api/decisions`) is read as the
+namespace (`app/api`), here and in `supersede` and `page move`. `--stale-after`
 takes `YYYY-MM-DD`; `--source-version` one line (a sha, a date, a hash);
 `--applies-to` globs of the project's files the page is about, relative to
 the project folder, ten at most (`src/billing/**`, `db/migrations`, `*.sql`),

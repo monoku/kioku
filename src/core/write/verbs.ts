@@ -18,6 +18,7 @@ import { DEPRECATED, isRetired, setVerified } from "../brain/lifecycle.ts";
 import { buildBody, createPage } from "../brain/page.ts";
 import { APPLIES_MAX, cleanGlob, globProblem, isNone } from "../brain/applies.ts";
 import { linkBetween, linksOf, pagePath, resolveLink } from "../brain/paths.ts";
+import { namespaceMeant, withoutKindFolders } from "../brain/namespace-name.ts";
 import { namespaceOverview } from "../brain/namespaces.ts";
 import { namedError, userError, type Field } from "../errors.ts";
 import { openIndex } from "../index/db.ts";
@@ -299,11 +300,15 @@ export async function save(
   const declared = seen.repo.config().namespaces;
   // A brain starts with no namespace: nothing is written until the first is made, with its description (§3.2).
   if (declared.length === 0) throw noNamespace(brain);
-  if (input.namespace !== undefined && !declared.includes(input.namespace)) {
-    const wanted = input.namespace;
+  // A page's folder given for its namespace, `knowledge/app/api/decisions`, is read as the namespace (§3.2).
+  const namespace = input.namespace === undefined ? undefined : namespaceMeant(declared, input.namespace);
+  if (input.namespace !== undefined && namespace === undefined) {
+    const given = input.namespace;
+    // What `namespace add` would take: it refuses a path that holds one of a brain's own folders.
+    const toAdd = withoutKindFolders(given) || given;
     throw namedError(
       (n) =>
-        `${brainRepoOfKey(brain.key)} has no namespace "${wanted}" (it has ${declared.join(", ")})${n.cli(`; \`kioku namespace add ${wanted} --summary "…" --brain ${brainRepoOfKey(brain.key)}\` makes it, once the person confirms`)}`,
+        `${brainRepoOfKey(brain.key)} has no namespace "${given}" (it has ${declared.join(", ")})${n.cli(`; \`kioku namespace add ${toAdd} --summary "…" --brain ${brainRepoOfKey(brain.key)}\` makes it, once the person confirms`)}`,
       "namespace_unknown",
     );
   }
@@ -366,7 +371,7 @@ export async function save(
       })),
     };
   }
-  const { rel, file } = newPage(brain, type, input, env, seen);
+  const { rel, file } = newPage(brain, type, namespace === undefined ? input : { ...input, namespace }, env, seen);
   const links = related.filter((r) => r.path !== rel);
   if (links.length > 0)
     file.body = addSeeAlso(
@@ -603,7 +608,10 @@ export async function supersede(
     throw userError(`${oldRel} is not a decision; only decisions are superseded`, "not_a_decision");
   const already = old.file.front.getString("superseded_by");
   if (already !== undefined) throw userError(`${oldRel} is already superseded by ${already}`, "already_superseded");
-  const namespace = input.namespace ?? old.file.front.getString("namespace");
+  const declared = seen.repo.config().namespaces;
+  const namespace =
+    (input.namespace === undefined ? undefined : (namespaceMeant(declared, input.namespace) ?? input.namespace)) ??
+    old.file.front.getString("namespace");
   const rel = pagePath(
     DECISION,
     namespace ?? seen.repo.config().namespaces[0]!,

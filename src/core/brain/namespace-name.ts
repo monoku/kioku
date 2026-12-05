@@ -35,6 +35,23 @@ export const parentOf = (path: string): string | undefined => {
 /** Whether a segment is one of the reserved names, in any case. */
 export const isReservedNamespace = (segment: string): boolean => RESERVED_NAMESPACES.includes(segment.toLowerCase());
 
+/**
+ * The namespace of `declared` that `given` names (§3.2): itself, or the one left when the folders of a kind are taken
+ * off a page's folder, `knowledge/app/api/decisions` for `app/api`. Those names are reserved, so a path that holds one
+ * is no namespace of its own, unless the brain named one so before they were. Undefined when the brain has neither.
+ */
+export function namespaceMeant(declared: readonly string[], given: string): string | undefined {
+  if (declared.includes(given)) return given;
+  const inner = withoutKindFolders(given);
+  return declared.includes(inner) ? inner : undefined;
+}
+
+/** A path without the segments that are a brain's own folders, and without the empty ones a slash at an end leaves. */
+export const withoutKindFolders = (path: string): string =>
+  segmentsOf(path)
+    .filter((s) => s !== "" && !isReservedNamespace(s))
+    .join("/");
+
 /** Whether `path` is `of` or lies under it. */
 export const isUnder = (path: string, of: string): boolean => path === of || path.startsWith(`${of}/`);
 
