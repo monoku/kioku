@@ -9,7 +9,7 @@ import { readFolderConfig } from "./config/folder-config.ts";
 import { configPath, readMachineConfig, mutes, remindsUnpublished, type MachineConfig } from "./config/machine.ts";
 import { gitQuiet } from "./git.ts";
 import { SCHEMA_VERSION } from "./index/db.ts";
-import { allHarnesses, pluginBehind, type Harness, type MarketplaceSource } from "../harness/index.ts";
+import { pluginBehind, pluginHarnesses, type Harness, type MarketplaceSource } from "../harness/index.ts";
 import {
   currentVersion,
   installDirs,
@@ -539,7 +539,7 @@ export function runDoctor(env: DoctorEnv): DoctorReport {
     launcherCheck(env),
     ...versionCheck(env),
     updatesCheck(env, config),
-    ...(env.harnesses ?? allHarnesses(env.hostHome ?? env.home, env.env ?? {})).flatMap((h) =>
+    ...(env.harnesses ?? pluginHarnesses(env.hostHome ?? env.home, env.env ?? {})).flatMap((h) =>
       hostChecks(h, env.tool ?? currentVersion(dirsOf(env)) ?? VERSION, env.origin ?? "other", env.pluginFolder),
     ),
   );

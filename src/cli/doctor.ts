@@ -1,6 +1,6 @@
 import { realDoctorEnv, runDoctor } from "../core/doctor.ts";
 import { userError } from "../core/errors.ts";
-import { allHarnesses } from "../harness/index.ts";
+import { pluginHarnesses } from "../harness/index.ts";
 import { installDirs, installOrigin, pluginFolder } from "../core/setup/install.ts";
 import { CLI_CONTRACT, VERSION } from "../version.ts";
 import { toolVersion } from "./plugin.ts";
@@ -12,7 +12,7 @@ import { personHome } from "./home.ts";
 export const runDoctorVerb: Handler = (args, ctx) => {
   if (args.length > 0) throw userError("doctor takes no arguments", "usage");
   const report = runDoctor({
-    ...realDoctorEnv(ctx.home, ctx.env.PATH, ctx.cwd, allHarnesses(personHome(ctx), ctx.env), ctx.env, ctx.hostHome),
+    ...realDoctorEnv(ctx.home, ctx.env.PATH, ctx.cwd, pluginHarnesses(personHome(ctx), ctx.env), ctx.env, ctx.hostHome),
     tool: toolVersion(ctx),
     ...besideTool(ctx),
   });

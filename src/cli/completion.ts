@@ -1,6 +1,6 @@
 import { userError } from "../core/errors.ts";
 import { SHELLS, type Shell } from "../core/setup/path.ts";
-import { HARNESS_IDS } from "../harness/index.ts";
+import { PLUGIN_HOSTS as PLUGIN_HOST_IDS } from "../harness/index.ts";
 import { VERSION } from "../version.ts";
 import {
   type Flag,
@@ -44,8 +44,8 @@ const positionalOf = (verb: VerbName): "brain" | { readonly choices: readonly st
 const PLUGIN_VERB_NAMES = VERB_NAMES.filter((n) => n.startsWith("plugin "));
 const all: VerbName[] = VERB_NAMES.filter((n) => !PLUGIN_VERB_NAMES.includes(n));
 const GROUPS = ALL_GROUPS.filter((g) => g !== "plugin");
-/** The hosts' ids and `claude`, the alias `harnessIdOf` takes for Claude Code. */
-const PLUGIN_HOSTS: readonly string[] = [...HARNESS_IDS, "claude"];
+/** The hosts' ids and `claude`, the alias `pluginHostOf` takes for Claude Code. */
+const PLUGIN_HOSTS: readonly string[] = [...PLUGIN_HOST_IDS, "claude"];
 const PLUGIN_VERBS = groupVerbs("plugin").map((s) => s.slice(s.indexOf(" ") + 1));
 /** The flags the plugin verbs share, each named once. */
 const PLUGIN_FLAGS: Named[] = PLUGIN_VERB_NAMES.flatMap(flagsOf).filter(

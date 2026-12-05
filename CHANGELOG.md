@@ -12,6 +12,13 @@ What changed in each version of Kioku. What is true now is in the
   for a caller that cannot redirect, and for a host that lets a command of
   plain words run and holds one with a heredoc back. With either flag standard
   input is not read; both at once are refused.
+- **The hooks speak to Codex.** `kioku hook <event> --host codex` answers
+  Codex's hooks: the summary, a prompt's recall, the Rules a subagent starts
+  with and the journal as in Claude Code, and, since Codex has no mod, a write
+  said as a system message in the row's words, and the pages about each file a
+  patch changes. A write Codex kept in its sandbox is refused as `sandboxed`,
+  with how to call it, and a write made from Codex says so in its commit
+  (`Kioku-Via: codex`). Nothing installs the hooks into Codex yet.
 
 ## 0.7.5
 

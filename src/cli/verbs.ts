@@ -434,8 +434,8 @@ export const SECTIONS = [
   section("Used by the agent integration, not by people", {
     hook: v(
       "what the plugin's hooks call",
-      "kioku hook session-start|session-start-holds|session-start-handoff|user-prompt-submit|pre-compact|subagent-start|pre-tool-use|pre-tool-path|post-tool-use [--host claude-code]",
-      { host: str("claude-code") },
+      "kioku hook session-start|session-start-holds|session-start-handoff|user-prompt-submit|pre-compact|subagent-start|pre-tool-use|pre-tool-path|post-tool-use [--host claude-code|codex]",
+      { host: str("claude-code|codex") },
       choices(
         "session-start",
         "session-start-holds",

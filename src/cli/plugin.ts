@@ -4,7 +4,7 @@ import { existsSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { currentVersion, installDirs, installOrigin, pluginFolder, whichOnPath } from "../core/setup/install.ts";
 import { PLUGIN_MARKETPLACE, PLUGIN_SELECTOR } from "../harness/claude-code-integration.ts";
-import { harnessFor, harnessIdOf } from "../harness/index.ts";
+import { harnessFor, pluginHostOf, type PluginHost } from "../harness/index.ts";
 import { parseVerb } from "./args.ts";
 import { groupHelp, unknownVerb } from "./help.ts";
 import { PLAIN } from "./render.ts";
@@ -23,7 +23,7 @@ import { VERSION } from "../version.ts";
 export const runPlugin: Handler = async (args, ctx) => {
   const [host, verb, ...rest] = args;
   if (host === undefined) return groupHelp(ctx.ui ?? PLAIN, "plugin");
-  const id = harnessIdOf(host);
+  const id = pluginHostOf(host);
   if (verb === undefined) return groupHelp(ctx.ui ?? PLAIN, "plugin", id);
   if (verb !== "install" && verb !== "uninstall") throw unknownVerb(verb);
   return change(id, verb, rest, ctx);
@@ -45,12 +45,7 @@ function run(program: string, args: string[], ctx: Context): void {
 export const toolVersion = (ctx: Context): string =>
   currentVersion(installDirs(personHome(ctx), ctx.env)) ?? ctx.version ?? VERSION;
 
-async function change(
-  id: "claude-code",
-  verb: "install" | "uninstall",
-  args: string[],
-  ctx: Context,
-): Promise<Outcome> {
+async function change(id: PluginHost, verb: "install" | "uninstall", args: string[], ctx: Context): Promise<Outcome> {
   const parsed = parseVerb(`plugin ${id} ${verb}`, args);
   const dryRun = parsed.values["dry-run"] === true;
   const command = `kioku plugin ${id} ${verb}`;

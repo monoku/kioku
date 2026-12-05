@@ -12,7 +12,7 @@ import { bringForward, describeForwarded } from "../core/setup/forward.ts";
 import type { RefreshResult } from "../core/brains/refresh.ts";
 import { brainRepoOfKey } from "../core/config/brain-ref.ts";
 import { refreshBrains } from "./update.ts";
-import { allHarnesses } from "../harness/index.ts";
+import { pluginHarnesses } from "../harness/index.ts";
 import type { Context, Handler, Outcome } from "./run.ts";
 import { personHome } from "./home.ts";
 import { requireTerminal } from "./terminal.ts";
@@ -81,7 +81,7 @@ export const runSetup: Handler = async (args, ctx): Promise<Outcome> => {
   const model = await modelStep(ctx, values["no-model"] === true);
 
   // The agent hosts on this machine with no plugin yet: named, never added here (§6.3).
-  const agents = allHarnesses(person, ctx.env).map((h) => ({
+  const agents = pluginHarnesses(person, ctx.env).map((h) => ({
     host: h.id,
     name: h.name,
     found: h.integration.found(),

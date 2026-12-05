@@ -40,6 +40,7 @@ one. The codes the verbs below do not name:
 | `page restore` | `path_exists`, `not_found`, `invalid_page` | a page stands at the path; the brain's history deleted none there; the page as it was no longer passes the validator |
 | `page move` | `not_found`, `unchanged`, `path_exists` | the brain lacks the namespace; it is the page's own; the new path is taken |
 | `page link` | `unchanged` | both pages already link as asked |
+| any that writes, in Codex | `sandboxed` | Codex kept the call in its sandbox, where a brain cannot be written: the message says how to call it, as plain words with the body in `--body` or `--body-file` (spec §6.2) |
 
 <!-- verbs: written by `pnpm docs:cli` from src/cli/verbs.ts; edit only the prose under each verb -->
 
@@ -797,14 +798,14 @@ the brain are not rewritten.
 ### `kioku hook`
 
 ```text
-kioku hook session-start|session-start-holds|session-start-handoff|user-prompt-submit|pre-compact|subagent-start|pre-tool-use|pre-tool-path|post-tool-use [--host claude-code]
+kioku hook session-start|session-start-holds|session-start-handoff|user-prompt-submit|pre-compact|subagent-start|pre-tool-use|pre-tool-path|post-tool-use [--host claude-code|codex]
 ```
 
 What the plugin's hooks call.
 <!-- /generated -->
 
 Reads the host's JSON on standard input (spec §6.2); `--host` is
-`claude-code` by default, and another is `unknown_host`.
+`claude-code` by default, or `codex`, and another is `unknown_host`.
 
 <!-- /verbs -->
 

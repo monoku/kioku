@@ -241,6 +241,7 @@ _kioku() {
       COMPREPLY=( $(compgen -W "--brain --dry-run --json" -- "$cur") ); return ;;
     hook)
       case "$prev" in
+      --host) COMPREPLY=( $(compgen -W "claude-code codex" -- "$cur") ); return ;;
       esac
       if (( COMP_CWORD == 2 )) && [[ "$cur" != -* ]]; then COMPREPLY=( $(compgen -W "session-start session-start-holds session-start-handoff user-prompt-submit pre-compact subagent-start pre-tool-use pre-tool-path post-tool-use" -- "$cur") ); return; fi
       COMPREPLY=( $(compgen -W "--host --json" -- "$cur") ); return ;;
