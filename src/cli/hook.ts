@@ -13,6 +13,8 @@ import { resolveChain } from "../core/config/chain.ts";
 import { labelsFor } from "../core/session/labels.ts";
 import { recordFollowed, recordSurfaced } from "../core/reads.ts";
 import { newVersionPair } from "../core/session/versions.ts";
+import { writtenRow } from "../core/session/written.ts";
+import type { Recalled } from "../core/session/recall.ts";
 import { VERSION } from "../version.ts";
 import {
   cmd,
@@ -202,9 +204,11 @@ export const sessionStartHolds: Handler = guarded(async (harness, ctx) => {
 /**
  * The `PreCompact` hook (§1.1, §6.2): asks the host's compaction to keep, under a heading of its own, what the person
  * said that is worth saving and the session did not save, naming what it did save from the journal. The session's next
- * start, compacted, tells the agent to save it (§4.1). Nothing where no brain is loaded; it never stops a compaction.
+ * start, compacted, tells the agent to save it (§4.1). Nothing where no brain is loaded, or where the host gives a hook
+ * no word in its compaction (§6.2); it never stops a compaction.
  */
 export const preCompact: Handler = guarded(async (harness, ctx) => {
+  if (harness.compactInstructionsAnswer === undefined) return undefined;
   const config = machineOf(ctx)();
   if (config === undefined) return undefined;
   const input = harness.parsePreCompact(await ctx.stdin());
@@ -251,8 +255,8 @@ const layoutOf = (config: MachineConfig | undefined, env: NodeJS.ProcessEnv): La
 
 /**
  * The `PostToolUse` hook (§1.2, §4.6, §6.2): writes what the tool's reading and writing verbs did into the session's
- * journal, from their own answers in the shell tool's output, and answers nothing: the mod draws the call's rows from
- * those entries. Unreadable input writes nothing.
+ * journal, from their own answers in the shell tool's output, and answers nothing where the mod draws the call's rows
+ * from those entries; where there is no mod, it says each write as its row (§6.2). Unreadable input writes nothing.
  */
 export const postToolUse: Handler = guarded(async (harness, ctx) => {
   const result = harness.parseToolResult(await ctx.stdin());
@@ -294,7 +298,11 @@ export const postToolUse: Handler = guarded(async (harness, ctx) => {
         ctx.now(),
       );
   }
-  return undefined;
+  if (harness.writesSaidAnswer === undefined) return undefined;
+  const rows = entries.flatMap((e) => writtenRow(e) ?? []);
+  if (rows.length === 0) return undefined;
+  const layout = layoutOf(machineOf(ctx)(), ctx.env);
+  return harness.writesSaidAnswer(rows.map((row) => render(row, layout)).join("\n"));
 });
 
 /**
@@ -302,38 +310,46 @@ export const postToolUse: Handler = guarded(async (harness, ctx) => {
  * skill and no other; a plugin cannot ship allow rules,
  * and a rule on `Bash(kioku *)` is not needed, since the skill allows its own tool once loaded. On the shell, before
  * `kioku namespace add`: has the host ask the person, with the path and the description, since a namespace is
- * structure and the person confirms each one (§3.2), whatever `display.mute` holds.
+ * structure and the person confirms each one (§3.2), whatever `display.mute` holds. A host whose hooks can do neither
+ * has its own rules ask, and loads a skill through no tool (§6.2): nothing is answered there.
  */
 export const preToolUse: Handler = guarded(async (harness, ctx) => {
   const raw = await ctx.stdin();
   const added = harness.parseNamespaceAdd(raw);
-  if (added !== undefined) return harness.askAnswer(render(namespaceQuestion(added), { color: false }));
-  if (harness.parseSkillUse(raw) !== PLUGIN_SKILL) return undefined;
+  if (added !== undefined) return harness.askAnswer?.(render(namespaceQuestion(added), { color: false }));
+  if (harness.parseSkillUse?.(raw) !== PLUGIN_SKILL) return undefined;
   // Kioku's skill loaded is a read of the session's journal (§4.6).
   record(ctx.home, harness.parseSessionId(raw), [{ what: "skill", arrow: "read" }], ctx.now());
-  return harness.allowSkillAnswer();
+  return harness.allowSkillAnswer?.();
 });
 
 /**
  * The `PreToolUse` hook on the host's file tools (§4.7, §6.2): the pages of the project brain that say they are about
- * the file the agent is about to read or change are named beside the tool's result, one line each, once a session, as
- * an entry of the journal. It decides nothing about the call, and never fails it.
+ * the file the agent is about to read or change, or about each file a patch changes, are named beside the tool's
+ * result, one line each, once a session, as an entry of the journal. It decides nothing about the call, and never
+ * fails it.
  */
 export const preToolPath: Handler = guarded(async (harness, ctx) => {
-  const input = harness.parseToolPath(await ctx.stdin());
+  const inputs = harness.parseToolPaths(await ctx.stdin());
+  const input = inputs[0];
   if (input === undefined) return undefined;
   const config = machineOf(ctx)();
   if (config === undefined) return undefined;
   const cwd = resolve(input.cwd ?? ctx.cwd);
   // Imported here, as the prompt's recall is: no other hook reaches the index.
   const { recallForPath, recallText, recalledRow } = await import("../core/session/recall.ts");
-  const pages = await recallForPath(ctx.home, config, {
-    cwd,
-    file: input.file,
-    now: ctx.now(),
-    ...(input.agentId !== undefined && { agent: input.agentId }),
-    ...(input.sessionId !== undefined && { sessionId: input.sessionId }),
-  });
+  // Each file's pages, a page once: the journal that keeps a page from being named twice is written after them all.
+  const pages: Recalled[] = [];
+  for (const { file } of inputs) {
+    const found = await recallForPath(ctx.home, config, {
+      cwd,
+      file,
+      now: ctx.now(),
+      ...(input.agentId !== undefined && { agent: input.agentId }),
+      ...(input.sessionId !== undefined && { sessionId: input.sessionId }),
+    });
+    for (const page of found) if (!pages.some((p) => p.brain === page.brain && p.path === page.path)) pages.push(page);
+  }
   if (pages.length === 0) return undefined;
   const labels = labelsFor(ctx.home, cwd, { machine: machineOf(ctx) });
   record(

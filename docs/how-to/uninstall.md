@@ -11,7 +11,8 @@ kioku plugin claude-code uninstall
 
 It removes the plugin and its marketplace.
 With a second configuration folder of Claude Code, run it again with that
-folder in effect.
+folder in effect. Where Codex is connected too, `kioku plugin codex uninstall`
+takes Kioku's hooks, rules file and skill out of its configuration.
 
 ## 2. Decide about the brains
 

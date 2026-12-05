@@ -15,7 +15,8 @@ import type {
  * adapter so that another host with the same shape can share it.
  */
 
-const record = (raw: string): Record<string, unknown> | undefined => {
+/** A hook's input as an object; undefined when it is not one. */
+export const record = (raw: string): Record<string, unknown> | undefined => {
   try {
     const v = JSON.parse(raw);
     return v !== null && typeof v === "object" ? v : undefined;
@@ -81,6 +82,12 @@ export function parseToolPath(raw: string): ToolPath | undefined {
     ...(typeof r.agent_id === "string" && r.agent_id !== "" && { agentId: r.agent_id }),
   };
 }
+
+/** The one file such a tool names, as the list a pre-tool hook reads. */
+export const parseToolPaths = (raw: string): ToolPath[] => {
+  const one = parseToolPath(raw);
+  return one === undefined ? [] : [one];
+};
 
 /** Context beside a tool's result, with no decision about the call: the host's permissions go on as they were. */
 export function toolContextAnswer(context: string, said?: string): HookAnswer {

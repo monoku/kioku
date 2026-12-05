@@ -158,12 +158,13 @@ as machine state (§2.5) for `sync` to retry (§1.6).
 
 ## 6.2 Agent integration
 
-An agent host is an integration the host holds as a plugin, added with
-`kioku plugin <host> install` and removed with `kioku plugin <host> uninstall`.
-The host the tool knows is Claude Code, `claude-code`; what differs between
-hosts, their hook JSON, their plugin records and the files a brain carries for
-them, is one adapter per host, apart from the rest. The plugin **travels with
-the tool**: a release carries it beside the bundle (§6.4), and the installer,
+An agent host is integrated with `kioku plugin <host> install` and taken out
+with `kioku plugin <host> uninstall`. The hosts the tool knows are Claude Code,
+`claude-code`, which holds the integration as a plugin, and Codex, `codex`,
+which holds it as files of its configuration (below); what differs between
+hosts, their hook JSON, how each holds the integration and the files a brain
+carries for them, is one adapter per host, apart from the rest. In Claude Code
+the plugin **travels with the tool**: a release carries it beside the bundle (§6.4), and the installer,
 `kioku update` and a package manager put it in a folder beside the tool, a
 marketplace of one plugin the host reads in place; its version is the tool's,
 and the host has no other way to it. The plugin holds:
@@ -225,6 +226,63 @@ command**: the host reads a marketplace added from a folder in place at each
 session start, so when the tool moves, the next session loads the plugin of
 that version; a session open while it moved keeps the plugin it started with.
 
+**Codex** holds no plugin of Kioku's: a plugin there is a copy the host makes,
+which would not follow the tool, and its hooks would ask the person's review
+again at every version. `kioku plugin codex install` puts three things in
+place instead, and `uninstall` takes them out, each saying what it will do and
+asking, in a terminal, in Codex's configuration folder in effect:
+
+- the hooks, in the hooks file of the person's Codex, each calling `kioku hook
+  <event> --host codex`, added after what the file holds, whose order it never
+  changes: Codex keeps the person's review of a hook by its place in the file,
+  and what other tools put there stays reviewed. Codex has the person review
+  the hooks once, and runs none until then, which `install` says; a hook that
+  does not change is not reviewed again, so a new version of the tool brings no
+  review unless its hooks changed. Taking them out leaves the rest of the file
+  as it was;
+- a rule of Codex's, in a file of Kioku's own among its rules, that lets a
+  command whose first word is `kioku` run outside Codex's sandbox without
+  asking, which is all that saving without a yes needs there (§1.1), since a
+  brain is outside the folder the sandbox lets a command write, and a second
+  that has Codex ask before `kioku namespace add` (§3.2);
+- the skill, a link in the person's folder of skills to the one beside the
+  tool, so that it follows the tool with no command, as the hooks do, which
+  call the tool by name.
+
+Nothing is written into Codex's own configuration file. The hooks are the ones
+above and do the same, but for what Codex has no way to:
+
+- **Calling the tool.** Codex's rule lets a command out of the sandbox only
+  when it is plain words, so the agent calls `kioku` as the first word with no
+  heredoc, pipe or redirection, the body in `--body` (§6.1). The skill there
+  says so, and is otherwise the one above, both written from one text. A call
+  Codex kept in its sandbox, which cannot write a brain, is refused as
+  `sandboxed`, with how to call it;
+- **What the person sees.** There is no mod, so no row, footer, history,
+  viewer or search (§1.2): the hook after a write says it as a system message
+  of the host, in the row's words; a read is not said. The summary, the
+  notices and what a prompt recalled are said as in Claude Code. `/kioku-evolve`
+  is not there: the person asks in words (§3.6);
+- **Before a compaction.** Codex gives a hook no word in the compaction's
+  summary, so nothing is asked of it; the start after it tells the agent to
+  save what the summary kept, as everywhere (§1.1);
+- **Before a namespace.** A hook of Codex's cannot ask the person: the rule
+  does, in Codex's words, showing the command, which carries the path and the
+  description. Codex asks whoever its configuration has approve commands, and
+  where that is nobody, the namespace is not made;
+- **By path.** Codex changes files with a patch and reads them with shell
+  commands: the hook names the pages and the Rules of each file a patch
+  changes (§4.7), and a file only read names none;
+- **The skill's loading** is a file read, which needs no leave and makes no
+  entry of the journal (§4.6);
+- **The `PATH`.** Codex gives a hook no way to put the launcher's folder on the
+  shell tool's `PATH`: when `kioku` is not on it, the session's start says so
+  to the person, with `kioku setup`, which puts it there (§6.3).
+
+Since the hooks call the tool and the skill is a link, there is no version of
+the integration apart from the tool's, and `plugin-version` is never said
+there.
+
 **A plugin and a tool of different versions still work together**, since every
 write goes through the tool: a verb the skill names that the tool lacks fails
 with the tool's error, a write the plugin's filters do not know makes no entry,
@@ -241,7 +299,7 @@ installer installed it, or else the command of what installed it (§6.4).
 |---|---|---|
 | Node 24 or later | running the tool | the installer and `doctor` say so and how to install it |
 | git | brains | |
-| Claude Code | the agent integration (§6.2) | the tool works from the terminal; nothing saves on its own |
+| Claude Code, or Codex 0.174 or later | the agent integration (§6.2) | the tool works from the terminal; nothing saves on its own |
 | An account on the git host of the shared brains, with access to their repositories | reading and writing published shared brains; none for a brain with no remote or published to a repository on disk; nothing needs GitHub | access is granted by whoever administers the brain's repository |
 
 There is no Kioku account, no service, no token of its own and nothing that

@@ -40,6 +40,7 @@ one. The codes the verbs below do not name:
 | `page restore` | `path_exists`, `not_found`, `invalid_page` | a page stands at the path; the brain's history deleted none there; the page as it was no longer passes the validator |
 | `page move` | `not_found`, `unchanged`, `path_exists` | the brain lacks the namespace; it is the page's own; the new path is taken |
 | `page link` | `unchanged` | both pages already link as asked |
+| any that writes, in Codex | `sandboxed` | Codex kept the call in its sandbox, where a brain cannot be written: the message says how to call it, as plain words with the body in `--body` or `--body-file` (spec §6.2) |
 
 <!-- verbs: written by `pnpm docs:cli` from src/cli/verbs.ts; edit only the prose under each verb -->
 
@@ -161,6 +162,40 @@ Removes that plugin and its marketplace.
 <!-- /generated -->
 
 Runs `claude plugin uninstall kioku@kioku`, then removes the marketplace; the
+brains and the tool stay. Same rules as `install`.
+
+### `kioku plugin codex install`
+
+```text
+kioku plugin codex install [--dry-run]
+```
+
+Adds Kioku's hooks, rules file and skill to Codex's configuration, beside what it holds; asks first.
+<!-- /generated -->
+
+Codex holds no plugin (spec §6.2). Does what is not done of: adding Kioku's
+hooks to `hooks.json` in Codex's configuration folder (`CODEX_HOME`, else
+`~/.codex`), after what the file holds and moving nothing of it; writing
+`rules/kioku.rules` there; and linking `~/.agents/skills/kioku` to the skill
+beside the tool. A hook of an earlier version is replaced in its place. Asks
+first; `--dry-run` only says. Codex has the person review the hooks when it
+next starts. Errors: `codex_hooks_unreadable` (the hooks file is not JSON of
+the shape Codex reads), `codex_skill_exists` (something that is not Kioku's
+link stands where the skill goes), `plugin_missing` (a tool with no skill
+beside it); each before anything changes. More in
+[Use Kioku with Codex](../how-to/codex.md).
+
+### `kioku plugin codex uninstall`
+
+```text
+kioku plugin codex uninstall [--dry-run]
+```
+
+Takes those three out, and leaves the rest of Codex's configuration as it is.
+<!-- /generated -->
+
+Removes Kioku's hooks from the hooks file, and the file when it holds nothing
+else and is no link; the rules file; and the link, when it is Kioku's. The
 brains and the tool stay. Same rules as `install`.
 
 ### `kioku config`
@@ -797,14 +832,14 @@ the brain are not rewritten.
 ### `kioku hook`
 
 ```text
-kioku hook session-start|session-start-holds|session-start-handoff|user-prompt-submit|pre-compact|subagent-start|pre-tool-use|pre-tool-path|post-tool-use [--host claude-code]
+kioku hook session-start|session-start-holds|session-start-handoff|user-prompt-submit|pre-compact|subagent-start|pre-tool-use|pre-tool-path|post-tool-use [--host claude-code|codex]
 ```
 
 What the plugin's hooks call.
 <!-- /generated -->
 
 Reads the host's JSON on standard input (spec §6.2); `--host` is
-`claude-code` by default, and another is `unknown_host`.
+`claude-code` by default, or `codex`, and another is `unknown_host`.
 
 <!-- /verbs -->
 

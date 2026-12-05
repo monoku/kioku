@@ -44,7 +44,9 @@ that heading, and anything else of the kind the summary holds, before going on
 (§4.1). The hook says nothing to the person, makes no entry of the journal,
 never stops a compaction, and answers nothing where no brain is loaded. What
 the compaction keeps is the host's model's doing: this lowers what is lost, and
-promises nothing.
+promises nothing. A host that gives a hook no word in its compaction, as Codex,
+is asked nothing: there the next start alone says to save what the summary
+kept.
 
 ## 1.2 What the person sees
 
@@ -54,7 +56,10 @@ commit. The person sees a row in the conversation, at the call:
 draws it (§6.2) from the session's journal (§4.6), which the hooks write from
 the tool's own result, so it appears only when a commit exists (§1.6) and never
 comes from the agent's words. A read is drawn the same way; a brain's file
-opened directly has no row.
+opened directly has no row. A host with no mod, as Codex, has none of what the
+mod draws below, the rows, the footer, the history, the viewer and the search:
+there the hook after a write says it, in the row's words, as a system message
+of the host, and a read is not said (§6.2).
 
 A page is named by its path in its brain, then the brain in parentheses by its
 tier, which says who sees it: `knowledge/billing/decisions/webhook-retries.md
@@ -376,7 +381,7 @@ where `source` is enough. The agent chooses the quote under the three layers.
   index being built, a pending publication, no personal brain) the hooks say
   at the session's start, as the notices of §1.2.
 - Every commit says how the write arrived, in a trailer, `Kioku-Via: <value>`:
-  the agent host's id (`claude-code`) when the agent wrote, `terminal` when a
+  the agent host's id (`claude-code`, `codex`) when the agent wrote, `terminal` when a
   person did in a terminal, `kioku` for what the tool writes by itself
   (`brain refresh`), and `agent` for a write with no terminal that no host
   adapter recognises. The commit's author is the person's git identity whoever

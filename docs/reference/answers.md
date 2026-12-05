@@ -109,7 +109,9 @@ and `dryRun`; `managed` answers `origin` (`homebrew`, `other`)
 and `command`.
 
 **`kioku plugin <host> install`** and **`uninstall`**: `host`, `status`
-(`done`, `unchanged`, `planned`, `cancelled`), `commands` and `dryRun`.
+(`done`, `unchanged`, `planned`, `cancelled`), `dryRun` and what it does:
+`commands` for `claude-code`, the host's own, and `changes` for `codex`, a
+sentence each.
 
 **`kioku config`**: `keys`, each with `key`, `value`, `default`, `source`
 (`file`, `default`), `editable`, `allowed` and, for a key with no default,

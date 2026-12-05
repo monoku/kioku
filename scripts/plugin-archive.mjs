@@ -1,14 +1,18 @@
 // The plugin a release carries beside the bundle (§6.2, §6.4): kioku-plugin.tar.gz, the folder plugins/claude-code
 // as it is, at once a marketplace and the plugin it lists as itself (`"source": "./"`), without its tests and without
-// what the engine lays there for a session. Written by the build next to lib/kioku.mjs, the same bytes on any
-// machine: entries in order, no owner, no time.
+// what the engine lays there for a session; and, under `codex/`, what Codex is linked to beside the tool, the folder
+// plugins/codex, which holds its skill. Written by the build next to lib/kioku.mjs, the same bytes on any machine:
+// entries in order, no owner, no time.
 //
 //   node scripts/plugin-archive.mjs [<out>]     (lib/kioku-plugin.tar.gz when none is named)
-import { readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { join, relative, sep } from "node:path";
 import { gzipSync } from "node:zlib";
 
 const root = new URL("..", import.meta.url).pathname;
+
+/** Where the archive holds what Codex is linked to: `src/harness/codex.ts` names the same folder. */
+export const CODEX_FOLDER = "codex";
 
 /** What is the plugin's tests and not the plugin: they run in the repository, never on a machine. */
 const TESTS_ONLY = /(\.test\.tsx?|[/\\]tool-double\.ts)$/;
@@ -51,6 +55,11 @@ export function pluginEntries(repo = root) {
     }
   }
   entries.unshift({ name: ".claude-plugin/marketplace.json", data: Buffer.from(marketText), mode: 0o644 });
+  // Codex holds no plugin (§6.2): its skill is a link to this folder, which Claude Code does not read.
+  const codex = join(repo, "plugins", "codex");
+  if (existsSync(codex))
+    for (const file of filesUnder(codex))
+      entries.push({ name: `${CODEX_FOLDER}/${file}`, data: readFileSync(join(codex, file)), mode: 0o644 });
   return entries;
 }
 

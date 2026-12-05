@@ -12,6 +12,22 @@ What changed in each version of Kioku. What is true now is in the
   for a caller that cannot redirect, and for a host that lets a command of
   plain words run and holds one with a heredoc back. With either flag standard
   input is not read; both at once are refused.
+- **Codex is a host.** `kioku plugin codex install` connects Codex, 0.174 or
+  later: it adds Kioku's hooks to Codex's hooks file, after what the file
+  holds and moving nothing of it, writes a rules file that lets `kioku` out of
+  Codex's sandbox and has Codex ask before a namespace, and links the skill to
+  the one beside the tool, written for how the tool is called there; nothing
+  is written into `config.toml`, and `uninstall` takes the three out. The
+  summary, a prompt's recall, the Rules a subagent starts with and the journal
+  are as in Claude Code; since Codex has no mod, a write is said as a hook's
+  message in the row's words, and the pages about a file are named when a
+  patch changes it. A write Codex kept in its sandbox is refused as
+  `sandboxed`, with how to call it, a write made from Codex says so in its
+  commit (`Kioku-Via: codex`), and `doctor` and `setup` speak of Codex where
+  it is found. See `docs/how-to/codex.md`.
+- **The session's start says a handoff's text may come in `--body`.** It
+  said on stdin alone, which Codex keeps in its sandbox, so the first try
+  there was refused.
 
 ## 0.7.5
 

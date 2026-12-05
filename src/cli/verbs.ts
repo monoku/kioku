@@ -121,6 +121,16 @@ export const SECTIONS = [
       "kioku plugin claude-code uninstall [--dry-run]",
       { "dry-run": bool() },
     ),
+    "plugin codex install": v(
+      "adds Kioku's hooks, rules file and skill to Codex's configuration, beside what it holds; asks first",
+      "kioku plugin codex install [--dry-run]",
+      { "dry-run": bool() },
+    ),
+    "plugin codex uninstall": v(
+      "takes those three out, and leaves the rest of Codex's configuration as it is",
+      "kioku plugin codex uninstall [--dry-run]",
+      { "dry-run": bool() },
+    ),
     config: v(
       "lists, reads and sets the machine's preferences, the owners it trusts and its team",
       ["kioku config", "kioku config get <key>", "kioku config set <key> <value>", "kioku config unset <key>"],
@@ -434,8 +444,8 @@ export const SECTIONS = [
   section("Used by the agent integration, not by people", {
     hook: v(
       "what the plugin's hooks call",
-      "kioku hook session-start|session-start-holds|session-start-handoff|user-prompt-submit|pre-compact|subagent-start|pre-tool-use|pre-tool-path|post-tool-use [--host claude-code]",
-      { host: str("claude-code") },
+      "kioku hook session-start|session-start-holds|session-start-handoff|user-prompt-submit|pre-compact|subagent-start|pre-tool-use|pre-tool-path|post-tool-use [--host claude-code|codex]",
+      { host: str("claude-code|codex") },
       choices(
         "session-start",
         "session-start-holds",

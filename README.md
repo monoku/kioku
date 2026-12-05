@@ -40,6 +40,10 @@ session read and wrote, `⬢ kioku.md ↓3 ↑2`, and `/kioku-history` and
 `/kioku-search <words>` show and search it. The tutorial walks it:
 [Getting started with Claude Code](docs/tutorials/getting-started-claude-code.md).
 
+Codex, 0.174 or later, is connected with `kioku plugin codex install`: the
+same memory, read and saved the same way, without what Claude Code draws.
+[Use Kioku with Codex](docs/how-to/codex.md) says what is different.
+
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/assets/kioku-footer-dark.svg">
   <img alt="The Claude Code footer showing kioku.md ↓3 ↑2" src="docs/assets/kioku-footer-light.svg" width="100%">
