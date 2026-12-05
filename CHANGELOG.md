@@ -4,6 +4,15 @@ What changed in each version of Kioku. What is true now is in the
 [spec](docs/specs/README.md); what shapes it, in
 [How Kioku is designed](docs/explanation/design.md).
 
+## Unreleased
+
+- **A body can come as an argument or in a file.** The verbs that take a body
+  on standard input, `page save`, `update`, `supersede`, `merge` and `promote`,
+  and `handoff set`, now take `--body <text>` or `--body-file <file>` instead:
+  for a caller that cannot redirect, and for a host that lets a command of
+  plain words run and holds one with a heredoc back. With either flag standard
+  input is not read; both at once are refused.
+
 ## 0.7.5
 
 - **The skill says what `--evidence` and `--applies-to` refuse.** The agent

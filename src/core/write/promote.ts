@@ -63,7 +63,10 @@ export async function promote(
     throw userError(`${rel} is retired; a page that is no longer current is not promoted`, "retired");
   }
   if (input.body.trim() === "")
-    throw userError("the page's body, written for the destination, comes on stdin", "usage");
+    throw userError(
+      "the page's body, written for the destination, comes on stdin, or in --body or --body-file",
+      "usage",
+    );
   if (place.kind === "skill")
     throw userError(
       "Skills come from evolving instincts in the brain that holds them; evolve there, or write the Skill in the destination",
