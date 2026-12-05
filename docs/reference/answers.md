@@ -235,7 +235,8 @@ and `relations` (`type`, `path`).
 
 **`kioku page show`**: the page's fields, `body` and `history`, each entry
 with `commit`, `date`, `author` and `message`; a slice adds `slice`
-(`outline`, `truncated`).
+(`outline`, `truncated`), and a page with a `review`, `tell`: what the agent
+checks before it relies on the page, in words.
 
 ## The session's journal
 

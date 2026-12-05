@@ -101,4 +101,22 @@ export const reviewSaid = (r: Review, atFile = false): string =>
 
 /** What to do about a marked page, said once wherever some are. */
 export const REVIEW_ADVICE =
-  "check a page marked as due a look before relying on it; `kioku page confirm <path> --brain <brain>` says it is still true, and an update says what changed";
+  "check a page marked as due a look before relying on it; once checked, `kioku page confirm <path> --brain <brain>` says it is still true, and an update says what changed";
+
+/**
+ * What `page show` tells the agent of a marked page (§4.4), where it reads last before it answers: what to check it
+ * against before relying on it, and that confirming it comes after. For a page the code outpaced, the files to read
+ * and which of the two is true now.
+ */
+export function reviewTell(r: Review, appliesTo: readonly string[]): string {
+  const confirm = "Confirm it only once you have checked it and found it true";
+  if (r.reason === "outpaced") {
+    const files = appliesTo.length === 0 ? "" : ` (${appliesTo.join(", ")})`;
+    return `This page may be behind the code: ${plural(r.commits ?? 0, "commit")} changed the files it is about${files} after ${r.since}, the last on ${r.last}. Read those files before you rely on it. Where they disagree, the code is what is true now: answer from the code, say the page is behind, and update or supersede it. ${confirm}.`;
+  }
+  const why =
+    r.reason === "expired"
+      ? `This page is past the date its writer set, ${r.since}`
+      : `Nobody has changed or confirmed this page since ${r.since}`;
+  return `${why}: check it against what is true now before you rely on it. ${confirm}.`;
+}

@@ -599,7 +599,10 @@ One page, with its body, its links and its history.
 <!-- /generated -->
 
 One slice at a time: `--section` (`section_not_found` lists the sections),
-`--outline` (the section names), `--head` (the first lines).
+`--outline` (the section names), `--head` (the first lines). A page due a
+second look (spec §4.4) ends with what to check before relying on it, `tell`
+in the JSON: for one the code has outpaced, the files to read, and that the
+code is what is true now.
 
 ## Pages, writing (what the agent calls while it works)
 
