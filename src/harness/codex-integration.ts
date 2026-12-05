@@ -11,8 +11,10 @@ import {
   symlinkSync,
   writeFileSync,
 } from "node:fs";
+import { spawnSync } from "node:child_process";
 import { dirname, join, resolve } from "node:path";
 import { userError } from "../core/errors.ts";
+import { newerThan, whichOnPath } from "../core/setup/install.ts";
 
 /**
  * How Codex holds Kioku (§6.2): no plugin, which would be a copy that does not follow the tool, but three things in
@@ -32,6 +34,23 @@ export const codexRulesPath = (configDir: string): string => join(configDir, "ru
 export const codexSkillLink = (person: string): string => join(person, ".agents", "skills", "kioku");
 /** Codex's skill in the folder beside the tool, where the release's archive lays it (`scripts/plugin-archive.mjs`). */
 export const codexSkillFolder = (pluginFolder: string): string => join(pluginFolder, "codex", "skills", "kioku");
+
+/** The Codex whose hooks are the ones Kioku's answers were written for (§6.3): an older one's are not. */
+export const CODEX_MIN_VERSION = "0.174.0";
+
+/**
+ * The version of the `codex` on the `PATH`, as `codex --version` says it; undefined where there is none, it does not
+ * answer in a few seconds, or what it says holds no version.
+ */
+export function codexVersion(env: NodeJS.ProcessEnv): string | undefined {
+  const codex = whichOnPath("codex", env);
+  if (codex === undefined) return undefined;
+  const said = spawnSync(codex, ["--version"], { env, encoding: "utf8", timeout: 5_000 });
+  return said.status === 0 ? /\b\d+\.\d+\.\d+\S*/.exec(said.stdout)?.[0] : undefined;
+}
+
+/** Whether a Codex of `version` is older than the hooks need. */
+export const codexTooOld = (version: string): boolean => newerThan(CODEX_MIN_VERSION, version);
 
 /** What a hook of Kioku's is known by in Codex's hooks file: the host it names to the tool. */
 export const CODEX_HOST_FLAG = "--host codex";

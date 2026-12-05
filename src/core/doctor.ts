@@ -396,10 +396,15 @@ function hostChecks(harness: Harness, tool: string, origin: InstallOrigin, folde
   // A host that holds the integration as files of its configuration (§6.2) says of them itself.
   const held = harness.integration.held;
   if (held !== undefined) {
-    if (!harness.integration.plugin.installed())
-      return [warn(`${harness.name} integration`, `${harness.name} is on this machine and does not use Kioku`, fix)];
     const c = held(folder);
-    return [c.ok ? ok(c.name, c.detail) : warn(c.name, c.detail, c.fix ?? fix)];
+    return [
+      !harness.integration.plugin.installed()
+        ? warn(`${harness.name} integration`, `${harness.name} is on this machine and does not use Kioku`, fix)
+        : c.ok
+          ? ok(c.name, c.detail)
+          : warn(c.name, c.detail, c.fix ?? fix),
+      ...harness.checks().map((x) => (x.ok ? ok(x.name, x.detail) : warn(x.name, x.detail, x.fix ?? ""))),
+    ];
   }
   const name = `${harness.name} plugin`;
   const checks: Check[] = [];

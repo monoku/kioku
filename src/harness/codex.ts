@@ -1,6 +1,13 @@
 import { existsSync } from "node:fs";
 import { installDirs, onPath, whichOnPath } from "../core/setup/install.ts";
-import { codexConfigDir, codexHeld, codexHooksInstalled } from "./codex-integration.ts";
+import {
+  CODEX_MIN_VERSION,
+  codexConfigDir,
+  codexHeld,
+  codexHooksInstalled,
+  codexTooOld,
+  codexVersion,
+} from "./codex-integration.ts";
 import type { Harness, HookAnswer, HostCheck, ToolPath } from "./harness.ts";
 import {
   parseNamespaceAdd,
@@ -119,6 +126,24 @@ export function codex(home: string, env: NodeJS.ProcessEnv): Harness {
       },
       held: (pluginFolder) => heldCheck(codexConfigDir(home, env), home, pluginFolder),
     },
-    checks: () => [],
+    // The version of the Codex on the PATH (§6.3); none said where there is no `codex` to ask.
+    checks: () => {
+      const version = codexVersion(env);
+      if (version === undefined) return [];
+      const name = "Codex version";
+      return codexTooOld(version)
+        ? [
+            {
+              name,
+              ok: false,
+              detail: `Codex is ${version}, and Kioku's hooks are for ${minor(CODEX_MIN_VERSION)} or later: they may not run, or not as said`,
+              fix: "update Codex the way it was installed",
+            },
+          ]
+        : [{ name, ok: true, detail: version }];
+    },
   };
 }
+
+/** A version without its last number: `0.174` of `0.174.0`. */
+const minor = (version: string): string => version.split(".").slice(0, 2).join(".");

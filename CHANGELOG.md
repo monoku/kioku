@@ -25,6 +25,9 @@ What changed in each version of Kioku. What is true now is in the
   `sandboxed`, with how to call it, a write made from Codex says so in its
   commit (`Kioku-Via: codex`), and `doctor` and `setup` speak of Codex where
   it is found. See `docs/how-to/codex.md`.
+- **`doctor` says the version of Codex.** A `codex` on the `PATH` older than
+  0.174, the one Kioku's hooks are for, is a warning, and `kioku plugin codex
+  install` says so too, and installs all the same.
 - **The session's start says a handoff's text may come in `--body`.** It
   said on stdin alone, which Codex keeps in its sandbox, so the first try
   there was refused.
