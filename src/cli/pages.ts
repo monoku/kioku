@@ -3,7 +3,7 @@ import { sectionBody, sectionsOf } from "../core/brain/file.ts";
 import { userError } from "../core/errors.ts";
 import { recordedOutpaced } from "../core/outpaced.ts";
 import { changesOf, pagesOf, showPage, type PageRecord, type ShownPage } from "../core/pages.ts";
-import { REVIEW_ADVICE, reviewSaid, type Review } from "../core/review.ts";
+import { reviewSaid, reviewTell, type Review } from "../core/review.ts";
 import { recordOpened } from "../core/reads.ts";
 import { parseVerb } from "./args.ts";
 import { chainBrains, locate, pickBrain } from "./chain.ts";
@@ -127,9 +127,7 @@ export const runShow: Handler = (args, ctx) => {
       ([k, v]) => k !== "brain" && k !== "path" && k !== "title" && v !== null && !(Array.isArray(v) && v.length === 0),
     )
     .map(([k, v]) =>
-      k === "review"
-        ? `review: ${reviewSaid(v as Review)}; ${REVIEW_ADVICE}`
-        : `${k}: ${Array.isArray(v) ? v.join(", ") : String(v)}`,
+      k === "review" ? `review: ${reviewSaid(v as Review)}` : `${k}: ${Array.isArray(v) ? v.join(", ") : String(v)}`,
     );
   const log =
     history.length === 0
@@ -139,7 +137,12 @@ export const runShow: Handler = (args, ctx) => {
     shown.slice?.truncated === true
       ? `\n[… ${(shown.slice.lines as number) - (shown.slice.head as number)} more lines; kioku page show --section reads one part]`
       : "";
-  return { data: shown, text: `${headline(record)}\n${fields.join("\n")}\n\n${body.trimEnd()}${cut}${log}` };
+  // Said last, after the page's text: what the agent reads before it answers (§4.4).
+  const tell = page.review === null ? undefined : reviewTell(page.review, page.applies_to ?? []);
+  return {
+    data: tell === undefined ? shown : { ...shown, tell },
+    text: `${headline(record)}\n${fields.join("\n")}\n\n${body.trimEnd()}${cut}${log}${tell === undefined ? "" : `\n\n${tell}`}`,
+  };
 };
 
 /** A page as one line, for the top of what `show` prints. */

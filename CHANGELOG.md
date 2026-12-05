@@ -6,6 +6,17 @@ What changed in each version of Kioku. What is true now is in the
 
 ## Unreleased
 
+- **`page show` says in words what to do with a page due a second look.** A
+  page the code has outpaced, or one past its date or long unconfirmed, came
+  with `review`, a field among the page's, which an agent could read past: in
+  Codex it answered from a decision the code had left behind, and once
+  confirmed it without reading the file. The answer now ends with `tell`: the
+  files to read before relying on the page, that the code is what is true
+  now, and that `confirm` is for a page checked and found true. The line
+  above a recall's marked pages says "once checked" too. Measured with
+  `pnpm eval:memory` on the demo, five runs of the scenario each: Codex went
+  from 0 to 5, and Claude Code with Haiku, which read the code already,
+  stayed at 5.
 - **In Codex the agent is told when to save at each prompt.** With the
   session's start alone, at the effort Codex comes set to, it answered a
   preference or a decision said in passing without saving it in 6 of 15
