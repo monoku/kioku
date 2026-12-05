@@ -18,7 +18,7 @@ import { codexInstall } from "../../src/harness/codex-integration.ts";
 /** Who the demo is about: the name git gives the person (§2.3), through the variables that add to git's configuration. */
 export const DEMO_USER = "sam";
 const GIT_USER = {
-  GIT_CONFIG_COUNT: "3",
+  GIT_CONFIG_COUNT: "4",
   GIT_CONFIG_KEY_0: "github.user",
   GIT_CONFIG_VALUE_0: DEMO_USER,
   // The name and address too: an agent that reads the person's own in git takes `sam/brain` for someone else's.
@@ -26,6 +26,10 @@ const GIT_USER = {
   GIT_CONFIG_VALUE_1: "Sam",
   GIT_CONFIG_KEY_2: "user.email",
   GIT_CONFIG_VALUE_2: "sam@northwind.example",
+  // Sam has no key: a machine set to sign its commits would sign the demo's with its person's, and a save would wait
+  // on that person's signing agent and fail where it does not answer.
+  GIT_CONFIG_KEY_3: "commit.gpgsign",
+  GIT_CONFIG_VALUE_3: "false",
 };
 
 export function prepareSession(root: string, out: string): void {
