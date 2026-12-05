@@ -8,7 +8,8 @@
  * it is sent with `codex exec` there, which reads this checkout's hooks, rules and skill for Codex from the demo's
  * repository, as `kioku plugin codex install` writes them (see `prepareCodex`), in a sandbox that writes nothing, so
  * `kioku` alone, let out by its rule, changes anything: the person's own Codex is not written, and what it holds is
- * read as in any session of theirs. Codex says what a run took in tokens, not in money, and its model is the one the
+ * read as in any session of theirs. The report holds the commands each of its sessions ran, and a run that failed
+ * prints them in short. Codex says what a run took in tokens, not in money, and its model is the one the
  * person's Codex is set to unless `--model` names one; `--budget` is Claude Code's alone. The prompts never
  * name the memory. What the session did is read from its journal (§4.6), never from the agent's words: a `recall`
  * scenario passes when the agent read the brains past the summary and its answer carries what only a page held; `skill`
@@ -218,8 +219,18 @@ interface Result {
   cost: number;
   /** What Codex says a run took, which is not money: what it read, how much of that it had kept, what it wrote. */
   tokens?: Tokens;
+  /** What a Codex session ran, each with how it ended: why a run that worked and wrote nothing did not. */
+  commands?: Command[];
   seconds: number;
   error?: string;
+}
+
+interface Command {
+  command: string;
+  /** Its exit code; null for one that did not run to its end, refused or cut. */
+  exit: number | null;
+  /** The start of what it printed. */
+  output: string;
 }
 
 interface Tokens {
@@ -234,6 +245,7 @@ interface Ran {
   answer: string;
   cost: number;
   tokens?: Tokens;
+  commands?: Command[];
   /** What the host printed, for the error of a run with no session. */
   said: string;
 }
@@ -318,11 +330,14 @@ function runClaude(prompt: string): Ran {
   };
 }
 
-/** One event of `codex exec --json`, of those read here: the thread's start, a message of the agent, a turn's end. */
+/**
+ * One event of `codex exec --json`, of those read here: the thread's start, a message of the agent, a command it ran,
+ * a turn's end.
+ */
 interface CodexEvent {
   type?: string;
   thread_id?: string;
-  item?: { type?: string; text?: string };
+  item?: { type?: string; text?: string; command?: string; exit_code?: number | null; aggregated_output?: string };
   usage?: { input_tokens?: number; cached_input_tokens?: number; output_tokens?: number };
 }
 
@@ -345,6 +360,7 @@ function runCodex(prompt: string, session: { args: string[]; env: NodeJS.Process
   );
   const ran: Ran = { sessionId: undefined, answer: "", cost: 0, said: r.stderr || r.stdout || String(r.error) };
   const tokens: Tokens = { input: 0, cached: 0, output: 0 };
+  const commands: Command[] = [];
   for (const line of (r.stdout ?? "").split("\n")) {
     let e: CodexEvent;
     try {
@@ -355,13 +371,19 @@ function runCodex(prompt: string, session: { args: string[]; env: NodeJS.Process
     if (e.type === "thread.started") ran.sessionId = e.thread_id;
     // The last message is the answer; the ones before say what the agent is about to do.
     if (e.type === "item.completed" && e.item?.type === "agent_message") ran.answer = e.item.text ?? "";
+    if (e.type === "item.completed" && e.item?.type === "command_execution")
+      commands.push({
+        command: e.item.command ?? "",
+        exit: e.item.exit_code ?? null,
+        output: (e.item.aggregated_output ?? "").slice(0, 600),
+      });
     if (e.type === "turn.completed") {
       tokens.input += e.usage?.input_tokens ?? 0;
       tokens.cached += e.usage?.cached_input_tokens ?? 0;
       tokens.output += e.usage?.output_tokens ?? 0;
     }
   }
-  return { ...ran, tokens };
+  return { ...ran, tokens, commands };
 }
 
 function runOnce(s: Scenario, run: number): Result {
@@ -382,6 +404,7 @@ function runOnce(s: Scenario, run: number): Result {
     seconds,
   };
   if (ran.tokens !== undefined) result.tokens = ran.tokens;
+  if (ran.commands !== undefined) result.commands = ran.commands;
   if (ran.sessionId === undefined) result.error = ran.said.trim().slice(0, 300);
   else if (!hooked) result.error = "the session read no summary at its start: the hooks did not run";
   return result;
@@ -406,6 +429,10 @@ try {
       if (r.error !== undefined) console.log(`  error: ${r.error}`);
       if (r.reads.length > 0) console.log(`  reads:  ${r.reads.join("; ")}`);
       if (r.writes.length > 0) console.log(`  writes: ${r.writes.join("; ")}`);
+      // What a run that failed tried, in short: the report holds each command whole, with what it printed.
+      if (!r.pass)
+        for (const c of r.commands ?? [])
+          console.log(`  ran:    ${c.command.replace(/\s+/g, " ").slice(0, 160)} → ${c.exit ?? "not run"}`);
       console.log(`  answer: ${r.answer.replace(/\s+/g, " ").slice(0, 200)}`);
     }
   }
