@@ -81,8 +81,11 @@ configuration, each brain (one with no remote warns, naming `brain publish`,
 unless `unpublished` is muted; no git host is asked), pending publications,
 the index, the model, the installed tool, `kioku` on the `PATH`, how the tool
 was installed and when a version was last looked for, each host's plugin
-(where it is read from; a warning when it is not the tool's version) and, as
-information, whether Claude Code's own memory is on.
+(where it is read from; a warning when it is not the tool's version), what
+Codex holds of Kioku (its hooks, rules file and skill; a warning for one that
+is missing or another version's) and the version of the `codex` on the `PATH`
+(a warning when it is older than 0.174), and, as information, whether Claude
+Code's own memory is on.
 
 ### `kioku update`
 

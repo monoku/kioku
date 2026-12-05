@@ -31,7 +31,8 @@ the hooks call the tool by name and the skill is a link, so both follow the
 tool with no command. `kioku` must be on the `PATH` Codex runs with; `kioku
 setup` puts it there, and the session's start says so when it is not.
 
-`kioku doctor` says whether the three are in place.
+`kioku doctor` says whether the three are in place, and when the Codex on the
+`PATH` is older than Kioku's hooks need.
 
 ## What is different
 

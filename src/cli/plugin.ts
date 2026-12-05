@@ -11,7 +11,15 @@ import {
   whichOnPath,
 } from "../core/setup/install.ts";
 import { PLUGIN_MARKETPLACE, PLUGIN_SELECTOR } from "../harness/claude-code-integration.ts";
-import { codexInstall, codexSkillFolder, codexUninstall, type CodexChange } from "../harness/codex-integration.ts";
+import {
+  CODEX_MIN_VERSION,
+  codexInstall,
+  codexSkillFolder,
+  codexTooOld,
+  codexUninstall,
+  codexVersion,
+  type CodexChange,
+} from "../harness/codex-integration.ts";
 import { harnessFor, harnessIdOf } from "../harness/index.ts";
 import { parseVerb } from "./args.ts";
 import { groupHelp, unknownVerb } from "./help.ts";
@@ -178,6 +186,8 @@ async function changeCodex(verb: "install" | "uninstall", args: string[], ctx: C
   for (const c of changes) c.apply();
   // The hooks call the tool by name (§6.2): where it is not on the PATH, they find nothing to call.
   const reachable = onPath(installDirs(person, ctx.env), ctx.env.PATH);
+  // An older Codex is told, and installed into all the same (§6.3): the person may be about to update it.
+  const version = verb === "install" ? codexVersion(ctx.env) : undefined;
   const text =
     verb === "install"
       ? [
@@ -185,6 +195,11 @@ async function changeCodex(verb: "install" | "uninstall", args: string[], ctx: C
           ...(reachable
             ? []
             : ["kioku is not on the PATH, and the hooks call it by name: run kioku setup, which puts it there."]),
+          ...(version !== undefined && codexTooOld(version)
+            ? [
+                `Codex here is ${version}, and Kioku's hooks are for ${CODEX_MIN_VERSION.replace(/\.\d+$/, "")} or later: update Codex.`,
+              ]
+            : []),
         ].join("\n")
       : `Removed. ${h.name} no longer uses Kioku; the brains and the tool stay.`;
   return { data: { host: id, status: "done", changes: says, dryRun }, text };

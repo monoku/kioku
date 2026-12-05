@@ -358,6 +358,70 @@ test("doctor says what Codex holds of Kioku: nothing, all three, or which is mis
     assert.match(line().detail, /the rules file of Kioku's is not in place, and the hooks is not this version's/);
   }));
 
+test("doctor and the install say a Codex older than the hooks need, and nothing where no codex answers (§6.3)", () =>
+  box(async (b) => {
+    const bin = join(b.dir, "fakebin");
+    mkdirSync(bin);
+    const env = { ...b.env, PATH: `${bin}:${b.env.PATH}` };
+    const codexSays = (text: string | undefined) => {
+      rmSync(join(bin, "codex"), { force: true });
+      if (text !== undefined) writeFileSync(join(bin, "codex"), `#!/bin/sh\n${text}\n`, { mode: 0o755 });
+    };
+    const line = () =>
+      runDoctor({
+        home: join(b.dir, "kiokuhome"),
+        node: "26.5.0",
+        pathVar: env.PATH,
+        gitVersion: () => "2.50.0",
+        remoteAnswers: () => true,
+        hostHome: b.person,
+        env,
+        harnesses: [codex(b.person, env)],
+      }).checks.find((c) => c.name === "Codex version");
+
+    assert.equal(line(), undefined, "found by its folder alone: there is no codex to ask");
+    codexSays("echo codex-cli 0.166.0");
+    assert.equal(line()?.state, "warn");
+    assert.match(line()?.detail ?? "", /Codex is 0\.166\.0, and Kioku's hooks are for 0\.174 or later/);
+    assert.match(line()?.fix ?? "", /update Codex/);
+    for (const fine of ["0.174.0", "0.180.2", "1.0.0"]) {
+      codexSays(`echo codex-cli ${fine}`);
+      assert.deepEqual([line()?.state, line()?.detail], ["ok", fine]);
+    }
+    for (const mute of ["echo codex", "exit 3"]) {
+      codexSays(mute);
+      assert.equal(line(), undefined, mute);
+    }
+
+    // The install goes on, and says it after.
+    const install = async (): Promise<string> => {
+      let text = "";
+      await run(
+        ["plugin", "codex", "install"],
+        { stdout: (t) => (text += t), isTty: true },
+        ctx({
+          home: join(b.dir, "kiokuhome"),
+          hostHome: b.person,
+          cwd: b.dir,
+          env,
+          interactive: true,
+          ask: async () => true,
+          bundle: join(b.dir, "install/versions/1.0.0/kioku.mjs"),
+        }),
+      );
+      return text;
+    };
+    codexSays("echo codex-cli 0.166.0");
+    assert.match(
+      await install(),
+      /Installed\..*\nCodex here is 0\.166\.0, and Kioku's hooks are for 0\.174 or later: update Codex\./,
+    );
+    assert.ok(existsSync(join(b.config, "hooks.json")));
+    await b.kioku(["plugin", "codex", "uninstall"]);
+    codexSays("echo codex-cli 0.174.0");
+    assert.doesNotMatch(await install(), /update Codex/);
+  }));
+
 test("Codex's skill is Claude Code's but for how the tool is called there, and travels beside the tool (§6.2)", () => {
   const claude = readFileSync(CLAUDE_SKILL, "utf8");
   const skill = readFileSync(CODEX_SKILL, "utf8");
