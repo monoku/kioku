@@ -6,6 +6,13 @@ What changed in each version of Kioku. What is true now is in the
 
 ## Unreleased
 
+- **A namespace given as a page's folder is read as the namespace.** An agent
+  that sees a page at `knowledge/app/api/decisions/…` often gives
+  `--namespace knowledge/app/api/decisions`, which was refused as unknown and
+  cost it a second try: `page save`, `supersede` and `page move` now read it as
+  `app/api` when the brain has that namespace. Those folders' names are
+  reserved, so the path can be no other namespace. One the brain lacks is
+  still `namespace_unknown`, and now names the path `namespace add` takes.
 - **A body can come as an argument or in a file.** The verbs that take a body
   on standard input, `page save`, `update`, `supersede`, `merge` and `promote`,
   and `handoff set`, now take `--body <text>` or `--body-file <file>` instead:

@@ -357,8 +357,9 @@ test("page move gives a page another namespace: the file moves, the id stays, li
       ],
       { stdin: MEM },
     );
+    // The namespace given as the folder its pages are in: read as the namespace.
     const mm = await w.kioku(
-      ["page", "move", memory.out.path, "--namespace", "billing", "--brain", "northwind/brain-acme"],
+      ["page", "move", memory.out.path, "--namespace", "memory/billing", "--brain", "northwind/brain-acme"],
       terminal,
     );
     assert.equal(mm.out.status, "done", mm.raw);
@@ -465,6 +466,38 @@ test("save in a brain with more than one namespace and none named writes nothing
     );
     assert.equal(unknown.out.error.code, "namespace_unknown");
     assert.match(unknown.out.error.message, /it has acme, billing/);
+
+    // A page's folder given for the namespace is read as the namespace; one the brain lacks says what to add.
+    const folder = (namespace: string, title: string) =>
+      w.kioku(
+        [
+          "page",
+          "save",
+          "--brain",
+          "northwind/brain-acme",
+          "--kind",
+          "knowledge",
+          "--sub",
+          "decision",
+          "--title",
+          title,
+          "--summary",
+          "x.",
+          "--source",
+          "https://x.io",
+          "--namespace",
+          namespace,
+          "--create",
+        ],
+        { stdin: DECISION },
+      );
+    const read = await folder("knowledge/billing/decisions", "Debit notes");
+    assert.equal(read.out.status, "done", read.raw);
+    assert.equal(read.out.namespace, "billing");
+    assert.equal(read.out.path, "knowledge/billing/decisions/debit-notes.md");
+    const lacking = await folder("knowledge/nowhere/decisions", "Elsewhere");
+    assert.equal(lacking.out.error.code, "namespace_unknown");
+    assert.match(lacking.out.error.message, /no namespace "knowledge\/nowhere\/decisions".*namespace add nowhere /);
 
     // The similar pages come first: nothing is asked about a page that would only be updated.
     const similar = await w.kioku(

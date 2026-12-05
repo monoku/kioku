@@ -6,14 +6,30 @@ import {
   depthOf,
   isReservedNamespace,
   namespaceBreaksPaths,
+  namespaceMeant,
   namespaceProblem,
   parentOf,
   RESERVED_NAMESPACES,
+  withoutKindFolders,
 } from "../../src/core/brain/namespace-name.ts";
 import { isolateGit } from "../remotes.ts";
 import { world } from "../world.ts";
 
 isolateGit();
+
+test("a page's folder given for a namespace names the namespace inside it, when the brain has it (§3.2)", () => {
+  const declared = ["app", "app/api", "billing"];
+  assert.equal(namespaceMeant(declared, "app/api"), "app/api", "a namespace is itself");
+  for (const folder of ["knowledge/app/api/decisions", "knowledge/app/api", "memory/app/api/instincts", "app/api/"])
+    assert.equal(namespaceMeant(declared, folder), "app/api", folder);
+  assert.equal(namespaceMeant(declared, "Knowledge/billing/Playbooks"), "billing", "the folders in any case");
+  assert.equal(namespaceMeant(declared, "knowledge/nowhere/decisions"), undefined, "one the brain lacks");
+  assert.equal(namespaceMeant(declared, "knowledge/decisions"), undefined, "nothing left");
+  assert.equal(namespaceMeant(declared, "api"), undefined, "a part of a path is not the path");
+  // A brain that named one so before the names were reserved keeps it.
+  assert.equal(namespaceMeant(["rules", "app"], "rules"), "rules");
+  assert.equal(withoutKindFolders("knowledge/nowhere/decisions"), "nowhere");
+});
 
 test("a namespace is a path of folders' names, at most three deep, and a few names are reserved in any case (§3.2)", () => {
   for (const ok of ["acme", "payments", "team-2", "api.v2", "A_b", "9lives", "payments/billing", "a/b/c"])

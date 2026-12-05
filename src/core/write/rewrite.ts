@@ -3,6 +3,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { appendChangelog, parseBrainFile, serializeBrainFile, type BrainFile } from "../brain/file.ts";
 import { folderFor, placementOf, specFor } from "../brain/kinds.ts";
+import { namespaceMeant } from "../brain/namespace-name.ts";
 import { memoryByNamespace } from "../config/folder-config.ts";
 import { linkBetween, pagePath, resolveLink } from "../brain/paths.ts";
 import { userError } from "../errors.ts";
@@ -92,7 +93,8 @@ export async function move(
   const seen = await bringIn(brain);
   const { file, type } = readPage(brain, rel);
   const config = seen.repo.config();
-  const to = input.namespace.trim();
+  // A page's folder given for the namespace is read as the namespace (§3.2).
+  const to = namespaceMeant(config.namespaces, input.namespace.trim()) ?? input.namespace.trim();
   if (!config.namespaces.includes(to))
     throw userError(
       `${brainRepoOfKey(brain.key)} has no namespace ${to} (it has ${config.namespaces.join(", ")}); \`kioku namespace add\` makes one`,
