@@ -4,6 +4,7 @@ import { chmodSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { plain } from "../src/core/session/message.ts";
 import { readJournal } from "../src/core/session/journal.ts";
+import { SAVE_REMINDER } from "../src/core/session/summary.ts";
 import { WRITTEN_WORDS, writtenRow } from "../src/core/session/written.ts";
 import { codex, parsePatchPaths } from "../src/harness/codex.ts";
 import { allHarnesses, harnessFor } from "../src/harness/index.ts";
@@ -312,6 +313,25 @@ test("in Codex no hook asks before a namespace, lets a skill load or words a com
     const compact = { hook_event_name: "PreCompact", trigger: "manual" };
     assert.equal((await hook(w, "pre-compact", compact)).raw, "");
     assert.notEqual((await hook(w, "pre-compact", compact, "claude-code")).raw, "");
+  }));
+
+test("in Codex each prompt's context says again when to save, to the agent alone; in Claude Code it does not (§4.7, §6.2)", () =>
+  world(async (w) => {
+    const prompt = { hook_event_name: "UserPromptSubmit", prompt: "What does git rebase --onto do, in one paragraph?" };
+    const r = await hook(w, "user-prompt-submit", prompt);
+    assert.equal(r.out.hookSpecificOutput.additionalContext, SAVE_REMINDER, "the line alone when nothing is recalled");
+    assert.equal(r.out.systemMessage, undefined, "the person is shown nothing of it");
+    assert.deepEqual(
+      readJournal(w.home, SENT.session_id).filter((e) => e.arrow !== undefined),
+      [],
+      "and it is no entry of the journal",
+    );
+    // The same whatever the prompt holds: nothing reads it to choose the line.
+    const short = await hook(w, "user-prompt-submit", { ...prompt, prompt: "ok" });
+    assert.equal(short.out.hookSpecificOutput.additionalContext, SAVE_REMINDER);
+    assert.equal((await hook(w, "user-prompt-submit", prompt, "claude-code")).raw, "");
+    assert.match(SAVE_REMINDER, /before you answer/);
+    assert.ok(SAVE_REMINDER.length < 400, "one line, at every prompt");
   }));
 
 test("in Codex the session's start says its rows with no line before them, and the summary as context (§1.2, §6.2)", () =>

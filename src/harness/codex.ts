@@ -101,6 +101,7 @@ export function codex(home: string, env: NodeJS.ProcessEnv): Harness {
     sessionStartAnswer: (summary, messages) => onItsLine(sessionStartAnswer(summary, messages)),
     parseUserPrompt,
     promptContextAnswer: (context, said) => onItsLine(promptContextAnswer(context, said)),
+    remindsToSave: true,
     // The shell tool's output is the response itself, whole: Codex keeps none of it aside.
     parseToolResult,
     parsePreCompact,
