@@ -4,7 +4,7 @@ What changed in each version of Kioku. What is true now is in the
 [spec](docs/specs/README.md); what shapes it, in
 [How Kioku is designed](docs/explanation/design.md).
 
-## Unreleased
+## 0.9.0
 
 - **The README shows a session.** A recording of Claude Code on the demo, with Opus: a
   decision said in passing is saved inside the turn, a new conversation
