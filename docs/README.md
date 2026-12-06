@@ -9,6 +9,7 @@
 | Know what Kioku does, exactly | [The product spec](specs/README.md) |
 | Understand how the parts fit | [How Kioku is put together](explanation/architecture.md) |
 | Know what shapes it, and judge a change against it | [How Kioku is designed](explanation/design.md) |
+| Know why it does not save in the background, review writes, serve MCP or merge conflicts by model | [What Kioku does not do, and why](explanation/why-not.md) |
 | Know what Kioku defends against, and what it does not | [Threat model](explanation/threat-model.md) |
 | Try it on sample brains | [Run the demo](how-to/demo.md) |
 | Connect Codex, and know what is different there | [Use Kioku with Codex](how-to/codex.md) |
