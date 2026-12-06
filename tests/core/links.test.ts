@@ -246,7 +246,12 @@ test("brain refresh writes the files the tool owns where they are missing or old
     const r = await w.kioku(["brain", "refresh", "northwind/brain-acme"]);
     assert.equal(r.code, 0, r.raw);
     const [acme] = r.out.brains;
-    assert.deepEqual(acme.written, ["AGENTS.md", "CLAUDE.md", ".claude/commands/ingest.md"]);
+    assert.deepEqual(acme.written, [
+      "AGENTS.md",
+      "CLAUDE.md",
+      ".claude/commands/ingest.md",
+      ".agents/skills/ingest/SKILL.md",
+    ]);
     assert.equal(
       readFileSync(join(w.acme, ".github/workflows/kioku-validate.yml"), "utf8"),
       "old\n",

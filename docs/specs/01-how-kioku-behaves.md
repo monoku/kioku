@@ -393,8 +393,9 @@ where `source` is enough. The agent chooses the quote under the three layers.
 
 A brain can be filled from what exists outside any session: documentation, a
 wiki, a folder of documents, a mailbox, a PDF. The person asks **in a session
-inside the brain** (§2.7), with `/ingest <path or URL>…`, which the brain
-carries, so it exists in no other session and writes only to that brain. It
+inside the brain** (§2.7), with `/ingest <path or URL>…`, in Codex `$ingest
+<path or URL>…`, which the brain carries, so it exists in no other session and
+writes only to that brain. It
 never happens on its own and nothing watches a source. The agent reads the
 source with its host's means (files, images, PDFs, connected MCP servers); the
 tool parses nothing and receives pages.

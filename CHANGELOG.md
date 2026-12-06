@@ -4,6 +4,15 @@ What changed in each version of Kioku. What is true now is in the
 [spec](docs/specs/README.md); what shapes it, in
 [How Kioku is designed](docs/explanation/design.md).
 
+## Unreleased
+
+- **A brain carries its ingest for Codex.** In a session Codex opens in a
+  brain's folder, `$ingest <path or URL>` fills the brain from a source, as
+  `/ingest` does in Claude Code: the same text, as a skill of the folder,
+  `.agents/skills/ingest/SKILL.md`. `brain create` writes it, and `kioku
+  update` and `kioku brain refresh` add it to the brains there are; until
+  then `brain validate` warns that it is missing (`host-file-missing`).
+
 ## 0.8.0
 
 - **The README says what Kioku does, and a page says what it does not.** The
