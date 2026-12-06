@@ -10,7 +10,7 @@
 [![ci](https://github.com/monoku/kioku/actions/workflows/ci.yml/badge.svg?branch=main&event=push)](https://github.com/monoku/kioku/actions/workflows/ci.yml)
 [![release](https://img.shields.io/github/v/release/monoku/kioku)](https://github.com/monoku/kioku/releases/latest)
 [![license](https://img.shields.io/badge/license-Apache--2.0-blue)](LICENSE)
-[![node](https://img.shields.io/badge/node-%3E%3D24-brightgreen)](https://nodejs.org)
+[![node](https://img.shields.io/badge/node-%3E%3D22.16-brightgreen)](https://nodejs.org)
 
 Memory for coding agents, kept in **brains**: git repositories of Markdown
 pages, yours and your team's. Your agent reads the brains at the start of every
@@ -56,7 +56,7 @@ brain, an MCP server, a model that settles conflicts.
 
 ## Install
 
-You need Node 24 or later and git; nothing needs GitHub or an account.
+You need Node 22.16 or later and git; nothing needs GitHub or an account.
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/monoku/kioku/main/install.sh | sh

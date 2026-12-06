@@ -15,7 +15,7 @@ BIN_DIR="${KIOKU_BIN_DIR:-$HOME/.local/bin}"
 # The tool writes the launcher with the same text; a trailing slash would make the two differ.
 INSTALL_DIR="${INSTALL_DIR%/}"
 BIN_DIR="${BIN_DIR%/}"
-MIN_NODE=24
+MIN_NODE=22.16
 
 say() { printf '%s\n' "$*"; }
 die() { printf 'kioku install: %s\n' "$*" >&2; exit 1; }
@@ -33,9 +33,15 @@ fi
 command -v curl >/dev/null 2>&1 || die "curl is needed"
 command -v tar >/dev/null 2>&1 || die "tar is needed to unpack the plugin"
 command -v node >/dev/null 2>&1 || die "Node $MIN_NODE or later is needed, and node is not on your PATH (https://nodejs.org)"
-NODE_MAJOR=$(node --version | sed 's/^v//; s/\..*//')
-case "$NODE_MAJOR" in ''|*[!0-9]*) die "cannot read node's version";; esac
-[ "$NODE_MAJOR" -ge "$MIN_NODE" ] || die "Node $MIN_NODE or later is needed; this is Node $NODE_MAJOR"
+NODE_VERSION=$(node --version | sed 's/^v//')
+NODE_MAJOR=${NODE_VERSION%%.*}
+NODE_MINOR=${NODE_VERSION#*.}
+NODE_MINOR=${NODE_MINOR%%.*}
+case "$NODE_MAJOR$NODE_MINOR" in ''|*[!0-9]*) die "cannot read node's version";; esac
+# The first Node whose own SQLite holds the full-text module the index is built on.
+if [ "$NODE_MAJOR" -lt "${MIN_NODE%%.*}" ] || { [ "$NODE_MAJOR" -eq "${MIN_NODE%%.*}" ] && [ "$NODE_MINOR" -lt "${MIN_NODE#*.}" ]; }; then
+  die "Node $MIN_NODE or later is needed; this is Node $NODE_VERSION"
+fi
 
 sha256() {
   if command -v sha256sum >/dev/null 2>&1; then sha256sum "$1" | cut -d' ' -f1

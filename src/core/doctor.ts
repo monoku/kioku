@@ -8,7 +8,7 @@ import { NEWER_THAN_READ, NEWEST_FORMAT } from "./brain/brain.ts";
 import { readFolderConfig } from "./config/folder-config.ts";
 import { configPath, readMachineConfig, mutes, remindsUnpublished, type MachineConfig } from "./config/machine.ts";
 import { gitQuiet } from "./git.ts";
-import { SCHEMA_VERSION } from "./index/db.ts";
+import { SCHEMA_VERSION, sqliteNow } from "./index/db.ts";
 import { allHarnesses, pluginBehind, type Harness, type MarketplaceSource } from "../harness/index.ts";
 import {
   currentVersion,
@@ -51,7 +51,8 @@ export interface DoctorReport {
   checks: Check[];
 }
 
-export const REQUIRED_NODE_MAJOR = 24;
+/** The first Node whose own SQLite holds the full-text module the index is built on (§6.3): major and minor. */
+export const REQUIRED_NODE = [22, 16] as const;
 
 /** What the checks read from the machine, given so a test can stand in for it. */
 export interface DoctorEnv {
@@ -122,13 +123,15 @@ const warn = (name: string, detail: string, fix: string): Check => ({ name, stat
 const missing = (name: string, detail: string, fix: string): Check => ({ name, state: "missing", detail, fix });
 
 function nodeCheck(env: DoctorEnv): Check {
-  const major = Number(env.node.split(".")[0]);
-  return major >= REQUIRED_NODE_MAJOR
+  const [major = 0, minor = 0] = env.node.split(".").map(Number);
+  const [needMajor, needMinor] = REQUIRED_NODE;
+  const needed = REQUIRED_NODE.join(".");
+  return major > needMajor || (major === needMajor && minor >= needMinor)
     ? ok("node", `${env.node}`)
     : missing(
         "node",
-        `${env.node}; ${REQUIRED_NODE_MAJOR} or later is needed`,
-        `install Node ${REQUIRED_NODE_MAJOR} or later (https://nodejs.org, or a version manager such as mise or nvm)`,
+        `${env.node}; ${needed} or later is needed`,
+        `install Node ${needed} or later (https://nodejs.org, or a version manager such as mise or nvm)`,
       );
 }
 
@@ -300,7 +303,7 @@ function indexCheck(env: DoctorEnv): Check {
     return warn("search index", `${path} does not exist`, "it is rebuilt at the next sync, or by the next search");
   try {
     // Read-only, so that doctor never rebuilds or changes the index.
-    const { DatabaseSync } = process.getBuiltinModule("node:sqlite") as typeof import("node:sqlite");
+    const { DatabaseSync } = sqliteNow();
     const db = new DatabaseSync(path, { readOnly: true });
     try {
       const version = (db.prepare("PRAGMA user_version").get() as { user_version: number }).user_version;
