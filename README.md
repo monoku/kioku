@@ -21,6 +21,10 @@ conversation, `⬢ kioku.md ↑ saved …`, and you correct the memory afterward
 talking to the agent: "what did you save today?", "that's wrong", "forget
 that".
 
+<p align="center">
+  <img alt="A Claude Code session: a decision said in passing is saved, a new conversation recalls it, and it is forgotten when asked" src="docs/assets/kioku-flow.gif" width="100%">
+</p>
+
 ## What it does
 
 - **It saves inside the turn.** The agent in the conversation knows a

@@ -6,6 +6,9 @@ What changed in each version of Kioku. What is true now is in the
 
 ## Unreleased
 
+- **The README shows a session.** A recording of Claude Code on the demo, with Opus: a
+  decision said in passing is saved inside the turn, a new conversation
+  recalls it by meaning, and it is forgotten when asked.
 - **Kioku runs on Node 22.16 or later**, where it asked for Node 24. 22.16
   is the first whose own SQLite holds the full-text module the index is
   built on: on an earlier 22 every search and save fails. The installer and

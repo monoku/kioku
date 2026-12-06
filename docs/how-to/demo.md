@@ -32,6 +32,9 @@ different versions (`kioku brain sources --brain northwind/app-brain`).
 validates, the reports are a handful, the project brain's searches find their
 pages (`SEARCHES` in the seed) and no page cites this repository.
 
+The recording in the README is a session on this demo, played by
+`docs/assets/kioku-flow.tape`; its first lines say how to record it again.
+
 ## Run a verb against it
 
 `pnpm demo` writes a `.mise.toml` in `.demo` that sets `KIOKU_HOME`
