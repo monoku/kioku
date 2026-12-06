@@ -6,6 +6,8 @@ import { plain } from "../src/core/session/message.ts";
 import { readJournal } from "../src/core/session/journal.ts";
 import { WRITTEN_WORDS, writtenRow } from "../src/core/session/written.ts";
 import { codex, parsePatchPaths } from "../src/harness/codex.ts";
+import { INGEST_SKILL, ingestSkill } from "../src/harness/codex-files.ts";
+import { ingestBody } from "../src/harness/ingest.ts";
 import { allHarnesses, harnessFor } from "../src/harness/index.ts";
 import { viaOf } from "../src/cli/via.ts";
 import { scratch as scratchIn } from "./fixtures.ts";
@@ -313,6 +315,19 @@ test("in Codex no hook asks before a namespace, lets a skill load or words a com
     assert.equal((await hook(w, "pre-compact", compact)).raw, "");
     assert.notEqual((await hook(w, "pre-compact", compact, "claude-code")).raw, "");
   }));
+
+test("a brain carries the ingest for Codex as a skill of its folder, with the text Claude Code's command has (§1.7, §2.7)", () => {
+  assert.equal(INGEST_SKILL, ".agents/skills/ingest/SKILL.md", "where Codex looks for a folder's own skills");
+  const skill = ingestSkill("northwind/app-brain");
+  assert.match(skill, /^---\nname: ingest\ndescription: [^\n]{1,1024}\n---\n/, "what Codex reads to offer it");
+  assert.match(skill, /Only when the person calls it by name/);
+  assert.ok(
+    skill.endsWith(ingestBody("northwind/app-brain", "$ingest")),
+    "the one text, called as Codex calls a skill",
+  );
+  assert.match(skill, /`\$ingest` runs from the brain's folder/);
+  assert.doesNotMatch(skill, /\/ingest|allowed-tools/);
+});
 
 test("in Codex a prompt that recalls nothing adds nothing to its context, as in Claude Code (§4.7)", () =>
   world(async (w) => {

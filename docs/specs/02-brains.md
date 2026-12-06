@@ -329,9 +329,11 @@ is validated and committed.
 Among the root files of §3.1, the tool owns `AGENTS.md`, which says what the
 folder is, how it is read and written and that files are not edited directly,
 names no agent, and ends with a comment naming the version that wrote it; and
-what each agent host the tool knows needs (§6.2), for Claude Code a `CLAUDE.md`
+what each agent host the tool knows needs (§6.2): for Claude Code a `CLAUDE.md`
 of one line importing `AGENTS.md` and `.claude/commands/ingest.md`, the
-`/ingest` command of §1.7. `brain create` writes them; the validator warns when
+`/ingest` command of §1.7; for Codex `.agents/skills/ingest/SKILL.md`, the
+same ingest as a skill of the folder, of one text with the command. `brain
+create` writes them; the validator warns when
 one is missing (§5.1). `kioku brain refresh` rewrites them to the current
 version's text; `--all` does it for every brain on the machine, which `kioku
 setup` and `kioku update` run (§6.3, §6.4). In a project or team brain they

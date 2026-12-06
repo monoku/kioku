@@ -4,6 +4,24 @@ What changed in each version of Kioku. What is true now is in the
 [spec](docs/specs/README.md); what shapes it, in
 [How Kioku is designed](docs/explanation/design.md).
 
+## 0.9.0
+
+- **The README shows a session.** A recording of Claude Code on the demo, with Opus: a
+  decision said in passing is saved inside the turn, a new conversation
+  recalls it by meaning, and it is forgotten when asked.
+- **Kioku runs on Node 22.16 or later**, where it asked for Node 24. 22.16
+  is the first whose own SQLite holds the full-text module the index is
+  built on: on an earlier 22 every search and save fails. The installer and
+  `doctor` ask for it by major and minor, and `ci` runs the tests on 22.16,
+  22, 24 and 26. `doctor` no longer prints Node's warning that SQLite is
+  experimental.
+- **A brain carries its ingest for Codex.** In a session Codex opens in a
+  brain's folder, `$ingest <path or URL>` fills the brain from a source, as
+  `/ingest` does in Claude Code: the same text, as a skill of the folder,
+  `.agents/skills/ingest/SKILL.md`. `brain create` writes it, and `kioku
+  update` and `kioku brain refresh` add it to the brains there are; until
+  then `brain validate` warns that it is missing (`host-file-missing`).
+
 ## 0.8.0
 
 - **The README says what Kioku does, and a page says what it does not.** The

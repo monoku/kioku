@@ -2,6 +2,7 @@ import type { OwnedFile } from "../core/brains/owned.ts";
 import { userError } from "../core/errors.ts";
 import { claudeCode } from "./claude-code.ts";
 import { CLAUDE_MD, claudeCodeBrainFiles } from "./claude-code-files.ts";
+import { codexBrainFiles } from "./codex-files.ts";
 import { codex } from "./codex.ts";
 import type { Harness } from "./harness.ts";
 import { newerThan } from "../core/setup/install.ts";
@@ -31,8 +32,7 @@ const adapters: Record<HarnessId, (home: string, env: NodeJS.ProcessEnv) => Harn
 /** What each agent host needs in a brain's folder (§2.7), by the same ids; `AGENTS.md` itself is the core's. */
 const brainFiles: Record<HarnessId, (name: string) => OwnedFile[]> = {
   "claude-code": claudeCodeBrainFiles,
-  // Codex reads `AGENTS.md`, the core's, and needs nothing beside it.
-  codex: () => [],
+  codex: codexBrainFiles,
 };
 
 /** The files an agent host keeps at a brain's root (§2.7): Markdown there that is not a page. */

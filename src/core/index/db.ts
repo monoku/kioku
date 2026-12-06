@@ -46,17 +46,34 @@ export const brainIn = (brains: string[], column = "p.brain"): string =>
 type SqliteModule = typeof import("node:sqlite");
 
 /** `node:sqlite` is experimental on some Node versions and says so on stderr; nothing the person runs should print that. */
-async function loadSqlite(): Promise<SqliteModule> {
+function withoutItsWarning(): () => void {
   const emit = process.emitWarning;
   process.emitWarning = ((warning: string | Error, ...rest: unknown[]) => {
     const text = typeof warning === "string" ? warning : warning.message;
     if (/sqlite/i.test(text)) return;
     return (emit as (...a: unknown[]) => void).call(process, warning, ...rest);
   }) as typeof process.emitWarning;
+  return () => {
+    process.emitWarning = emit;
+  };
+}
+
+async function loadSqlite(): Promise<SqliteModule> {
+  const restore = withoutItsWarning();
   try {
     return await import("node:sqlite");
   } finally {
-    process.emitWarning = emit;
+    restore();
+  }
+}
+
+/** The same module for what cannot wait for it, `doctor`'s checks, as quiet. */
+export function sqliteNow(): SqliteModule {
+  const restore = withoutItsWarning();
+  try {
+    return process.getBuiltinModule("node:sqlite") as SqliteModule;
+  } finally {
+    restore();
   }
 }
 

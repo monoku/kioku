@@ -48,7 +48,7 @@ One file is yours to write: a namespace's \`knowledge/<namespace>/INDEX.md\` may
 naming the few pages (five at most) an agent should read before working there, which the session summary lists.
 
 A session opened in this folder loads this brain, and the Kioku skill says how to behave in it; the agent's
-\`/ingest\` command, offered only here, fills it from a source. The tool is \`kioku\` on the PATH; the skill and the hooks are the agent's
+\`ingest\` command, offered only here, fills it from a source. The tool is \`kioku\` on the PATH; the skill and the hooks are the agent's
 integration, installed by \`kioku plugin\`.
 
 <!-- ${WRITTEN_BY} ${version}; kioku brain refresh rewrites it. -->

@@ -38,6 +38,20 @@ function env(home: string, o: Partial<DoctorEnv> = {}): DoctorEnv {
 
 const byName = (r: ReturnType<typeof runDoctor>) => Object.fromEntries(r.checks.map((c) => [c.name, c]));
 
+test("doctor asks for the first Node whose SQLite the index can be built on, by major and minor (§6.3)", () => {
+  const home = mkdtempSync(join(tmpdir(), "kioku-doctor-"));
+  try {
+    const node = (version: string) => byName(runDoctor(env(home, { node: version }))).node!;
+    for (const version of ["20.19.0", "22.13.0", "22.15.1"]) {
+      assert.equal(node(version).state, "missing", version);
+      assert.match(node(version).detail, /22\.16 or later is needed/);
+    }
+    for (const version of ["22.16.0", "22.23.2", "24.0.0", "26.1.0"]) assert.equal(node(version).state, "ok", version);
+  } finally {
+    rmSync(home, { recursive: true, force: true });
+  }
+});
+
 test("a machine with nothing configured lists every missing item with its fix, and fails", () => {
   const home = mkdtempSync(join(tmpdir(), "kioku-doctor-"));
   try {
@@ -49,7 +63,7 @@ test("a machine with nothing configured lists every missing item with its fix, a
       assert.equal(c[name]!.state, "missing", name);
       assert.ok(c[name]!.fix && c[name]!.fix.length > 0, name);
     }
-    assert.match(c.node!.fix!, /Node 24 or later/);
+    assert.match(c.node!.fix!, /Node 22\.16 or later/);
     assert.match(c.configuration!.fix!, /kioku setup/);
     for (const name of ["search index", "embedding model", "kioku launcher"])
       assert.equal(c[name]!.state, "warn", name);

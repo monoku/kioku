@@ -48,7 +48,8 @@ letters, digits, dots, dashes and underscores starting with a letter or a digit
 (`namespace-too-deep`), or whose parent is not declared
 (`namespace-parent-missing`); `AGENTS.md` missing at the root
 (`agents-md-missing`); a file an agent host needs missing, such as Claude
-Code's `CLAUDE.md` or `.claude/commands/ingest.md` (`host-file-missing`,
+Code's `CLAUDE.md` or `.claude/commands/ingest.md`, or Codex's
+`.agents/skills/ingest/SKILL.md` (`host-file-missing`,
 naming the file), all written by `kioku brain refresh`. Findings print as
 `path:line: error [rule N] message`.
 

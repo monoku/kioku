@@ -273,6 +273,8 @@ above and do the same, but for what Codex has no way to:
 - **By path.** Codex changes files with a patch and reads them with shell
   commands: the hook names the pages and the Rules of each file a patch
   changes (§4.7), and a file only read names none;
+- **The ingest** (§1.7) is a skill each brain carries, called as `$ingest` in
+  a session opened in the brain's folder: Codex has no commands of a folder;
 - **The skill's loading** is a file read, which needs no leave and makes no
   entry of the journal (§4.6);
 - **The `PATH`.** Codex gives a hook no way to put the launcher's folder on the
@@ -297,7 +299,7 @@ installer installed it, or else the command of what installed it (§6.4).
 
 | Needs | For | If missing |
 |---|---|---|
-| Node 24 or later | running the tool | the installer and `doctor` say so and how to install it |
+| Node 22.16 or later | running the tool: the first whose own SQLite holds the full-text module the index is built on (§4.3) | the installer and `doctor` say so and how to install it |
 | git | brains | |
 | Claude Code, or Codex 0.174 or later | the agent integration (§6.2) | the tool works from the terminal; nothing saves on its own. An older Codex is said by `doctor`, and by `kioku plugin codex install`, which installs all the same |
 | An account on the git host of the shared brains, with access to their repositories | reading and writing published shared brains; none for a brain with no remote or published to a repository on disk; nothing needs GitHub | access is granted by whoever administers the brain's repository |
