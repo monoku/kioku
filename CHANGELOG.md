@@ -17,17 +17,16 @@ What changed in each version of Kioku. What is true now is in the
   `pnpm eval:memory` on the demo, five runs of the scenario each: Codex went
   from 0 to 5, and Claude Code with Haiku, which read the code already,
   stayed at 5.
-- **In Codex the agent is told when to save at each prompt.** With the
-  session's start alone, at the effort Codex comes set to, it answered a
-  preference or a decision said in passing without saving it in 6 of 15
-  sessions, in one call of the model and with no command run. The prompt's
-  hook now adds one line to each prompt's context there, for the agent alone:
-  what to save before answering, and that nothing else is. Measured with
-  `pnpm eval:memory` on the demo: the two saving scenarios went from 9 of 15
-  to 10 of 10, and the four where nothing is worth saving stayed at none.
-  With `model_reasoning_effort = "high"` Codex already saved every time, and
-  the guide says so. Claude Code, which saved every time with Haiku, is not
-  told again.
+- **The Codex guide says that saving on its own moves with the model and its
+  effort.** Measured with `pnpm eval:memory` on the demo: told a preference
+  or a decision in passing, `gpt-6-luna` at the effort Codex came set to
+  saved it in 9 of 15 sessions, and with `model_reasoning_effort = "high"`
+  in 15 of 15; `gpt-5.6-terra` saved in 10 of 10 as it came. A line added to
+  each prompt's context, saying again when to save, was measured and left
+  out: it helped only the smallest models, `gpt-6-luna` there and Haiku in
+  Claude Code some 100,000 tokens into a session (2 of 5 without it, 5 of 5
+  with it), where Sonnet saved 5 of 5 without it, and it would cost some
+  seventy tokens at every prompt.
 - **A namespace given as a page's folder is read as the namespace.** An agent
   that sees a page at `knowledge/app/api/decisions/…` often gives
   `--namespace knowledge/app/api/decisions`, which was refused as unknown and
