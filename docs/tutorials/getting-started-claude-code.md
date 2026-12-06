@@ -1,7 +1,7 @@
 # Getting started with Claude Code
 
 By the end you will have Kioku installed, Claude Code connected and your first
-memory saved by the agent. About ten minutes. You need Claude Code, Node 24 or
+memory saved by the agent. About ten minutes. You need Claude Code, Node 22.16 or
 later, and git.
 
 ## 1. Install

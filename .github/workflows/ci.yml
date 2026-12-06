@@ -13,7 +13,11 @@ jobs:
     runs-on: ubuntu-latest
     strategy:
       matrix:
-        node: [24, 26]
+        node: [22, 24, 26]
+        # The oldest Node the tool runs on (§6.3), which reads the tests' TypeScript only when told to.
+        include:
+          - node: "22.16"
+            options: --experimental-strip-types --disable-warning=ExperimentalWarning
     steps:
       - uses: actions/checkout@v7
       # Pinned to a commit, as a third-party action; it reads the version from package.json's packageManager.
@@ -26,6 +30,8 @@ jobs:
       - run: pnpm typecheck
       - run: pnpm lint
       - run: pnpm test
+        env:
+          NODE_OPTIONS: ${{ matrix.options }}
   mod:
     runs-on: ubuntu-latest
     steps:
