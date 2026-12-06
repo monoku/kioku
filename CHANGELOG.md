@@ -6,6 +6,14 @@ What changed in each version of Kioku. What is true now is in the
 
 ## Unreleased
 
+- **The README says what Kioku does, and a page says what it does not.** The
+  README names what a reader could not tell from it: saving inside the turn,
+  the summary and each prompt's pages found by meaning, pages marked when
+  they may be out of date, conflicts kept aside, handoffs. A new page,
+  "What Kioku does not do, and why", answers the four things most asked:
+  saving in the background, review before a write to a team's brain, an MCP
+  server and a model that settles conflicts, with what saving in the turn
+  costs as measured.
 - **`page show` says in words what to do with a page due a second look.** A
   page the code has outpaced, or one past its date or long unconfirmed, came
   with `review`, a field among the page's, which an agent could read past: in
