@@ -111,8 +111,6 @@ export interface Harness {
   parseUserPrompt: (raw: string) => UserPromptInput | undefined;
   /** The answer to a prompt: `context` added to it for the agent, and what the person is told of it (§4.7, §1.2). */
   promptContextAnswer: (context: string, said?: string) => HookAnswer;
-  /** Whether each prompt's context says again when to save (§4.7): where the session's start alone is often not acted on. */
-  remindsToSave?: boolean;
   /** Read the input of the hook that runs before the host compacts a session (§1.1). */
   parsePreCompact: (raw: string) => PreCompactInput;
   /**
