@@ -59,6 +59,10 @@ setup` puts it there, and the session's start says so when it is not.
   another model or version may differ.
 - **Before a compaction** nothing is asked of Codex's summary; the start after
   it tells the agent to save what the summary kept, as everywhere.
+- **`/ingest` is `$ingest`.** In a session opened in a brain's folder,
+  `$ingest <path or URL>` fills the brain from a source, as `/ingest` does in
+  Claude Code. A brain an earlier version made gains it with `kioku brain refresh`,
+  which `kioku update` runs.
 - **No `/kioku-evolve`, `/kioku-history` or `/kioku-search`.** Ask in words:
   "which instincts are ready to become skills?", "what did you save today?".
 
