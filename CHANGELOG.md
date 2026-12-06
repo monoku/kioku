@@ -4,6 +4,70 @@ What changed in each version of Kioku. What is true now is in the
 [spec](docs/specs/README.md); what shapes it, in
 [How Kioku is designed](docs/explanation/design.md).
 
+## 0.8.0
+
+- **The README says what Kioku does, and a page says what it does not.** The
+  README names what a reader could not tell from it: saving inside the turn,
+  the summary and each prompt's pages found by meaning, pages marked when
+  they may be out of date, conflicts kept aside, handoffs. A new page,
+  "What Kioku does not do, and why", answers the four things most asked:
+  saving in the background, review before a write to a team's brain, an MCP
+  server and a model that settles conflicts, with what saving in the turn
+  costs as measured.
+- **`page show` says in words what to do with a page due a second look.** A
+  page the code has outpaced, or one past its date or long unconfirmed, came
+  with `review`, a field among the page's, which an agent could read past: in
+  Codex it answered from a decision the code had left behind, and once
+  confirmed it without reading the file. The answer now ends with `tell`: the
+  files to read before relying on the page, that the code is what is true
+  now, and that `confirm` is for a page checked and found true. The line
+  above a recall's marked pages says "once checked" too. Measured with
+  `pnpm eval:memory` on the demo, five runs of the scenario each: Codex went
+  from 0 to 5, and Claude Code with Haiku, which read the code already,
+  stayed at 5.
+- **The Codex guide says that saving on its own moves with the model and its
+  effort.** Measured with `pnpm eval:memory` on the demo: told a preference
+  or a decision in passing, `gpt-6-luna` at the effort Codex came set to
+  saved it in 9 of 15 sessions, and with `model_reasoning_effort = "high"`
+  in 15 of 15; `gpt-5.6-terra` saved in 10 of 10 as it came. A line added to
+  each prompt's context, saying again when to save, was measured and left
+  out: it helped only the smallest models, `gpt-6-luna` there and Haiku in
+  Claude Code some 100,000 tokens into a session (2 of 5 without it, 5 of 5
+  with it), where Sonnet saved 5 of 5 without it, and it would cost some
+  seventy tokens at every prompt.
+- **A namespace given as a page's folder is read as the namespace.** An agent
+  that sees a page at `knowledge/app/api/decisions/…` often gives
+  `--namespace knowledge/app/api/decisions`, which was refused as unknown and
+  cost it a second try: `page save`, `supersede` and `page move` now read it as
+  `app/api` when the brain has that namespace. Those folders' names are
+  reserved, so the path can be no other namespace. One the brain lacks is
+  still `namespace_unknown`, and now names the path `namespace add` takes.
+- **A body can come as an argument or in a file.** The verbs that take a body
+  on standard input, `page save`, `update`, `supersede`, `merge` and `promote`,
+  and `handoff set`, now take `--body <text>` or `--body-file <file>` instead:
+  for a caller that cannot redirect, and for a host that lets a command of
+  plain words run and holds one with a heredoc back. With either flag standard
+  input is not read; both at once are refused.
+- **Codex is a host.** `kioku plugin codex install` connects Codex, 0.174 or
+  later: it adds Kioku's hooks to Codex's hooks file, after what the file
+  holds and moving nothing of it, writes a rules file that lets `kioku` out of
+  Codex's sandbox and has Codex ask before a namespace, and links the skill to
+  the one beside the tool, written for how the tool is called there; nothing
+  is written into `config.toml`, and `uninstall` takes the three out. The
+  summary, a prompt's recall, the Rules a subagent starts with and the journal
+  are as in Claude Code; since Codex has no mod, a write is said as a hook's
+  message in the row's words, and the pages about a file are named when a
+  patch changes it. A write Codex kept in its sandbox is refused as
+  `sandboxed`, with how to call it, a write made from Codex says so in its
+  commit (`Kioku-Via: codex`), and `doctor` and `setup` speak of Codex where
+  it is found. See `docs/how-to/codex.md`.
+- **`doctor` says the version of Codex.** A `codex` on the `PATH` older than
+  0.174, the one Kioku's hooks are for, is a warning, and `kioku plugin codex
+  install` says so too, and installs all the same.
+- **The session's start says a handoff's text may come in `--body`.** It
+  said on stdin alone, which Codex keeps in its sandbox, so the first try
+  there was refused.
+
 ## 0.7.5
 
 - **The skill says what `--evidence` and `--applies-to` refuse.** The agent

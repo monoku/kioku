@@ -5,7 +5,7 @@ import { join } from "node:path";
 import { run } from "../src/cli/run.ts";
 import { entriesFor } from "../src/core/session/journal.ts";
 import { claudeCode } from "../src/harness/claude-code.ts";
-import { allHarnesses, harnessFor } from "../src/harness/index.ts";
+import { allHarnesses, harnessFor, harnessIdOf } from "../src/harness/index.ts";
 import { installDirs } from "../src/core/setup/install.ts";
 import { ctx, scratch as scratchIn } from "./fixtures.ts";
 
@@ -187,13 +187,15 @@ test("claude code: doctor is told whether its own memory is on, which is the def
     assert.equal(line({}).ok, true);
   }));
 
-test("harnessFor knows claude-code and refuses anything else", () => {
+test("harnessFor knows the hosts and refuses anything else, and `claude` means claude-code", () => {
   assert.equal(harnessFor("claude-code", "/h", {}).id, "claude-code");
-  assert.throws(() => harnessFor("nope", "/h", {}), /unknown host "nope"/);
+  assert.throws(() => harnessFor("nope", "/h", {}), /unknown host "nope" \(the tool knows claude-code, codex;/);
   assert.deepEqual(
     allHarnesses("/h", {}).map((h) => h.id),
-    ["claude-code"],
+    ["claude-code", "codex"],
   );
+  assert.equal(harnessIdOf("claude"), "claude-code");
+  assert.equal(harnessIdOf("codex"), "codex");
 });
 
 test("a write is an entry of the journal for the writing verbs only, however the command is spelled (§4.6)", () => {

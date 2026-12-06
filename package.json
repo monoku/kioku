@@ -1,6 +1,6 @@
 {
   "name": "kioku",
-  "version": "0.7.5",
+  "version": "0.8.0",
   "description": "Memory for coding agents",
   "license": "Apache-2.0",
   "private": true,
@@ -25,6 +25,7 @@
     "lint:fix": "biome check --write .",
     "test": "node scripts/build.mjs && node --test \"tests/**/*.test.ts\"",
     "plugin:hooks": "node scripts/plugin-hooks.mjs",
+    "plugin:skill": "node scripts/codex-skill.mjs",
     "docs:cli": "node scripts/cli-reference.ts",
     "demo": "node scripts/demo/make.ts",
     "dev:claude": "node scripts/dev/claude.ts",

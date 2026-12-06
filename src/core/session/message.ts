@@ -7,8 +7,8 @@ import type { DisplayColor, NoticeName } from "../config/machine.ts";
  * of words they are.
  */
 
-/** A run of words, and what kind: plain, a name or path to dim, or a command to make bold. */
-export type Span = string | { dim: string } | { cmd: string } | { read: string };
+/** A run of words, and what kind: plain, a name or path to dim, a command to make bold, or the arrow of a read or of a write. */
+export type Span = string | { dim: string } | { cmd: string } | { read: string } | { wrote: string };
 
 export interface Message {
   /** Nothing for information; `warn` when the person has something to do or something was not loaded; `error` when Kioku failed. */
@@ -32,6 +32,8 @@ export const dim = (text: string): Span => ({ dim: text });
 export const cmd = (text: string): Span => ({ cmd: text });
 /** The arrow of a read, in the footer's lavender (§1.2). */
 export const read = (text: string): Span => ({ read: text });
+/** The arrow of a write, in the footer's orange (§1.2). */
+export const wrote = (text: string): Span => ({ wrote: text });
 
 /**
  * Whether messages have colour (§1.2), as `colorFor` says. The host decides whether it draws the codes, so where the
@@ -55,7 +57,15 @@ export function render(m: Message, layout: Layout): string {
   const faint = paint("2", "22");
   const lavender = paint(LAVENDER, "39");
   const span = (s: Span): string =>
-    typeof s === "string" ? s : "dim" in s ? faint(s.dim) : "read" in s ? lavender(s.read) : bold(s.cmd);
+    typeof s === "string"
+      ? s
+      : "dim" in s
+        ? faint(s.dim)
+        : "read" in s
+          ? lavender(s.read)
+          : "wrote" in s
+            ? orange(s.wrote)
+            : bold(s.cmd);
   const line = (spans: Span[]): string => spans.map(span).join("");
   const level =
     m.level === "warn" ? `${paint("33", "39")("⚠")} ` : m.level === "error" ? `${paint("31", "39")("✕")} ` : "";

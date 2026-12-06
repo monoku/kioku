@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
 import { brainRepoOfKey } from "../core/config/brain-ref.ts";
 import { parseVerb } from "./args.ts";
 import { KiokuError, type Naming, userError } from "../core/errors.ts";
@@ -133,8 +135,24 @@ export function refusal(e: unknown, brain: string | null, path: string | null, t
 /** The core's refusals name a field; here a person types a flag and has stdin, and every command applies. */
 const ON_THE_COMMAND_LINE: Naming = { field: flagOf, cli: (words) => words };
 
-export async function stdinBody(ctx: Context): Promise<string> {
-  return (await ctx.stdin()).replace(/\r\n?/g, "\n");
+/**
+ * A verb's body (§6.1): on standard input, or the words of `--body`, or the text of the file `--body-file` names. One
+ * body however it comes: with either flag standard input is not read, and both at once are refused.
+ */
+export async function stdinBody(ctx: Context, values: { body?: string; "body-file"?: string } = {}): Promise<string> {
+  if (values.body !== undefined && values["body-file"] !== undefined)
+    throw userError("--body and --body-file are two ways to give one body: pass one", "usage");
+  let text: string;
+  if (values.body !== undefined) text = values.body;
+  else if (values["body-file"] !== undefined) {
+    const file = resolve(ctx.cwd, values["body-file"]);
+    try {
+      text = readFileSync(file, "utf8");
+    } catch {
+      throw userError(`--body-file names ${values["body-file"]}, which cannot be read`, "usage");
+    }
+  } else text = await ctx.stdin();
+  return text.replace(/\r\n?/g, "\n");
 }
 
 type Camel<S extends string> = S extends `${infer A}-${infer B}` ? `${A}${Capitalize<Camel<B>>}` : S;

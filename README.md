@@ -21,6 +21,39 @@ conversation, `⬢ kioku.md ↑ saved …`, and you correct the memory afterward
 talking to the agent: "what did you save today?", "that's wrong", "forget
 that".
 
+## What it does
+
+- **It saves inside the turn.** The agent in the conversation knows a
+  correction from noise, so it writes then, without asking, and the row shows
+  it where you can still say "that's wrong". Nothing runs afterwards over a
+  transcript, and nothing waits in an inbox.
+- **The memory comes to the agent.** A session starts with a summary of the
+  brains: titles and one line each, never the text, within a share of the
+  context. At each prompt the few pages that bear on it are named, found by
+  meaning with a model that runs on your machine, and by words where it
+  cannot. `kioku page search` brings the rest.
+- **A page that may be out of date says so.** A page past its date, one
+  nobody changed or confirmed for long, or one about files that have had
+  commits since:
+  each is marked where it is listed, and opening it says what to check before
+  relying on it. `kioku brain lint` lists them all, with no model.
+- **Two people can write to one brain.** A page is a file, and a write brings
+  in what others published before it sends. What still cannot go on top is
+  kept on a branch, nothing is lost and the brain goes on receiving; you
+  settle it with the agent, reading both versions.
+- **A decision is replaced, not rewritten.** A fact is updated in place; a
+  decision that changed is superseded and kept, with why. Something that keeps
+  happening is an instinct with its occasions, which you may turn into a Skill.
+- **Unfinished work is not memory.** When you stop for now the agent leaves a
+  handoff for this folder and branch, on this machine, and the next session
+  there starts from it. It goes into no brain.
+- **Everything is a file in git.** Markdown with front matter, readable
+  without Kioku; `forget` is one commit, and `restore` another.
+
+[What Kioku does not do, and why](docs/explanation/why-not.md) answers what
+is asked most: saving in the background, review before a write to a team's
+brain, an MCP server, a model that settles conflicts.
+
 ## Install
 
 You need Node 24 or later and git; nothing needs GitHub or an account.
@@ -39,6 +72,10 @@ makes to the memory is a row in the conversation, the footer counts what the
 session read and wrote, `⬢ kioku.md ↓3 ↑2`, and `/kioku-history` and
 `/kioku-search <words>` show and search it. The tutorial walks it:
 [Getting started with Claude Code](docs/tutorials/getting-started-claude-code.md).
+
+Codex, 0.174 or later, is connected with `kioku plugin codex install`: the
+same memory, read and saved the same way, without what Claude Code draws.
+[Use Kioku with Codex](docs/how-to/codex.md) says what is different.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/assets/kioku-footer-dark.svg">

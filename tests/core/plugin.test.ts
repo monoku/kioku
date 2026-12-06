@@ -265,7 +265,7 @@ test("install refuses without claude on the PATH, before it touches anything", (
 
 test("an unknown host is refused, a host alone lists its verbs, and a verb it does not have is unknown (§6.1)", () =>
   box(async (b) => {
-    assert.equal((await b.kioku(["plugin", "codex", "install"])).out.error.code, "unknown_host");
+    assert.equal((await b.kioku(["plugin", "cursor", "install"])).out.error.code, "unknown_host");
     const alone = await b.kioku(["plugin", "claude-code"]);
     assert.equal(alone.code, 0, alone.raw);
     assert.deepEqual(

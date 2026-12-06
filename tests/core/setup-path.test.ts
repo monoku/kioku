@@ -177,13 +177,18 @@ test("a shell the tool does not know gets the line to add, and nothing is writte
 test("setup names the agent hosts found with no plugin, and the command to install each (§6.3)", () =>
   machine(async (m) => {
     mkdirSync(join(m.person, ".claude"));
+    mkdirSync(join(m.person, ".codex"));
     const r = await m.kioku(["setup"], { tty: true });
     assert.match(
       r.raw,
       /Claude Code is on this machine and does not use Kioku yet\. To let it: kioku plugin claude-code install/,
     );
+    assert.match(r.raw, /Codex is on this machine and does not use Kioku yet\. To let it: kioku plugin codex install/);
     const json = await m.kioku(["setup"]);
-    assert.deepEqual(json.out.agents, [{ host: "claude-code", name: "Claude Code", found: true, added: false }]);
+    assert.deepEqual(json.out.agents, [
+      { host: "claude-code", name: "Claude Code", found: true, added: false },
+      { host: "codex", name: "Codex", found: true, added: false },
+    ]);
   }));
 
 test("doctor says the command and the line of the person's shell", () =>

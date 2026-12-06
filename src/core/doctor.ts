@@ -392,8 +392,21 @@ function trustCheck(env: DoctorEnv, config: MachineConfig): Check[] {
  */
 function hostChecks(harness: Harness, tool: string, origin: InstallOrigin, folder: string | undefined): Check[] {
   if (!harness.integration.found()) return [];
-  const name = `${harness.name} plugin`;
   const fix = `kioku plugin ${harness.id} install`;
+  // A host that holds the integration as files of its configuration (§6.2) says of them itself.
+  const held = harness.integration.held;
+  if (held !== undefined) {
+    const c = held(folder);
+    return [
+      !harness.integration.plugin.installed()
+        ? warn(`${harness.name} integration`, `${harness.name} is on this machine and does not use Kioku`, fix)
+        : c.ok
+          ? ok(c.name, c.detail)
+          : warn(c.name, c.detail, c.fix ?? fix),
+      ...harness.checks().map((x) => (x.ok ? ok(x.name, x.detail) : warn(x.name, x.detail, x.fix ?? ""))),
+    ];
+  }
+  const name = `${harness.name} plugin`;
   const checks: Check[] = [];
   // The plugin follows the tool (§6.2): one older than the tool runs the hooks, mod and skill of that older version.
   const behind = pluginBehind(harness, tool);

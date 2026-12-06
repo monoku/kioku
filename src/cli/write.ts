@@ -69,8 +69,8 @@ export const runSave = writing("page save", NONE, async (c) => {
   const { ctx, values } = c;
   const chain = chainBrains(ctx);
   const brain = acting(c.at, target(pickBrain(chain, required(values.brain, "brain"), ctx)));
-  const text = await stdinBody(ctx);
-  if (text.trim() === "") throw userError("the page's body comes on stdin", "usage");
+  const text = await stdinBody(ctx, values);
+  if (text.trim() === "") throw userError("the page's body comes on stdin, or in --body or --body-file", "usage");
   // The session's other brains, whose pages on the subject the answer names beside the brain's own (§1.4).
   const others = chain.filter((b) => b.cloned && b.key !== brain.key).map((b) => ({ key: b.key, root: b.root }));
   const seeAlso = list(values["see-also"])?.filter((p) => p !== "none");
@@ -106,7 +106,7 @@ export const runLink = writing("page link", TWO_PATHS, async (c) => {
 
 export const runUpdate = writing("page update", PATH, async (c) => {
   const where = page(c, c.positionals[0]!);
-  const text = await stdinBody(c.ctx);
+  const text = await stdinBody(c.ctx, c.values);
   const input = {
     ...(text.trim() !== "" && { body: text }),
     ...c.given([
@@ -126,8 +126,9 @@ export const runUpdate = writing("page update", PATH, async (c) => {
 
 export const runSupersede = writing("page supersede", PATH, async (c) => {
   const where = page(c, c.positionals[0]!);
-  const text = await stdinBody(c.ctx);
-  if (text.trim() === "") throw userError("the new decision's body comes on stdin", "usage");
+  const text = await stdinBody(c.ctx, c.values);
+  if (text.trim() === "")
+    throw userError("the new decision's body comes on stdin, or in --body or --body-file", "usage");
   const input = {
     title: required(c.values.title, "title"),
     source: required(c.values.source, "source"),
@@ -204,7 +205,7 @@ export const runMerge = writing("page merge", TWO_PATHS, async (c) => {
       "different_brains",
     );
   }
-  const input = { body: await stdinBody(c.ctx) };
+  const input = { body: await stdinBody(c.ctx, c.values) };
   return outcome(`Merged ${from.rel} into`, await merge(into.brain, from.rel, into.rel, input, env(c.ctx)));
 });
 
@@ -223,7 +224,7 @@ export const runPromote = writing("page promote", PATH, async (c) => {
   const where = page(c, c.positionals[0]!);
   const destination = target(pickBrain(cloned(ctx), required(values.to, "to"), ctx));
   const input = {
-    body: await stdinBody(ctx),
+    body: await stdinBody(ctx, values),
     ...c.given(["title", "summary", "aliases", "namespace", "evidence", "create"]),
     original:
       values.keep === true ? ("keep" as const) : values.forget === true ? ("forget" as const) : ("retire" as const),

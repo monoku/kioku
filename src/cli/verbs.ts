@@ -77,6 +77,8 @@ const searchFlags = {
 } as const satisfies Readonly<Record<keyof typeof SEARCH_OPTIONS, Flag>>;
 
 const BRAIN = { brain: str("<b>") } as const;
+/** A body given as an argument or in a file instead of on standard input (§6.1): what every verb that takes one takes. */
+const BODY = { body: str("<text>"), "body-file": str("<file>", "file") } as const;
 /** The brains of a machine, or a tier: what `page promote --to` takes. */
 const b = "<b>";
 
@@ -119,6 +121,16 @@ export const SECTIONS = [
       "kioku plugin claude-code uninstall [--dry-run]",
       { "dry-run": bool() },
     ),
+    "plugin codex install": v(
+      "adds Kioku's hooks, rules file and skill to Codex's configuration, beside what it holds; asks first",
+      "kioku plugin codex install [--dry-run]",
+      { "dry-run": bool() },
+    ),
+    "plugin codex uninstall": v(
+      "takes those three out, and leaves the rest of Codex's configuration as it is",
+      "kioku plugin codex uninstall [--dry-run]",
+      { "dry-run": bool() },
+    ),
     config: v(
       "lists, reads and sets the machine's preferences, the owners it trusts and its team",
       ["kioku config", "kioku config get <key>", "kioku config set <key> <value>", "kioku config unset <key>"],
@@ -141,8 +153,11 @@ export const SECTIONS = [
     ),
     handoff: v(
       "where this folder's last session stopped, for the next one on this machine",
-      "kioku handoff set|show|clear [--cwd <dir>] [--branch <branch>] < text",
-      { cwd: str("<dir>"), branch: str("<branch>", "free") },
+      [
+        "kioku handoff set|show|clear [--cwd <dir>] [--branch <branch>]",
+        "              [--body <text> | --body-file <file>] < text",
+      ],
+      { cwd: str("<dir>"), branch: str("<branch>", "free"), ...BODY },
       choices("set", "show", "clear"),
     ),
   }),
@@ -265,7 +280,7 @@ export const SECTIONS = [
         "kioku page save --brain <b> --kind <k> --title <t> --source <s> [--sub <decision|playbook|context|instinct>]",
         "           [--evidence <q>] [--summary <s>] [--aliases <a,b>] [--namespace <ns>]",
         "           [--stale-after <date>] [--source-version <v>] [--applies-to <glob,glob>]",
-        "           [--create [--see-also <paths>]] < body",
+        "           [--create [--see-also <paths>]] [--body <text> | --body-file <file>] < body",
       ],
       {
         brain: str(b),
@@ -282,6 +297,7 @@ export const SECTIONS = [
         "applies-to": many("<glob,glob>"),
         create: bool(),
         "see-also": many("<paths>"),
+        ...BODY,
       },
     ),
     "page update": v(
@@ -289,7 +305,8 @@ export const SECTIONS = [
       [
         "kioku page update <path> [--brain <b>] [--section <name>] [--evidence <line> --source <s>]",
         "             [--note <line>] [--summary <s>] [--aliases <a,b>] [--stale-after <date>|none]",
-        "             [--source-version <v>|none] [--applies-to <glob,glob>|none] < body",
+        "             [--source-version <v>|none] [--applies-to <glob,glob>|none]",
+        "             [--body <text> | --body-file <file>] < body",
       ],
       {
         brain: str(b),
@@ -302,6 +319,7 @@ export const SECTIONS = [
         "stale-after": str("<date>"),
         "source-version": str("<v>"),
         "applies-to": many("<glob,glob>"),
+        ...BODY,
       },
       "free",
     ),
@@ -310,7 +328,7 @@ export const SECTIONS = [
       [
         "kioku page supersede <old path> [--brain <b>] --title <t> --source <s> [--evidence <q>]",
         "                [--summary <s>] [--aliases <a,b>] [--namespace <ns>] [--stale-after <date>]",
-        "                [--source-version <v>] < body",
+        "                [--source-version <v>] [--body <text> | --body-file <file>] < body",
       ],
       {
         brain: str(b),
@@ -322,6 +340,7 @@ export const SECTIONS = [
         namespace: str("<ns>"),
         "stale-after": str("<date>"),
         "source-version": str("<v>"),
+        ...BODY,
       },
       "free",
     ),
@@ -352,8 +371,8 @@ export const SECTIONS = [
     ),
     "page merge": v(
       "makes one page of two on the same subject; links follow and git keeps the other",
-      "kioku page merge <from path> <into path> [--brain <b>] < body",
-      BRAIN,
+      "kioku page merge <from path> <into path> [--brain <b>] [--body <text> | --body-file <file>] < body",
+      { ...BRAIN, ...BODY },
       "free",
     ),
     "page move": v(
@@ -373,7 +392,7 @@ export const SECTIONS = [
       [
         "kioku page promote <path> --to <brain | tier> [--brain <b>] [--title <t>] [--summary <s>]",
         "              [--aliases <a,b>] [--namespace <ns>] [--evidence <q>] [--create]",
-        "              [--keep | --forget] < body",
+        "              [--keep | --forget] [--body <text> | --body-file <file>] < body",
       ],
       {
         to: str("<brain | tier>"),
@@ -386,6 +405,7 @@ export const SECTIONS = [
         create: bool(),
         keep: bool(),
         forget: bool(),
+        ...BODY,
       },
       "free",
     ),
@@ -424,8 +444,8 @@ export const SECTIONS = [
   section("Used by the agent integration, not by people", {
     hook: v(
       "what the plugin's hooks call",
-      "kioku hook session-start|session-start-holds|session-start-handoff|user-prompt-submit|pre-compact|subagent-start|pre-tool-use|pre-tool-path|post-tool-use [--host claude-code]",
-      { host: str("claude-code") },
+      "kioku hook session-start|session-start-holds|session-start-handoff|user-prompt-submit|pre-compact|subagent-start|pre-tool-use|pre-tool-path|post-tool-use [--host claude-code|codex]",
+      { host: str("claude-code|codex") },
       choices(
         "session-start",
         "session-start-holds",

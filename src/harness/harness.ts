@@ -26,7 +26,7 @@ export interface PreCompactInput {
   sessionId?: string;
 }
 
-/** A file one of the host's file tools is about to read or change. */
+/** A file one of the host's tools is about to read or change. */
 export interface ToolPath {
   file: string;
   cwd?: string;
@@ -75,6 +75,11 @@ export interface Integration {
     /** Where the host has the plugin's marketplace from; undefined when it has none. */
     marketplace: () => MarketplaceSource | undefined;
   };
+  /**
+   * Where the host holds the integration as files of its configuration and no plugin (§6.2): whether each is in place
+   * and this tool's, given the folder beside the tool, as one line of `doctor`.
+   */
+  held?: (pluginFolder: string | undefined) => HostCheck;
 }
 
 /** Where a host has the plugin's marketplace from: a folder, read in place (§6.2), a GitHub repository, or else. */
@@ -87,6 +92,11 @@ export interface Harness {
   id: string;
   /** Whether a process runs inside this host, from its environment: how the tool tells the agent's writes from a person's (§1.6). */
   runsIn: (env: NodeJS.ProcessEnv) => boolean;
+  /**
+   * Whether a process runs inside the host's sandbox, where a brain cannot be written (§6.2); absent where the host
+   * keeps no command of the agent's in one of its own.
+   */
+  sandboxed?: (env: NodeJS.ProcessEnv) => boolean;
   /** The host's name for a person. */
   name: string;
   /** The configuration folder this adapter reads and writes (§6.2). */
@@ -103,26 +113,37 @@ export interface Harness {
   promptContextAnswer: (context: string, said?: string) => HookAnswer;
   /** Read the input of the hook that runs before the host compacts a session (§1.1). */
   parsePreCompact: (raw: string) => PreCompactInput;
-  /** The answer that asks the host's compaction to keep `instructions` in mind for its summary (§1.1). */
-  compactInstructionsAnswer: (instructions: string) => HookAnswer & { raw: true };
+  /**
+   * The answer that asks the host's compaction to keep `instructions` in mind for its summary (§1.1); absent where a
+   * hook has no word in it.
+   */
+  compactInstructionsAnswer?: (instructions: string) => HookAnswer & { raw: true };
   /** Read the folder a subagent starts in, from the hook that runs at its start (§4.1). */
   parseSubagentStart: (raw: string) => { cwd?: string };
   /** The answer that adds `context` to a subagent's context before its first prompt (§4.1). */
   subagentContextAnswer: (context: string) => HookAnswer;
-  /** Read the file a pre-tool hook is told a file tool is about to read or change; undefined for any other call. */
-  parseToolPath: (raw: string) => ToolPath | undefined;
+  /** Read the files a pre-tool hook is told a tool is about to read or change: one, or each a patch names; none for any other call. */
+  parseToolPaths: (raw: string) => ToolPath[];
   /** The answer that adds `context` beside a tool's result for the agent, and tells the person (§4.7, §1.2); it decides nothing about the call. */
   toolContextAnswer: (context: string, said?: string) => HookAnswer;
-  /** Read which skill a skill-load hook is told about; undefined when it is unreadable. */
-  parseSkillUse: (raw: string) => string | undefined;
+  /** Read which skill a skill-load hook is told about; undefined when it is unreadable. Absent where a skill loads through no tool. */
+  parseSkillUse?: (raw: string) => string | undefined;
   /** Read the session a hook runs in, for its journal (§4.6); undefined when the input names none. */
   parseSessionId: (raw: string) => string | undefined;
-  /** The answer that lets the host load a skill without asking. */
-  allowSkillAnswer: () => HookAnswer;
+  /** The answer that lets the host load a skill without asking; absent with `parseSkillUse`. */
+  allowSkillAnswer?: () => HookAnswer;
   /** Read the `kioku namespace add` a pre-tool hook is told the shell is about to run; undefined for any other command. */
   parseNamespaceAdd: (raw: string) => NamespaceAdd | undefined;
-  /** The answer that has the host ask the person before the tool runs, with `reason` as the question (§3.2). */
-  askAnswer: (reason: string) => HookAnswer;
+  /**
+   * The answer that has the host ask the person before the tool runs, with `reason` as the question (§3.2); absent
+   * where a hook cannot ask, and the host's own rules do (§6.2).
+   */
+  askAnswer?: (reason: string) => HookAnswer;
+  /**
+   * The answer that tells the person what a call wrote, where no mod draws its rows (§1.2, §6.2): `said`, a line a
+   * write. Absent where the mod draws them.
+   */
+  writesSaidAnswer?: (said: string) => HookAnswer;
   /** Make `kioku` resolve in the agent's shell where the agent has a way to ask for it, given the person's home; a sentence for the person when it cannot and `kioku` is not found. */
   persistPath: (person: string, env: NodeJS.ProcessEnv) => string | undefined;
   integration: Integration;

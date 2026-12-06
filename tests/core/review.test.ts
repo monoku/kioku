@@ -61,15 +61,19 @@ test("a page past its date, or not changed or confirmed for longer than its kind
     assert.ok(!("review" in found.find((h) => h.path === plain.out.path)!), "a hit with nothing to say has no field");
     const text = (await w.kioku(["page", "search", "harbour"], { tty: true })).raw;
     assert.match(text, /past its date, 2026-10-07/);
-    assert.match(text, /Due a look: check a page marked as due a look before relying on it; `kioku page confirm/);
-    assert.match(
-      (await w.kioku(["page", "show", dated.out.path, "--brain", ACME], { tty: true })).raw,
-      /^review: past its date, 2026-10-07; check a page/m,
-    );
+    assert.match(text, /Due a look: check a page marked .* before relying on it; once checked, `kioku page confirm/);
+    // `show` says in words what to do, after the page's text, where the agent reads last (§4.4); a page with no mark, nothing.
+    const shown = (await w.kioku(["page", "show", dated.out.path, "--brain", ACME], { tty: true })).raw;
+    assert.match(shown, /^review: past its date, 2026-10-07$/m);
+    assert.match(shown, /\n\nThis page is past the date its writer set, 2026-10-07: check it against what is true now/);
+    const told = (await show(w, dated.out.path)).tell as string;
+    assert.match(told, /before you rely on it\. Confirm it only once you have checked it and found it true\.$/);
+    assert.ok(!("tell" in (await show(w, plain.out.path))), "a page with no mark tells nothing");
 
     // More than a year on: a context page nobody touched is asked about, since its last touch; a decision never is.
     const old = await show(w, plain.out.path, LATER);
     assert.deepEqual(old.review, { reason: "unconfirmed", since: old.touched });
+    assert.match(old.tell, new RegExp(`^Nobody has changed or confirmed this page since ${old.touched}: check it`));
     assert.equal((await show(w, decision.out.path, LATER)).review, null);
     assert.equal((await show(w, dated.out.path, LATER)).review.reason, "expired", "the writer's own date comes first");
     const listed = (await w.kioku(["page", "list", "--brain", ACME, "--limit", "100"], { context: LATER })).out.pages;

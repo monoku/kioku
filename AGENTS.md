@@ -13,7 +13,8 @@ Claude Code as the host. Start with `README.md`, then `docs/specs/README.md`.
   bundle `lib/kioku.mjs` made by `pnpm build` and not tracked;
   `plugins/claude-code/` is the Claude Code plugin, one folder per host, at
   once marketplace and plugin, packed by `pnpm build` as
-  `lib/kioku-plugin.tar.gz`; `install.sh` is the installer. How they fit is
+  `lib/kioku-plugin.tar.gz`, which carries `plugins/codex/` too, the skill
+  Codex is linked to; `install.sh` is the installer. How they fit is
   `docs/explanation/architecture.md`.
 - A verb is declared once, in `src/cli/verbs.ts`, which the parser, `help`,
   `completion` and the tests read. A verb or flag changed there needs
@@ -22,7 +23,9 @@ Claude Code as the host. Start with `README.md`, then `docs/specs/README.md`.
   `tests/contract.test.ts`), and, after a change made on purpose to what
   `help` and `completion` print, `KIOKU_UPDATE_GOLDEN=1 node --test tests/golden.test.ts`.
 - `plugins/claude-code/hooks/hooks.json` is written by `pnpm plugin:hooks`
-  from the code, and a test holds it to it.
+  from the code, and a test holds it to it. The skill is edited in
+  `plugins/claude-code/`; Codex's, in `plugins/codex/`, is written from it by
+  `pnpm plugin:skill`, and a test holds it too.
 
 ## Checks
 
@@ -35,7 +38,7 @@ pnpm typecheck:plugin # the mod, against `types/claude-code.d.ts`: what it uses 
 pnpm typecheck:plugin:real # the same against the types Claude Code laid here; skipped where there are none, not in ci
 pnpm test:plugin      # the mod, in Claude Code's engine: needs `claude`, no login
 pnpm bench            # not a check: time and answer size per command, against your last --save (--compare)
-pnpm eval:memory      # not a check: how often the agent reads and saves on its own, with `claude -p` on the demo (needs a login; costs)
+pnpm eval:memory      # not a check: how often the agent reads and saves on its own, with `claude -p` on the demo, or `codex exec` with `-- --host codex` (needs a login; costs)
 pnpm eval:recall      # not a check: how the prompt's recall scores a labelled set of prompts on the demo, by rule; no agent, no cost
 ```
 

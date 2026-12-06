@@ -6,8 +6,10 @@ The summary of the chain comes in two parts, each injected by a `SessionStart`
 hook of its own, once per session, with no model call: they only read files.
 The host caps what one hook injects at 10,000 characters, and past it keeps a
 short preview and leaves the rest in a file the agent would have to open; so
-each part takes that cap, is never past it, and nothing lowers it. While Kioku
-is on, every session has both. The two hooks run at once and their parts reach
+each part takes that cap, is never past it, and nothing lowers it. Codex's cap
+is its own, lower and counted in tokens, and a hook there may ask for more:
+Kioku's ask for the room a part takes, so the parts are the same in both
+hosts. While Kioku is on, every session has both. The two hooks run at once and their parts reach
 the agent in either order, so each opens with a heading that names it and
 stands alone.
 
@@ -241,6 +243,18 @@ ends the moment the page is confirmed or changed. A retired page has none. Not
 in the session summary (§4.1): its lines are counted against the host's cap,
 and a Rule, whole there, is the person's to confirm from the report.
 
+**Said in words where the page is read.** `page show` of a marked page also
+answers `tell`, for the agent, after the page's text, where it reads last
+before it answers: for a page the code has outpaced, that its files changed
+after it, which they are, how many commits and since when, that those files
+are read before the page is relied on, that where they disagree the code is
+what is true now, so the answer comes from it, says the page is behind, and
+the page is updated or superseded, and that `confirm` is for a page checked
+and found true; for one past its date or long unconfirmed, that it is checked
+against what is true now first, and confirmed only then. The mark alone, a
+field among the page's, was read past: an agent answered from a page the code
+had outpaced, or confirmed it unchecked.
+
 ## 4.5 What is opened
 
 This machine keeps a count, per page, of two things, never added up:
@@ -354,7 +368,8 @@ numbers.
 to touch: "fix the failing test" says nothing of the folder the lesson is
 about. So a page of the project brain may say which files it is about
 (`applies_to`, §3.3), and when the agent reads or changes a file one of its
-globs matches, with the host's tools that read or change one file, a
+globs matches, with the host's tools that read or change one file, or in
+Codex a patch, for each file it changes (§6.2), a
 `PreToolUse` hook names the page beside the tool's result: one line, as a
 prompt's recall, under a line that says it was found by the file. The file is
 taken relative to the project folder, the one whose `kioku.yaml` names the
@@ -368,8 +383,8 @@ for it.
 
 **Due a second look.** The line of a page that is (§4.4) ends with why and
 since when, and the line above the pages then says that a marked page is
-checked before it is relied on, and that `kioku page confirm` says it is still
-true. The mark is part of its line. That a page is past its date is read from
+checked before it is relied on, and that, once checked, `kioku page confirm`
+says it is still true. The mark is part of its line. That a page is past its date is read from
 the page. That nobody changed or confirmed it is taken from the report `sync`
 or `brain lint` last recorded for its brain, since a hook does not read a
 brain's whole history, and then asked of the page as it is, so one confirmed
@@ -414,13 +429,23 @@ What a prompt recalled is an entry of the journal (§4.6) and counts as surfaced
 the memory history lists the pages, where they open. What a file recalled is
 the same entry, said the same way, at the tool's call.
 
+**Not when to save.** The hook says nothing again of when to save: the
+session's start says it once (§4.1). A line saying so at every prompt was
+measured with `pnpm eval:memory`, at a session's first prompt and some hundred
+thousand tokens in, and only a host's smallest model saved more with it:
+Haiku in Claude Code, late in a session, and `gpt-6-luna` in Codex at the
+effort it comes set to, which saves every time at a higher one. Sonnet, and
+Codex's `gpt-5.6-terra`, saved every time without the line, and it would cost
+them some seventy tokens at each prompt.
+
 ## 4.8 Where the last session left off
 
 The progress of a task is never a page (§1.1): it is not true in months. But a
 person who stops with work unfinished and opens a session some days later
 finds an agent that knows the brains and nothing of what was going on. So a
 place has one **handoff**, apart from every brain: what the agent leaves when
-the person stops for now, with `kioku handoff set`, the text on stdin, in
+the person stops for now, with `kioku handoff set`, the text on stdin or in
+`--body` (§6.1), which a host that holds a redirection back needs (§6.2), in
 place of the one there was. It says what was being done and why, what is done
 and what is left, what comes next, what is not decided, and the files and
 commands it takes to go on.

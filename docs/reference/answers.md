@@ -109,7 +109,9 @@ and `dryRun`; `managed` answers `origin` (`homebrew`, `other`)
 and `command`.
 
 **`kioku plugin <host> install`** and **`uninstall`**: `host`, `status`
-(`done`, `unchanged`, `planned`, `cancelled`), `commands` and `dryRun`.
+(`done`, `unchanged`, `planned`, `cancelled`), `dryRun` and what it does:
+`commands` for `claude-code`, the host's own, and `changes` for `codex`, a
+sentence each.
 
 **`kioku config`**: `keys`, each with `key`, `value`, `default`, `source`
 (`file`, `default`), `editable`, `allowed` and, for a key with no default,
@@ -233,7 +235,8 @@ and `relations` (`type`, `path`).
 
 **`kioku page show`**: the page's fields, `body` and `history`, each entry
 with `commit`, `date`, `author` and `message`; a slice adds `slice`
-(`outline`, `truncated`).
+(`outline`, `truncated`), and a page with a `review`, `tell`: what the agent
+checks before it relies on the page, in words.
 
 ## The session's journal
 

@@ -11,7 +11,7 @@ Machine
               refreshes the brains
   completion  prints your shell's completion script, which setup makes the shell source
   config      lists, reads and sets the machine's preferences, the owners it trusts and its team
-  plugin      install or uninstall a host's integration (2 verbs)
+  plugin      install or uninstall a host's integration (4 verbs)
 
 In a project folder
   init        links a project folder to its project brain, cloned from an address or made by name;
@@ -40,7 +40,7 @@ Machine
               refreshes the brains
   completion  prints your shell's completion script, which setup makes the shell source
   config      lists, reads and sets the machine's preferences, the owners it trusts and its team
-  plugin      install or uninstall a host's integration (2 verbs)
+  plugin      install or uninstall a host's integration (4 verbs)
 
 In a project folder
   init        links a project folder to its project brain, cloned from an address or made by name;
@@ -69,7 +69,7 @@ Machine
               refreshes the brains
   completion  prints your shell's completion script, which setup makes the shell source
   config      lists, reads and sets the machine's preferences, the owners it trusts and its team
-  plugin      install or uninstall a host's integration (2 verbs)
+  plugin      install or uninstall a host's integration (4 verbs)
 
 In a project folder
   init        links a project folder to its project brain, cloned from an address or made by name;
@@ -158,6 +158,10 @@ Install or uninstall a host's integration.
   claude-code install    adds Claude Code's integration as a plugin, with Claude Code's own
                          commands; asks first
   claude-code uninstall  removes that plugin and its marketplace
+  codex install          adds Kioku's hooks, rules file and skill to Codex's configuration, beside
+                         what it holds; asks first
+  codex uninstall        takes those three out, and leaves the rest of Codex's configuration as it
+                         is
 
 kioku help plugin <verb> shows one.
 
@@ -234,6 +238,10 @@ Install or uninstall a host's integration.
   claude-code install    adds Claude Code's integration as a plugin, with Claude Code's own
                          commands; asks first
   claude-code uninstall  removes that plugin and its marketplace
+  codex install          adds Kioku's hooks, rules file and skill to Codex's configuration, beside
+                         what it holds; asks first
+  codex uninstall        takes those three out, and leaves the rest of Codex's configuration as it
+                         is
 
 kioku help plugin <verb> shows one.
 
@@ -297,6 +305,22 @@ Removes that plugin and its marketplace.
 More in the reference, under `kioku plugin claude-code uninstall`:
 https://github.com/monoku/kioku/blob/main/docs/reference/cli.md#kioku-plugin-claude-code-uninstall
 
+$ kioku help plugin codex install
+kioku plugin codex install [--dry-run]
+
+Adds Kioku's hooks, rules file and skill to Codex's configuration, beside what it holds; asks first.
+
+More in the reference, under `kioku plugin codex install`:
+https://github.com/monoku/kioku/blob/main/docs/reference/cli.md#kioku-plugin-codex-install
+
+$ kioku help plugin codex uninstall
+kioku plugin codex uninstall [--dry-run]
+
+Takes those three out, and leaves the rest of Codex's configuration as it is.
+
+More in the reference, under `kioku plugin codex uninstall`:
+https://github.com/monoku/kioku/blob/main/docs/reference/cli.md#kioku-plugin-codex-uninstall
+
 $ kioku help config
 kioku config
 kioku config get <key>
@@ -326,7 +350,8 @@ More in the reference, under `kioku sync`:
 https://github.com/monoku/kioku/blob/main/docs/reference/cli.md#kioku-sync
 
 $ kioku help handoff
-kioku handoff set|show|clear [--cwd <dir>] [--branch <branch>] < text
+kioku handoff set|show|clear [--cwd <dir>] [--branch <branch>]
+              [--body <text> | --body-file <file>] < text
 
 Where this folder's last session stopped, for the next one on this machine.
 
@@ -494,7 +519,7 @@ $ kioku help page save
 kioku page save --brain <b> --kind <k> --title <t> --source <s> [--sub <decision|playbook|context|instinct>]
            [--evidence <q>] [--summary <s>] [--aliases <a,b>] [--namespace <ns>]
            [--stale-after <date>] [--source-version <v>] [--applies-to <glob,glob>]
-           [--create [--see-also <paths>]] < body
+           [--create [--see-also <paths>]] [--body <text> | --body-file <file>] < body
 
 Writes a page, or answers the similar pages it found instead.
 
@@ -504,7 +529,8 @@ https://github.com/monoku/kioku/blob/main/docs/reference/cli.md#kioku-page-save
 $ kioku help page update
 kioku page update <path> [--brain <b>] [--section <name>] [--evidence <line> --source <s>]
              [--note <line>] [--summary <s>] [--aliases <a,b>] [--stale-after <date>|none]
-             [--source-version <v>|none] [--applies-to <glob,glob>|none] < body
+             [--source-version <v>|none] [--applies-to <glob,glob>|none]
+             [--body <text> | --body-file <file>] < body
 
 Rewrites a page's body, or one section, keeping its history.
 
@@ -514,7 +540,7 @@ https://github.com/monoku/kioku/blob/main/docs/reference/cli.md#kioku-page-updat
 $ kioku help page supersede
 kioku page supersede <old path> [--brain <b>] --title <t> --source <s> [--evidence <q>]
                 [--summary <s>] [--aliases <a,b>] [--namespace <ns>] [--stale-after <date>]
-                [--source-version <v>] < body
+                [--source-version <v>] [--body <text> | --body-file <file>] < body
 
 Writes a new decision and marks the old one as replaced.
 
@@ -562,7 +588,7 @@ More in the reference, under `kioku page rename`:
 https://github.com/monoku/kioku/blob/main/docs/reference/cli.md#kioku-page-rename
 
 $ kioku help page merge
-kioku page merge <from path> <into path> [--brain <b>] < body
+kioku page merge <from path> <into path> [--brain <b>] [--body <text> | --body-file <file>] < body
 
 Makes one page of two on the same subject; links follow and git keeps the other.
 
@@ -588,7 +614,7 @@ https://github.com/monoku/kioku/blob/main/docs/reference/cli.md#kioku-page-link
 $ kioku help page promote
 kioku page promote <path> --to <brain | tier> [--brain <b>] [--title <t>] [--summary <s>]
               [--aliases <a,b>] [--namespace <ns>] [--evidence <q>] [--create]
-              [--keep | --forget] < body
+              [--keep | --forget] [--body <text> | --body-file <file>] < body
 
 Writes a page again in a more shared brain and retires the original.
 
@@ -637,7 +663,7 @@ More in the reference, under `kioku namespace rename`:
 https://github.com/monoku/kioku/blob/main/docs/reference/cli.md#kioku-namespace-rename
 
 $ kioku help hook
-kioku hook session-start|session-start-holds|session-start-handoff|user-prompt-submit|pre-compact|subagent-start|pre-tool-use|pre-tool-path|post-tool-use [--host claude-code]
+kioku hook session-start|session-start-holds|session-start-handoff|user-prompt-submit|pre-compact|subagent-start|pre-tool-use|pre-tool-path|post-tool-use [--host claude-code|codex]
 
 What the plugin's hooks call.
 

@@ -785,3 +785,35 @@ test("a machine where git knows no one still commits a page, as the person's use
       Object.assign(process.env, saved);
     }
   }));
+
+test("a body comes as an argument or in a file as it does on stdin, one way at a time (§6.1)", () =>
+  world(async (w) => {
+    // With --body, standard input is not read: what is on it is not the page's.
+    const saved = await w.kioku([...SAVE_8, "--body", DECISION_BODY], "## Decision\n\nNot this one.\n");
+    assert.equal(saved.code, 0, saved.raw);
+    assert.equal(saved.out.status, "done");
+    const page = parseBrainFile(readFileSync(join(w.acme, PATH_8), "utf8"));
+    assert.ok(page.ok);
+    assert.equal(sectionBody(page.file.body, "Decision"), "Run the migrations before the deploy, not after.");
+
+    // With --body-file, the file's text, and the file stays as it was.
+    const file = join(w.home, "why.md");
+    writeFileSync(file, "Twice the deploy ran first and the schema was behind.\r\n");
+    const updated = await w.kioku(["page", "update", PATH_8, "--section", "Why", "--body-file", file]);
+    assert.equal(updated.code, 0, updated.raw);
+    const after = parseBrainFile(readFileSync(join(w.acme, PATH_8), "utf8"));
+    assert.ok(after.ok);
+    assert.equal(sectionBody(after.file.body, "Why"), "Twice the deploy ran first and the schema was behind.");
+    assert.ok(existsSync(file), "the tool leaves the file");
+
+    const before = commits(w.acme);
+    const both = await w.kioku(["page", "update", PATH_8, "--body", "x", "--body-file", file]);
+    assert.equal(both.code, 1, both.raw);
+    assert.equal(both.out.error.code, "usage");
+    const missing = await w.kioku(["page", "update", PATH_8, "--body-file", join(w.home, "none.md")]);
+    assert.equal(missing.code, 1, missing.raw);
+    assert.equal(missing.out.error.code, "usage");
+    assert.match(missing.out.error.message, /none\.md, which cannot be read/);
+    assert.equal(commits(w.acme), before);
+    assert.ok(clean(w.acme));
+  }));

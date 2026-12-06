@@ -21,4 +21,4 @@ at the start of every session and **saves to them on its own** while it
 works, the way a good assistant takes notes without being told. The person
 sees that something was saved, and corrects it afterwards if it is wrong.
 Nothing asks "save this?" and nobody has to say "save this". The agent is
-Claude Code.
+Claude Code or Codex.

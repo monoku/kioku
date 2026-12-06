@@ -79,7 +79,11 @@ written again from where it now is; a Rule or a Skill keeps its place and says
 the new namespace.
 
 **Choosing.** The agent chooses a page's namespace by the descriptions, the
-deepest that fits; a namespace that fits needs no one's yes. When a brain has
+deepest that fits; a namespace that fits needs no one's yes. One given to
+`save`, `supersede` or `page move` as the folder its pages are in, the folders
+of a kind around it (`knowledge/app/api/decisions` for `app/api`), is read as
+the namespace when the brain has it: those names are reserved, so the path
+is no other. When a brain has
 more than one and `save` is not told which, it writes nothing and answers with
 the namespaces and what each says (§6.1); in a brain with none, it answers
 `namespace_none` with the command that makes the first. The agent makes one,

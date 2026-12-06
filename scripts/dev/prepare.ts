@@ -10,14 +10,15 @@
  * one against `~/.kioku`. Both say to git that the person is sam, `github.user` (§2.3) and the name and address, added to the
  * person's own git configuration through git's variables, so the demo's story stays sam's whatever that says.
  */
-import { chmodSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { chmodSync, existsSync, mkdirSync, readFileSync, realpathSync, rmSync, writeFileSync } from "node:fs";
 import { spawnSync } from "node:child_process";
 import { join } from "node:path";
+import { codexInstall } from "../../src/harness/codex-integration.ts";
 
 /** Who the demo is about: the name git gives the person (§2.3), through the variables that add to git's configuration. */
 export const DEMO_USER = "sam";
 const GIT_USER = {
-  GIT_CONFIG_COUNT: "3",
+  GIT_CONFIG_COUNT: "4",
   GIT_CONFIG_KEY_0: "github.user",
   GIT_CONFIG_VALUE_0: DEMO_USER,
   // The name and address too: an agent that reads the person's own in git takes `sam/brain` for someone else's.
@@ -25,6 +26,10 @@ const GIT_USER = {
   GIT_CONFIG_VALUE_1: "Sam",
   GIT_CONFIG_KEY_2: "user.email",
   GIT_CONFIG_VALUE_2: "sam@northwind.example",
+  // Sam has no key: a machine set to sign its commits would sign the demo's with its person's, and a save would wait
+  // on that person's signing agent and fail where it does not answer.
+  GIT_CONFIG_KEY_3: "commit.gpgsign",
+  GIT_CONFIG_VALUE_3: "false",
 };
 
 export function prepareSession(root: string, out: string): void {
@@ -88,4 +93,51 @@ export function prepareSession(root: string, out: string): void {
       "",
     ].join("\n"),
   );
+}
+
+/** What `codex` takes, beside what a call gives it, to run in the demo's code repository as `prepareCodex` left it. */
+export interface CodexSession {
+  args: string[];
+  env: NodeJS.ProcessEnv;
+}
+
+/**
+ * The same for Codex, after `prepareSession`: writes into `<out>/app` what `kioku plugin codex install` writes into a
+ * person's own folders (§6.2), by the same code, the hooks and the rules under `.codex` and the skill's link under
+ * `.agents/skills`, to this checkout's `plugins/codex`, and keeps the three out of the repository's `git status`.
+ * Nothing of the person's own Codex is written: Codex reads a project's `.codex` only where it trusts the project, and
+ * runs a hook only once reviewed, so what is returned gives both for one call, with the environment the hooks and the
+ * agent's own commands find this checkout's `kioku` and the demo's home by. The hooks call `kioku` by name: the
+ * launcher goes first on the `PATH`, and `KIOKU_BIN` sends an installed `kioku` to it where a shell's profile puts
+ * that one first. Whatever says the call comes from Claude Code is taken out, since the eval is run from there too.
+ */
+export function prepareCodex(root: string, out: string): CodexSession {
+  const app = realpathSync(join(out, "app"));
+  for (const change of codexInstall({
+    configDir: join(app, ".codex"),
+    person: app,
+    pluginFolder: join(root, "plugins"),
+  }))
+    change.apply();
+  const exclude = join(app, ".git", "info", "exclude");
+  const had = existsSync(exclude) ? readFileSync(exclude, "utf8") : "";
+  const missing = ["/.codex/", "/.agents/"].filter((l) => !had.split("\n").includes(l));
+  if (missing.length > 0) {
+    mkdirSync(join(app, ".git", "info"), { recursive: true });
+    writeFileSync(exclude, `${had}${had === "" || had.endsWith("\n") ? "" : "\n"}${missing.join("\n")}\n`);
+  }
+  const env: NodeJS.ProcessEnv = {
+    ...process.env,
+    KIOKU_HOME: join(out, ".home"),
+    KIOKU_BIN: join(out, "bin", "kioku"),
+    PATH: `${join(out, "bin")}:${process.env.PATH ?? ""}`,
+    ...GIT_USER,
+  };
+  delete env.CLAUDECODE;
+  delete env.CLAUDE_CODE_ENTRYPOINT;
+  return {
+    // A `-c` key is cut at every dot, and a path holds some: the table whole, which Codex merges into the person's.
+    args: ["--dangerously-bypass-hook-trust", "-c", `projects={${JSON.stringify(app)}={trust_level="trusted"}}`],
+    env,
+  };
 }

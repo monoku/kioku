@@ -308,7 +308,7 @@ export const WHEN_TO_SAVE =
  * Left out before anything else when the cap is short.
  */
 export const WHEN_TO_HANDOFF =
-  "When the person stops for now with work unfinished, load the `kioku` skill and leave a handoff with `kioku handoff set`, on stdin: what was being done and why, what is done and what is left, what comes next, what is not decided, the files and commands it takes to go on, and where a fuller handoff document is when one was written. What it takes to go on in some days, not a transcript. It is this machine's note for the next session in this folder and on this branch, not memory: nothing of it goes in a brain. When the person asks what was being done here, `kioku handoff show` says it.";
+  "When the person stops for now with work unfinished, load the `kioku` skill and leave a handoff with `kioku handoff set`, its text on stdin or in `--body`: what was being done and why, what is done and what is left, what comes next, what is not decided, the files and commands it takes to go on, and where a fuller handoff document is when one was written. What it takes to go on in some days, not a transcript. It is this machine's note for the next session in this folder and on this branch, not memory: nothing of it goes in a brain. When the person asks what was being done here, `kioku handoff show` says it.";
 /** The same in one line, for a cap that leaves the whole no room beside the brains (§4.1). */
 export const WHEN_TO_SAVE_SHORT =
   "Save on your own, without asking, what will still be true in months and would change how you act later (corrections, preferences, decisions, errors resolved, context the repository lacks): load the `kioku` skill then.";

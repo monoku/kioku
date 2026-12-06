@@ -41,6 +41,7 @@ import { progressFor, progressMode, type Progress } from "./progress.ts";
 import { useSteps } from "../core/steps.ts";
 import type { HookVerb } from "./verbs.ts";
 import { personHome } from "./home.ts";
+import { allHarnesses } from "../harness/index.ts";
 
 export { VERSION };
 
@@ -242,8 +243,22 @@ export async function run(argv: string[], io: Io, ctx: Context = defaultContext(
       io.stdout(asJson ? `${JSON.stringify(outcome.data)}\n` : `${outcome.text}\n`);
     return outcome?.exit ?? 0;
   } catch (e) {
+    const raw = e instanceof Error ? e.message : String(e);
+    // A call the host kept in its sandbox cannot write a brain (§6.2): it is told how to be let out of it.
+    const sandboxed =
+      !(e instanceof KiokuError) &&
+      /EPERM|EACCES|not permitted/i.test(raw) &&
+      allHarnesses(personHome(ctx), ctx.env).some((h) => h.sandboxed?.(ctx.env) === true);
     const error =
-      e instanceof KiokuError ? e : new KiokuError(1, "internal", e instanceof Error ? e.message : String(e));
+      e instanceof KiokuError
+        ? e
+        : sandboxed
+          ? new KiokuError(
+              1,
+              "sandboxed",
+              "this call ran inside the host's sandbox, where a brain cannot be written. The host lets a call out of it when it is plain words: `kioku` first, with no heredoc, pipe or redirection, the body in --body or in a file named by --body-file. When it was written that way already, the host's rules do not let Kioku out: tell the person so",
+            )
+          : new KiokuError(1, "internal", raw);
     // A verb misused is told with its usage and where help says more (§6.1).
     const verb = error.code === "usage" ? verbIn(asked) : undefined;
     // An error goes to stderr: its colour is for whether stderr is a terminal.

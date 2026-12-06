@@ -10,7 +10,10 @@ the verbs by `pnpm docs:cli`, and a test fails when they fall behind.
 
 ## Conventions
 
-A body comes on standard input, usually a heredoc. `--json` goes anywhere on
+A body comes on standard input, usually a heredoc; `--body <text>` gives it
+as an argument instead, and `--body-file <file>` in a file the tool reads and
+leaves as it is. With either, standard input is not read; both at once, or a
+file that cannot be read, is `usage`. `--json` goes anywhere on
 the line. Flags are long, but for `-h` (`--help`) and `-v` (`--version`). `--brain <b>` takes a brain's tier or its
 name (`owner/repo`); where a `brain` verb
 takes `[<brain>]` and none is given, it acts on the brain the folder is inside,
@@ -37,6 +40,7 @@ one. The codes the verbs below do not name:
 | `page restore` | `path_exists`, `not_found`, `invalid_page` | a page stands at the path; the brain's history deleted none there; the page as it was no longer passes the validator |
 | `page move` | `not_found`, `unchanged`, `path_exists` | the brain lacks the namespace; it is the page's own; the new path is taken |
 | `page link` | `unchanged` | both pages already link as asked |
+| any that writes, in Codex | `sandboxed` | Codex kept the call in its sandbox, where a brain cannot be written: the message says how to call it, as plain words with the body in `--body` or `--body-file` (spec §6.2) |
 
 <!-- verbs: written by `pnpm docs:cli` from src/cli/verbs.ts; edit only the prose under each verb -->
 
@@ -77,8 +81,11 @@ configuration, each brain (one with no remote warns, naming `brain publish`,
 unless `unpublished` is muted; no git host is asked), pending publications,
 the index, the model, the installed tool, `kioku` on the `PATH`, how the tool
 was installed and when a version was last looked for, each host's plugin
-(where it is read from; a warning when it is not the tool's version) and, as
-information, whether Claude Code's own memory is on.
+(where it is read from; a warning when it is not the tool's version), what
+Codex holds of Kioku (its hooks, rules file and skill; a warning for one that
+is missing or another version's) and the version of the `codex` on the `PATH`
+(a warning when it is older than 0.174), and, as information, whether Claude
+Code's own memory is on.
 
 ### `kioku update`
 
@@ -160,6 +167,40 @@ Removes that plugin and its marketplace.
 Runs `claude plugin uninstall kioku@kioku`, then removes the marketplace; the
 brains and the tool stay. Same rules as `install`.
 
+### `kioku plugin codex install`
+
+```text
+kioku plugin codex install [--dry-run]
+```
+
+Adds Kioku's hooks, rules file and skill to Codex's configuration, beside what it holds; asks first.
+<!-- /generated -->
+
+Codex holds no plugin (spec §6.2). Does what is not done of: adding Kioku's
+hooks to `hooks.json` in Codex's configuration folder (`CODEX_HOME`, else
+`~/.codex`), after what the file holds and moving nothing of it; writing
+`rules/kioku.rules` there; and linking `~/.agents/skills/kioku` to the skill
+beside the tool. A hook of an earlier version is replaced in its place. Asks
+first; `--dry-run` only says. Codex has the person review the hooks when it
+next starts. Errors: `codex_hooks_unreadable` (the hooks file is not JSON of
+the shape Codex reads), `codex_skill_exists` (something that is not Kioku's
+link stands where the skill goes), `plugin_missing` (a tool with no skill
+beside it); each before anything changes. More in
+[Use Kioku with Codex](../how-to/codex.md).
+
+### `kioku plugin codex uninstall`
+
+```text
+kioku plugin codex uninstall [--dry-run]
+```
+
+Takes those three out, and leaves the rest of Codex's configuration as it is.
+<!-- /generated -->
+
+Removes Kioku's hooks from the hooks file, and the file when it holds nothing
+else and is no link; the rules file; and the link, when it is Kioku's. The
+brains and the tool stay. Same rules as `install`.
+
 ### `kioku config`
 
 ```text
@@ -238,13 +279,15 @@ waited for.
 ### `kioku handoff`
 
 ```text
-kioku handoff set|show|clear [--cwd <dir>] [--branch <branch>] < text
+kioku handoff set|show|clear [--cwd <dir>] [--branch <branch>]
+              [--body <text> | --body-file <file>] < text
 ```
 
 Where this folder's last session stopped, for the next one on this machine.
 <!-- /generated -->
 
-`set` takes the handoff on stdin, 4,000 characters at most, and replaces the
+`set` takes the handoff on stdin, or in `--body` or `--body-file`, 4,000
+characters at most, and replaces the
 one its place had; an empty one is `handoff_empty`, a longer one
 `handoff_too_long`, one that holds a secret `handoff_secret`. A place is a
 folder and the branch checked out there: the nearest of the project folder
@@ -556,7 +599,10 @@ One page, with its body, its links and its history.
 <!-- /generated -->
 
 One slice at a time: `--section` (`section_not_found` lists the sections),
-`--outline` (the section names), `--head` (the first lines).
+`--outline` (the section names), `--head` (the first lines). A page due a
+second look (spec §4.4) ends with what to check before relying on it, `tell`
+in the JSON: for one the code has outpaced, the files to read, and that the
+code is what is true now.
 
 ## Pages, writing (what the agent calls while it works)
 
@@ -566,7 +612,7 @@ One slice at a time: `--section` (`section_not_found` lists the sections),
 kioku page save --brain <b> --kind <k> --title <t> --source <s> [--sub <decision|playbook|context|instinct>]
            [--evidence <q>] [--summary <s>] [--aliases <a,b>] [--namespace <ns>]
            [--stale-after <date>] [--source-version <v>] [--applies-to <glob,glob>]
-           [--create [--see-also <paths>]] < body
+           [--create [--see-also <paths>]] [--body <text> | --body-file <file>] < body
 ```
 
 Writes a page, or answers the similar pages it found instead.
@@ -576,7 +622,9 @@ Pages on the same subject come back as `similar` and nothing is written:
 `update`, `supersede`, or `--create`, which links them under `## See also`
 (`--see-also` narrows them, `none` links none). In a brain with several
 namespaces and no `--namespace`, it answers `namespace` with each; with none,
-`namespace_none`; an unknown one is `namespace_unknown`. `--stale-after`
+`namespace_none`; an unknown one is `namespace_unknown`. A namespace given as
+the folder its pages are in (`knowledge/app/api/decisions`) is read as the
+namespace (`app/api`), here and in `supersede` and `page move`. `--stale-after`
 takes `YYYY-MM-DD`; `--source-version` one line (a sha, a date, a hash);
 `--applies-to` globs of the project's files the page is about, relative to
 the project folder, ten at most (`src/billing/**`, `db/migrations`, `*.sql`),
@@ -588,7 +636,8 @@ one that is absolute, leaves the folder or matches every file being
 ```text
 kioku page update <path> [--brain <b>] [--section <name>] [--evidence <line> --source <s>]
              [--note <line>] [--summary <s>] [--aliases <a,b>] [--stale-after <date>|none]
-             [--source-version <v>|none] [--applies-to <glob,glob>|none] < body
+             [--source-version <v>|none] [--applies-to <glob,glob>|none]
+             [--body <text> | --body-file <file>] < body
 ```
 
 Rewrites a page's body, or one section, keeping its history.
@@ -605,7 +654,7 @@ that changes nothing is refused.
 ```text
 kioku page supersede <old path> [--brain <b>] --title <t> --source <s> [--evidence <q>]
                 [--summary <s>] [--aliases <a,b>] [--namespace <ns>] [--stale-after <date>]
-                [--source-version <v>] < body
+                [--source-version <v>] [--body <text> | --body-file <file>] < body
 ```
 
 Writes a new decision and marks the old one as replaced.
@@ -666,7 +715,7 @@ Gives a page a new title; links follow.
 ### `kioku page merge`
 
 ```text
-kioku page merge <from path> <into path> [--brain <b>] < body
+kioku page merge <from path> <into path> [--brain <b>] [--body <text> | --body-file <file>] < body
 ```
 
 Makes one page of two on the same subject; links follow and git keeps the other.
@@ -711,7 +760,7 @@ there is kept, or typed in place.
 ```text
 kioku page promote <path> --to <brain | tier> [--brain <b>] [--title <t>] [--summary <s>]
               [--aliases <a,b>] [--namespace <ns>] [--evidence <q>] [--create]
-              [--keep | --forget] < body
+              [--keep | --forget] [--body <text> | --body-file <file>] < body
 ```
 
 Writes a page again in a more shared brain and retires the original.
@@ -791,14 +840,14 @@ the brain are not rewritten.
 ### `kioku hook`
 
 ```text
-kioku hook session-start|session-start-holds|session-start-handoff|user-prompt-submit|pre-compact|subagent-start|pre-tool-use|pre-tool-path|post-tool-use [--host claude-code]
+kioku hook session-start|session-start-holds|session-start-handoff|user-prompt-submit|pre-compact|subagent-start|pre-tool-use|pre-tool-path|post-tool-use [--host claude-code|codex]
 ```
 
 What the plugin's hooks call.
 <!-- /generated -->
 
 Reads the host's JSON on standard input (spec §6.2); `--host` is
-`claude-code` by default, and another is `unknown_host`.
+`claude-code` by default, or `codex`, and another is `unknown_host`.
 
 <!-- /verbs -->
 

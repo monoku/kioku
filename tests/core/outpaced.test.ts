@@ -93,6 +93,7 @@ test("a page whose files were committed to on a later day is listed by lint and 
     writeFileSync(join(w.repo, "src/billing/invoice.ts"), "not committed\n");
     assert.deepEqual((await lint(w)).out.brains[0].outpaced, []);
     assert.equal((await show()).review, null);
+    assert.ok(!("tell" in (await show())));
     assert.doesNotMatch(contextOf(await touch(w, "src/billing/invoice.ts", "a")), /\[/);
 
     // Two commits to one of its files.
@@ -109,6 +110,11 @@ test("a page whose files were committed to on a later day is listed by lint and 
 
     const review = { reason: "outpaced", since: day, commits: 2, last: "2030-01-08" };
     assert.deepEqual((await show()).review, review);
+    // In words too, with the files to read and which of the two is true now (§4.4).
+    assert.equal(
+      (await show()).tell,
+      `This page may be behind the code: 2 commits changed the files it is about (src/billing/**) after ${day}, the last on 2030-01-08. Read those files before you rely on it. Where they disagree, the code is what is true now: answer from the code, say the page is behind, and update or supersede it. Confirm it only once you have checked it and found it true.`,
+    );
     const hit = (await w.kioku(["page", "search", "billing rounds"])).out.hits.find(
       (h: { path: string }) => h.path === path,
     );
