@@ -429,16 +429,14 @@ What a prompt recalled is an entry of the journal (§4.6) and counts as surfaced
 the memory history lists the pages, where they open. What a file recalled is
 the same entry, said the same way, at the tool's call.
 
-**When to save, again.** In Codex (§6.2) the hook also adds to each prompt's
-context one line, the same at every prompt: that a correction, a preference or
-a decision of the person's in this message, one that will still be true in
-months, is saved before it is answered, with the skill and whatever else the
-message asks for; that nothing is saved for a message that holds none; and
-that nothing of a save is said. The session's start says so already (§4.1):
-there the model reads it once, and at the effort Codex comes set to it often
-answered without acting on it. Nothing reads what the person wrote to choose
-the line, the person is shown nothing of it, and it is no entry of the
-journal. `pnpm eval:memory` measures what the agent does with it.
+**Not when to save.** The hook says nothing again of when to save: the
+session's start says it once (§4.1). A line saying so at every prompt was
+measured with `pnpm eval:memory`, at a session's first prompt and some hundred
+thousand tokens in, and only a host's smallest model saved more with it:
+Haiku in Claude Code, late in a session, and `gpt-6-luna` in Codex at the
+effort it comes set to, which saves every time at a higher one. Sonnet, and
+Codex's `gpt-5.6-terra`, saved every time without the line, and it would cost
+them some seventy tokens at each prompt.
 
 ## 4.8 Where the last session left off
 
