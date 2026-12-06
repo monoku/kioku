@@ -18,6 +18,7 @@ validator checks.
 ├── AGENTS.md                    for an agent opened in this folder (§2.7)
 ├── CLAUDE.md                    Claude Code's pointer: one line importing AGENTS.md (§2.7)
 ├── .claude/commands/ingest.md   /ingest for Claude Code, offered only in this folder (§1.7)
+├── .agents/skills/ingest/SKILL.md   $ingest for Codex, offered only in this folder (§1.7)
 ├── kioku.yaml                   format, name, tier, namespaces, language (§2.5)
 ├── knowledge/<namespace>/       INDEX.md, decisions/, playbooks/, context/ (§3.2)
 ├── memory/<namespace>/          lessons and facts (§3.2)

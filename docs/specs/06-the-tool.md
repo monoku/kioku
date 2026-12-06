@@ -273,6 +273,8 @@ above and do the same, but for what Codex has no way to:
 - **By path.** Codex changes files with a patch and reads them with shell
   commands: the hook names the pages and the Rules of each file a patch
   changes (§4.7), and a file only read names none;
+- **The ingest** (§1.7) is a skill each brain carries, called as `$ingest` in
+  a session opened in the brain's folder: Codex has no commands of a folder;
 - **The skill's loading** is a file read, which needs no leave and makes no
   entry of the journal (§4.6);
 - **The `PATH`.** Codex gives a hook no way to put the launcher's folder on the
