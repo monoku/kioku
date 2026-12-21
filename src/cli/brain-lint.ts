@@ -145,6 +145,11 @@ function describeLint(r: LintReport & { totals?: Record<string, number> }, ui: U
   );
   group("namespaces that do not say what they are for (kioku namespace describe)", r.undescribed ?? [], "undescribed");
   group(
+    "the front page still says what brain create wrote: what the brain is for, who looks after it (kioku brain describe)",
+    r.frontPage ?? [],
+    "frontPage",
+  );
+  group(
     "Rules the summary of a session started here leaves out: the Rules of its brains do not all fit (revise one, or fold several into one)",
     r.rulesCut ?? [],
     "rulesCut",

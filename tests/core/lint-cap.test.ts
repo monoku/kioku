@@ -25,6 +25,7 @@ const report = (n: number): LintReport => ({
   similarElsewhere: [],
   counting_since: null,
   undescribed: ["a"],
+  frontPage: [],
   count: n + 1,
 });
 

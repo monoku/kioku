@@ -20,7 +20,7 @@ In a project folder
   handoff     where this folder's last session stopped, for the next one on this machine
 
 Brains, pages and namespaces
-  brain       make, clone, sync, publish and check the brains of this machine (16 verbs)
+  brain       make, clone, sync, publish and check the brains of this machine (17 verbs)
   page        search, list and show the pages of this folder's brains, and write them (16 verbs)
   namespace   list, add, describe and rename the namespaces of a brain (4 verbs)
 
@@ -49,7 +49,7 @@ In a project folder
   handoff     where this folder's last session stopped, for the next one on this machine
 
 Brains, pages and namespaces
-  brain       make, clone, sync, publish and check the brains of this machine (16 verbs)
+  brain       make, clone, sync, publish and check the brains of this machine (17 verbs)
   page        search, list and show the pages of this folder's brains, and write them (16 verbs)
   namespace   list, add, describe and rename the namespaces of a brain (4 verbs)
 
@@ -78,7 +78,7 @@ In a project folder
   handoff     where this folder's last session stopped, for the next one on this machine
 
 Brains, pages and namespaces
-  brain       make, clone, sync, publish and check the brains of this machine (16 verbs)
+  brain       make, clone, sync, publish and check the brains of this machine (17 verbs)
   page        search, list and show the pages of this folder's brains, and write them (16 verbs)
   namespace   list, add, describe and rename the namespaces of a brain (4 verbs)
 
@@ -130,6 +130,8 @@ Make, clone, sync, publish and check the brains of this machine.
   sources    what the brains were filled from, with the version each page was written from
   validate   checks a brain's files against the format
   lint       what to review: similar pages, quiet instincts, superseded decisions, and the rest
+  describe   writes a brain's front page, BRAIN.md, under its title: what it is for, what it holds,
+             who looks after it; the text on stdin
   language   declares the language a brain's pages are written in; the summary tells the agent
   upgrade    raises a brain to the newest format, in one commit
   refresh    rewrites the files the tool owns in a brain, or in every brain
@@ -210,6 +212,8 @@ Make, clone, sync, publish and check the brains of this machine.
   sources    what the brains were filled from, with the version each page was written from
   validate   checks a brain's files against the format
   lint       what to review: similar pages, quiet instincts, superseded decisions, and the rest
+  describe   writes a brain's front page, BRAIN.md, under its title: what it is for, what it holds,
+             who looks after it; the text on stdin
   language   declares the language a brain's pages are written in; the summary tells the agent
   upgrade    raises a brain to the newest format, in one commit
   refresh    rewrites the files the tool owns in a brain, or in every brain
@@ -458,6 +462,15 @@ What to review: similar pages, quiet instincts, superseded decisions, and the re
 
 More in the reference, under `kioku brain lint`:
 https://github.com/monoku/kioku/blob/main/docs/reference/cli.md#kioku-brain-lint
+
+$ kioku help brain describe
+kioku brain describe --brain <b> [--body <text> | --body-file <file>] < text
+
+Writes a brain's front page, BRAIN.md, under its title: what it is for, what it holds, who looks
+after it; the text on stdin.
+
+More in the reference, under `kioku brain describe`:
+https://github.com/monoku/kioku/blob/main/docs/reference/cli.md#kioku-brain-describe
 
 $ kioku help brain language
 kioku brain language <tag> --brain <b>

@@ -3,6 +3,8 @@ import { dirname, join } from "node:path";
 import { brainFolder, isAddress, parseName, repoKey, type BrainRef } from "../config/brain-ref.ts";
 import { CURRENT_FORMAT, LANGUAGE_TAG, stringifyFolderConfig, TIERS, type Tier } from "../config/folder-config.ts";
 import { readMachineConfig, updateMachineConfig } from "../config/machine.ts";
+import { FRONT_PAGE } from "../brain/brain.ts";
+import { createdFrontPage } from "../brain/front-page.ts";
 import { userError } from "../errors.ts";
 import { commitOrRestore, git, type Change } from "../git.ts";
 import { knownUser } from "../setup/personal.ts";
@@ -31,11 +33,6 @@ export interface CreateResult {
   /** The language the brain declared when it was made (§3.2). */
   language?: string;
 }
-
-/** The front page of a new personal brain (§2.1, §3.1), named by the brain, never by who the person is (§2.3). */
-const personalIndex = (name: string): string =>
-  `# ${name}\n\nThe personal brain ${name}: how its person works, what they learned, the instincts that came from it.\n\n` +
-  `Kioku writes here as the agent works; the pages are Markdown and the history is git.\n`;
 
 /**
  * `kioku brain create <owner>/<repo> [--tier <tier>]` (§2.3, §6.1): a brain made on this machine with the name given,
@@ -102,12 +99,7 @@ export async function createBrain(home: string, version: string, input: CreateIn
         ...(input.language !== undefined && { language: input.language }),
       }),
     );
-    put(
-      "BRAIN.md",
-      tier === "personal"
-        ? personalIndex(name)
-        : `# ${name}\n\nThe ${tier} brain ${name}: what it is for, the projects it serves, and who looks after it.\n`,
-    );
+    put(FRONT_PAGE, createdFrontPage(name, tier));
     for (const f of folderFiles(name, tier, version)) put(f.rel, f.text);
     for (const f of ["memory", "rules", "skills"]) put(`${f}/.gitkeep`, "");
     put(".gitignore", ".DS_Store\n");

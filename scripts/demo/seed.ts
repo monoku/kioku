@@ -112,6 +112,13 @@ export const BRAINS: Record<BrainName, { tier: "personal" | "project" | "team"; 
     },
   };
 
+/** What each brain's front page says under its title (§3.2), as a person or an ingest would have written it. */
+export const FRONT_PAGES: Record<BrainName, string> = {
+  sam: "Sam's own brain: how Sam works whatever the project, and what Sam keeps apart from any team. Nothing here is shared; what a team should know goes to its brain.",
+  team: "What Northwind's teams share across projects: how the product is built and run, and the conventions no single repository holds. What is true of one application goes to that application's brain.\n\nIt serves every Northwind repository. The platform team looks after it.",
+  app: "What the orders application needs remembered that its repository does not say: why it is built this way, how it is run, and who it talks to. Conventions that cross projects go to the team's brain.\n\nIt serves the `app` repository. The orders team looks after it.",
+};
+
 /** What each namespace says it is for: the paragraph under its index's title, which the agent chooses by (§3.2). */
 export const NAMESPACE_SUMMARIES: Record<BrainName, Record<string, string>> = {
   sam: {

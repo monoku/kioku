@@ -386,3 +386,62 @@ async function run0(m: Machine, argv: string[]): Promise<string> {
   );
   return raw;
 }
+
+const NS = (...a: string[]) => ["namespace", ...a, "--brain", "northwind/brain-acme"];
+const projectOf = (s: { out: any }) => s.out.outcomes.find((o: { tier: string }) => o.tier === "project");
+
+test("two people whose writes each change the front page's list of namespaces both publish: the list is made again, nothing is set aside (§1.6, §3.2)", () =>
+  team(async (a, b) => {
+    // Each machine's first write puts the same section in place: the same lines, no conflict.
+    b.offline();
+    assert.equal((await b.kioku(SAVE("Beta rollout"), body("1. Beta."))).out.publication, "pending");
+    assert.equal((await a.kioku(SAVE("Alpha rollout"), body("1. Alpha."))).out.publication, "pushed");
+    b.online();
+    assert.equal(projectOf(await b.kioku(["sync"])).status, "pushed");
+
+    assert.equal((await a.kioku(NS("add", "billing", "--summary", "What is charged."))).out.publication, "pushed");
+    assert.equal((await a.kioku(NS("add", "ops", "--summary", "Who answers."))).out.publication, "pushed");
+    assert.equal((await b.kioku(["sync"])).code, 0);
+
+    // Two namespaces described at once, on two machines: neighbouring lines of the list, different files otherwise.
+    b.offline();
+    const mine = await b.kioku(NS("describe", "billing", "--summary", "What is refunded."));
+    assert.equal(mine.out.publication, "pending", mine.raw);
+    assert.equal((await a.kioku(NS("describe", "ops", "--summary", "Who is paged."))).out.publication, "pushed");
+    b.online();
+    const s = await b.kioku(["sync"]);
+    assert.equal(projectOf(s).status, "pushed", s.raw);
+    assert.equal(git(b.brain, "branch", "--list", "kioku/conflict-*"), "", "nothing was set aside");
+    assert.equal(git(b.brain, "status", "--porcelain"), "");
+    assert.equal(git(b.brain, "rev-parse", "HEAD"), git(b.brain, "rev-parse", "origin/main"));
+    const front = readFileSync(join(b.brain, "BRAIN.md"), "utf8");
+    assert.match(front, /- `acme`\n- `billing`: What is refunded\.\n- `ops`: Who is paged\.\n$/);
+
+    // What a person wrote of the brain, against a list someone else's write changed: both stay.
+    b.offline();
+    const prose = await b.kioku(["brain", "describe", "--brain", "northwind/brain-acme"], "What Acme's API needs.");
+    assert.equal(prose.out.publication, "pending", prose.raw);
+    assert.equal((await a.kioku(["sync"])).code, 0);
+    assert.equal((await a.kioku(NS("describe", "ops", "--summary", "Who is on call."))).out.publication, "pushed");
+    b.online();
+    const t = await b.kioku(["sync"]);
+    assert.equal(projectOf(t).status, "pushed", t.raw);
+    assert.match(
+      readFileSync(join(b.brain, "BRAIN.md"), "utf8"),
+      /What Acme's API needs\.\n\n## Namespaces\n\n- `acme`\n- `billing`: What is refunded\.\n- `ops`: Who is on call\.\n$/,
+    );
+    assert.equal(git(b.brain, "branch", "--list", "kioku/conflict-*"), "");
+  }));
+
+test("two people who each wrote what the brain is for are still a conflict: the tool does not choose between words (§1.6)", () =>
+  team(async (a, b) => {
+    const describe = (m: Machine, text: string) =>
+      m.kioku(["brain", "describe", "--brain", "northwind/brain-acme"], text);
+    b.offline();
+    assert.equal((await describe(b, "Ben's words.")).out.publication, "pending");
+    assert.equal((await describe(a, "Ana's words.")).out.publication, "pushed");
+    b.online();
+    const s = await b.kioku(["sync"]);
+    assert.equal(projectOf(s).status, "conflict", s.raw);
+    assert.match(readFileSync(join(b.brain, "BRAIN.md"), "utf8"), /Ana's words\./);
+  }));

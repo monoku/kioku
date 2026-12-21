@@ -87,7 +87,7 @@ test("the overview is short: what Kioku is, the verbs of one word, a line per gr
     assert.equal(lines.filter((l) => l.startsWith(`  ${word} `)).length, 1, word);
   assert.doesNotMatch(text, /^ {2}hook /m, "hook is the host's");
   assert.doesNotMatch(text, /brain create|page save/, "a group's verbs are the group's to list");
-  assert.match(text, /^ {2}brain\s+.+ \(16 verbs\)$/m);
+  assert.match(text, /^ {2}brain\s+.+ \(17 verbs\)$/m);
   assert.match(
     text,
     /kioku <group> lists a group's verbs; kioku help <verb>, or kioku <verb> --help, one verb's usage;\s+the reference/,

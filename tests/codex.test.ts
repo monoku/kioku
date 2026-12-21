@@ -327,6 +327,7 @@ test("a brain carries the ingest for Codex as a skill of its folder, with the te
   );
   assert.match(skill, /`\$ingest` runs from the brain's folder/);
   assert.doesNotMatch(skill, /\/ingest|allowed-tools/);
+  assert.match(skill, /kioku brain describe --brain northwind\/app-brain/, "it keeps the front page true");
 });
 
 test("in Codex a prompt that recalls nothing adds nothing to its context, as in Claude Code (§4.7)", () =>

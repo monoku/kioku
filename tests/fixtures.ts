@@ -153,7 +153,8 @@ export function validPages(): Made[] {
 /** A brain of `tier` holding `pages`, with its front pages. */
 export function writeBrain(root: string, tier = "project", pages: Made[] = validPages(), name = "acme"): void {
   put(root, "kioku.yaml", brainYaml(tier, name, nameAt(root)));
-  put(root, "BRAIN.md", `# ${name}\n`);
+  // A front page as a write leaves it (§3.2): what the brain is for, and the tool's section of its namespaces.
+  put(root, "BRAIN.md", `# ${name}\n\nWhat ${name} needs to remember.\n\n## Namespaces\n\n- \`${name}\`\n`);
   for (const f of folderFiles(name, tier as Tier, "0.0.0-dev")) put(root, f.rel, f.text);
   put(root, `knowledge/${name}/INDEX.md`, `# ${name} knowledge\n`);
   for (const p of pages) put(root, p.path, p.text);
