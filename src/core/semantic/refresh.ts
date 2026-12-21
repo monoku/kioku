@@ -11,8 +11,7 @@ import { firstLine } from "../errors.ts";
 export const RETRY_AFTER_HOURS = 6;
 
 export type SemanticOutcome =
-  | { mode: "hybrid"; fetched: Part[]; embedded: number }
-  | { mode: "full-text"; reason: string };
+  { mode: "hybrid"; fetched: Part[]; embedded: number } | { mode: "full-text"; reason: string };
 
 /**
  * The meaning half of `sync` (§4.2, §4.3): fetch the engine and the model when they are missing or changed,
