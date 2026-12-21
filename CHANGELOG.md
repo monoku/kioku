@@ -4,7 +4,7 @@ What changed in each version of Kioku. What is true now is in the
 [spec](docs/specs/README.md); what shapes it, in
 [How Kioku is designed](docs/explanation/design.md).
 
-## Unreleased
+## 0.10.0
 
 - **An ingest keeps the brain's front page true.** `/ingest`, and `$ingest` in
   Codex, propose the new text of `BRAIN.md` with the pages when it is still the
