@@ -48,7 +48,11 @@ bends a principle changes it here first, and the spec with it.
    are updated in place, a decision is superseded and kept, an instinct
    collects occasions and evolves; confirming, retiring and renaming leave the
    text alone. One set of rules validates every write, in a session and by
-   hand; no brain carries a copy of them.
+   hand; no brain carries a copy of them. What the tool can work out it
+   writes itself and asks no agent for: the list of a brain's namespaces on
+   its front page is made by the write that changes it, so it is true
+   whatever the model; what only a reader can say, what the brain is for, is
+   left to one.
 
 8. **Maintenance is a report; action happens in conversation.** `brain lint`
    lists what a brain accumulates, without a model; the agent acts on it with
