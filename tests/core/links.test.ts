@@ -258,7 +258,11 @@ test("brain refresh writes the files the tool owns where they are missing or old
       "a workflow a brain carries from before is left alone, and nothing is said of it",
     );
     assert.doesNotMatch(r.raw, /workflow/);
-    assert.equal(readFileSync(join(w.acme, "BRAIN.md"), "utf8"), "# acme\n", "the front page is left alone");
+    assert.equal(
+      readFileSync(join(w.acme, "BRAIN.md"), "utf8"),
+      "# acme\n\nWhat acme needs to remember.\n\n## Namespaces\n\n- `acme`\n",
+      "the front page is left alone",
+    );
     assert.ok(readFileSync(join(w.acme, "CLAUDE.md"), "utf8").startsWith("@AGENTS.md\n"));
     assert.equal(acme.publication, "pushed");
     assert.equal(Number(sh(w.acme, "rev-list", "--count", "HEAD")), before + 1);

@@ -145,6 +145,31 @@ brain, whose teammates on an older version could then no longer write to it
 until then `doctor` and the session say it can be raised (`format-behind`,
 §1.2).
 
+**The front page.** `kioku brain describe --brain <b>` writes what `BRAIN.md`
+says under its title, the whole of it, read as a body is (§6.1), in one commit;
+the title stays the brain's name, and one the body opens with is dropped. It
+always names the brain. It refuses an empty body, one that says what the page
+says already, and one that holds a secret (§1.5). A person may also edit the
+file, which is theirs; the agent writes it through the verb.
+
+**The tool keeps the front page's list of namespaces.** `BRAIN.md` holds a
+section the tool owns, `## Namespaces`: a line for each top-level namespace of
+the brain, its name and what it says it is for (its description, above), and
+nothing with none. Every write to a brain leaves it true, in its own commit:
+the write that adds a namespace, gives one another name or describes one again
+changes the line, and a brain whose front page has no section yet, or a stale
+one, gets it with its next write, whatever that write is. No agent is asked
+to, so it holds whatever the model and with no ingest. The section is its
+heading and the list under it, no more: the rest of the file is the person's,
+before it and after it, and `brain describe` writes that rest, dropping a
+`## Namespaces` its body brings and putting the brain's own last. What the
+tool cannot write it does not: what the brain is for, which projects it serves
+and who looks after it are a reader's to say, the person or an ingest (§1.7),
+and `brain lint` lists a front page that still says only what `brain create`
+wrote in a brain that holds something (§4.4). The summary of a session shows
+the front page without the section, since it names the namespaces itself
+(§4.1).
+
 **The language.** A brain may declare, in `kioku.yaml`, the one language its
 pages are written in, `language`, a short tag such as `en` or `es`, with
 `kioku brain language <tag> --brain <b>`, which always names the brain

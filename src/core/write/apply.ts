@@ -1,7 +1,8 @@
 import { brainRepoOfKey } from "../config/brain-ref.ts";
 import { existsSync, mkdirSync, readFileSync, rmSync } from "node:fs";
 import { dirname, join } from "node:path";
-import { assertWritableFormat, brainRel, isFrontPageAt } from "../brain/brain.ts";
+import { assertWritableFormat, brainRel, FRONT_PAGE, isFrontPageAt } from "../brain/brain.ts";
+import { frontPageKept } from "../brain/front-page.ts";
 import { parseFolderConfig, type BrainConfig, type Tier } from "../config/folder-config.ts";
 import { KiokuError, type Naming, PLAIN, userError } from "../errors.ts";
 import { writeAtomic } from "../fs/atomic.ts";
@@ -207,6 +208,15 @@ export async function applyChanges(
           mkdirSync(dirname(path), { recursive: true });
           writeAtomic(path, c.text);
         }
+      }
+      // The front page's own section says what the brain's namespaces are (§3.2): kept true by the write that makes
+      // it false, in its commit, read from the files as they now stand.
+      const front = frontPageKept(brain.root);
+      if (front !== undefined) {
+        const path = join(brain.root, FRONT_PAGE);
+        if (!before.some((b) => b.rel === FRONT_PAGE))
+          before.push({ rel: FRONT_PAGE, before: readFileSync(path, "utf8") });
+        writeAtomic(path, front);
       }
       commit = commitOrRestore(brain.root, message, before, { via: w.via, author: w.user });
     } catch (e) {

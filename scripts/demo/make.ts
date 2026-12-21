@@ -18,7 +18,16 @@ import { CURRENT_FORMAT, stringifyFolderConfig } from "../../src/core/config/fol
 import { emptyConfig, updateMachineConfig, writeMachineConfig } from "../../src/core/config/machine.ts";
 import { git } from "../../src/core/git.ts";
 import { DEMO_USER, prepareSession } from "../dev/prepare.ts";
-import { BRAINS, LOAD_FIRST, NAMESPACE_SUMMARIES, TODAY, plan, type BrainName, type PagePlan } from "./seed.ts";
+import {
+  BRAINS,
+  FRONT_PAGES,
+  LOAD_FIRST,
+  NAMESPACE_SUMMARIES,
+  TODAY,
+  plan,
+  type BrainName,
+  type PagePlan,
+} from "./seed.ts";
 
 const { values } = parseArgs({
   options: { out: { type: "string" }, force: { type: "boolean" } },
@@ -205,6 +214,16 @@ async function main(): Promise<void> {
       team: { owner: BRAINS.team.repo.split("/")[0]!, repo: BRAINS.team.repo.split("/")[1]!, url: bareOf("team") },
     }),
   );
+  // Each brain's front page, written as the agent writes one, now that the folder has its chain (§3.2); the tool lists
+  // the namespaces under it.
+  for (const name of Object.keys(BRAINS) as BrainName[]) {
+    const described = await kioku(
+      ["brain", "describe", "--brain", BRAINS[name].repo, "--body", FRONT_PAGES[name]],
+      oldest,
+      name,
+    );
+    if (described.status !== "done") throw new Error(`brain describe ${name}: ${JSON.stringify(described)}`);
+  }
   writeFileSync(
     join(app, "README.md"),
     `# app\n\nNorthwind's orders application, standing in: a code repository linked to the demo project brain, ${BRAINS.app.repo}, and the team's, ${BRAINS.team.repo}. Open the agent here.\n`,

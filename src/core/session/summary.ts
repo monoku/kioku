@@ -1,4 +1,5 @@
 import { FRONT_PAGE } from "../brain/brain.ts";
+import { withoutNamespaces } from "../brain/front-page.ts";
 import { brainRepo, brainRepoOfKey } from "../config/brain-ref.ts";
 import { LOAD_FIRST_MAX, type LoadFirst } from "../brain/load-first.ts";
 import { evidenceOf, kindOf, sectionBody, withoutKept, type BrainFile } from "../brain/file.ts";
@@ -490,7 +491,10 @@ export function composeUsage(input: SummaryInput): {
   // 1. The project brain's front page, trimmed; inside a brain, that brain's.
   const front = project ?? readable.find((b) => b.link.key === input.inside);
   if (front?.front?.trim())
-    c.section(`## ${nameOf(front)}: front page`, [demote(trimIndex(front.front, `${FRONT_PAGE} of ${nameOf(front)}`))]);
+    c.section(`## ${nameOf(front)}: front page`, [
+      // Without the tool's list of namespaces (§3.2): the summary names them itself, with what each is for.
+      demote(trimIndex(withoutNamespaces(front.front), `${FRONT_PAGE} of ${nameOf(front)}`)),
+    ]);
 
   // 2. The Rules of the three brains, each its Rule and its Why; most specific brain first.
   const rules = ruleItems(readable);

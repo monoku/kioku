@@ -27,7 +27,7 @@ import { chainBrains, chainOf, folderArg, notLoadedBrains } from "./chain.ts";
 import { checklist, PLAIN, paint, plural, shortRemote, table, tilde, type Mark } from "./render.ts";
 import type { Context, Handler, Outcome } from "./run.ts";
 import type { GroupVerb } from "./verbs.ts";
-import { runBrainLanguage } from "./write.ts";
+import { runBrainDescribe, runBrainLanguage } from "./write.ts";
 
 /** The verbs of `kioku brain <verb>` (§6.1), the ones the table declares: the compiler holds both to one list. */
 const verbs: Record<GroupVerb<"brain">, Handler> = {
@@ -43,6 +43,7 @@ const verbs: Record<GroupVerb<"brain">, Handler> = {
   sources: runSources,
   validate,
   lint: runBrainLint,
+  describe: runBrainDescribe,
   language: runBrainLanguage,
   refresh: runBrainRefresh,
   upgrade,

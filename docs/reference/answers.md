@@ -159,7 +159,8 @@ and the team's with `from` (`folder`, `machine`); `inside`; `notLoaded` (`tier`,
 length of each list that was cut) and its lists: `similar`, `staleInstincts`,
 `superseded`, `brokenLinks`, `missingSummary`, `skillCandidates`, `expired`,
 `unconfirmed`, `outpaced` (each with `path`, `since`, `commits` and `last`),
-`retiredLinks`, `contradictions`, `conflicts`, `undescribed`,
+`retiredLinks`, `contradictions`, `conflicts`, `undescribed`, `frontPage`
+(`BRAIN.md`, while it still says only what `brain create` wrote),
 `unopened` (each with `since`, `days`, `surfaced`), `unfollowed` (each with
 `path` and `recalled`) and `similarElsewhere` (each with `path`, `brain` and
 `other`, which `count` leaves out), `counting_since`, and `outpaced_as_of`
@@ -197,6 +198,9 @@ their namespace, each with `from` and `to`, when it moved any.
 **`kioku brain refresh`**: `brains`, each with `brain`, `path`, `written`,
 `commit`, `publication` and, when left, `left` (`newer`, `build`) and
 `held`.
+
+**`kioku brain describe`**: `brain`, `path` (`BRAIN.md`), `commit`,
+`publication`.
 
 **`kioku brain language`**: `brain`, `language`, `commit`, `publication`.
 

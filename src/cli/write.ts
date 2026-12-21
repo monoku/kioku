@@ -2,6 +2,7 @@ import { brainRepoOfKey } from "../core/config/brain-ref.ts";
 import { userError } from "../core/errors.ts";
 import type { TargetBrain } from "../core/write/apply.ts";
 import { readBrainConfig } from "../core/brain/brain.ts";
+import { describeBrain } from "../core/write/front-page.ts";
 import { setLanguage } from "../core/write/language.ts";
 import { addNamespace, describeNamespace, renameNamespace } from "../core/write/namespace.ts";
 import { promote } from "../core/write/promote.ts";
@@ -243,7 +244,7 @@ function holderOf(chain: ChainBrain[], namespace: string): ChainBrain | undefine
   return having[0];
 }
 
-/** The brain a write with nothing to find it by acts on, always named (§6.1): `namespace add`, `brain language`. */
+/** The brain a write with nothing to find it by acts on, always named (§6.1): `namespace add`, `brain describe`, `brain language`. */
 function namedBrain(ctx: Context, named: string): TargetBrain {
   return target(pickBrain(cloned(ctx), named, ctx));
 }
@@ -284,6 +285,16 @@ export const runAddNamespace = writing("namespace add", told("namespace add", 1)
   return {
     data: withWarnings(r),
     text: `Added the namespace ${r.namespace} to ${brainRepoOfKey(r.brain)} ${committed(r)}.`,
+  };
+});
+
+/** `brain describe` (§3.2): the brain's front page, its text on stdin. */
+export const runBrainDescribe = writing("brain describe", NONE, async (c) => {
+  const brain = acting(c.at, namedBrain(c.ctx, required(c.values.brain, "brain")));
+  const r = await describeBrain(brain, { body: await stdinBody(c.ctx, c.values) }, env(c.ctx));
+  return {
+    data: withWarnings(r),
+    text: `Wrote the front page of ${brainRepoOfKey(r.brain)} ${committed(r)}.`,
   };
 });
 
