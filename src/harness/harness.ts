@@ -84,9 +84,7 @@ export interface Integration {
 
 /** Where a host has the plugin's marketplace from: a folder, read in place (§6.2), a GitHub repository, or else. */
 export type MarketplaceSource =
-  | { kind: "directory"; path: string }
-  | { kind: "github"; repo: string }
-  | { kind: "other"; what: string };
+  { kind: "directory"; path: string } | { kind: "github"; repo: string } | { kind: "other"; what: string };
 
 export interface Harness {
   id: string;
