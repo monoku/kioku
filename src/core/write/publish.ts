@@ -1,6 +1,8 @@
 import { join } from "node:path";
 import { brainRepoOfFolder } from "../config/brain-ref.ts";
-import { readBrainConfig } from "../brain/brain.ts";
+import { FRONT_PAGE, readBrainConfig } from "../brain/brain.ts";
+import { namespacesSection, withNamespaces, withoutNamespaces } from "../brain/front-page.ts";
+import { writeAtomic } from "../fs/atomic.ts";
 import type { BrainConfig } from "../config/folder-config.ts";
 import { gitQuiet, git, type GitOptions } from "../git.ts";
 import { firstLine } from "../errors.ts";
@@ -117,6 +119,56 @@ export type PushResult =
   | { status: "failed"; reason: string }
   | { status: "conflict"; conflict: Conflict };
 
+/** The paths a stopped rebase could not merge. */
+const unmerged = (root: string): string[] =>
+  (gitQuiet(root, ["diff", "--name-only", "--diff-filter=U"]) ?? "").split("\n").filter((f) => f !== "");
+
+/**
+ * A rebase stopped on the front page alone, by its list of namespaces, is no conflict (§3.2): the list is the tool's,
+ * made again from the namespaces as the rebase leaves them, under the words of whichever side changed them. When both
+ * did, the tool does not choose: false, with nothing staged.
+ */
+function settleFrontPage(root: string): boolean {
+  const stopped = unmerged(root);
+  if (stopped.length !== 1 || stopped[0] !== FRONT_PAGE) return false;
+  const stage = (n: number): string | undefined => gitQuiet(root, ["show", `:${n}:${FRONT_PAGE}`]);
+  const [base, theirs, mine] = [stage(1), stage(2), stage(3)];
+  if (theirs === undefined || mine === undefined) return false;
+  const words = (text: string | undefined): string => withoutNamespaces(`${text ?? ""}\n`).trim();
+  const kept = words(mine) === words(base) ? theirs : words(theirs) === words(base) ? mine : undefined;
+  if (kept === undefined) return false;
+  try {
+    writeAtomic(join(root, FRONT_PAGE), withNamespaces(`${kept.trimEnd()}\n`, namespacesSection(root)));
+    git(root, ["add", "--", FRONT_PAGE]);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/** Carry a stopped rebase to its end while all that stops it is the front page's list; false leaves it stopped. */
+function continueOverFrontPage(root: string): boolean {
+  // Each turn settles one commit's stop; a brain never holds this many unpublished commits.
+  for (let i = 0; i < 200; i++) {
+    if (!settleFrontPage(root)) return false;
+    const on: GitOptions = { env: { GIT_EDITOR: "true" } };
+    try {
+      git(root, ["rebase", "--continue"], on);
+      return true;
+    } catch {
+      // Stopped again at a later commit, or this commit holds nothing now that the list is made again.
+      if (unmerged(root).length > 0) continue;
+      try {
+        git(root, ["rebase", "--skip"], on);
+        return true;
+      } catch {
+        if (unmerged(root).length === 0) return false;
+      }
+    }
+  }
+  return false;
+}
+
 /**
  * Put the commits of this machine on top of the remote's (§1.6). When they cannot go, the brain is not left half way and
  * does not stop receiving what others publish: every unpublished commit is kept on a branch as it was, and the brain
@@ -132,6 +184,7 @@ export function rebaseOntoRemote(
     git(root, ["rebase", "-q", "--autostash", remote]);
     return { status: "ok" };
   } catch (e) {
+    if (continueOverFrontPage(root)) return { status: "ok" };
     gitQuiet(root, ["rebase", "--abort"]);
     if (git(root, ["status", "--porcelain"]) !== "") throw e;
   }

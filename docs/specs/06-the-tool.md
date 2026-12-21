@@ -55,6 +55,7 @@ and steps are not messages (§1.2). `setup`, `brain create`, `brain remove` and
 | | `brain publish <brain> --remote <destination>` | gives a brain with no remote its repository, its name unchanged, leaving one with a remote alone, in a terminal (§2.3) |
 | | `brain remove` | takes a brain off this machine, its folder with it, never off the git host, in a terminal (§2.5) |
 | | `brain validate` | checks a brain's files against the format (§5) |
+| | `brain describe` | writes the brain's front page, `BRAIN.md`, under its title, in one commit (§3.2) |
 | | `brain language` | declares the language the brain's pages are written in, in one commit (§3.2) |
 | | `brain refresh` | rewrites the files the tool owns, committing when something changed and pushing in a shared brain (§2.7) |
 | | `brain upgrade <brain>` | raises a brain to the newest format, in one commit, pushing in a brain with a remote; in a terminal (§3.2) |
@@ -120,17 +121,17 @@ or sends it to a git host (`brain publish`, `brain sync`) always takes the brain
 named, never one inferred from the folder or the tier. So does a write with
 nothing in the brain to find it by, which would otherwise land wherever the
 folder or the number of brains on the machine sent it: `page save`,
-`page restore`, `namespace add` and `brain language` always name the brain
-they write to, inside a brain too. A verb that only reads, or changes what a brain already
-holds (`page show`, `page forget`, `namespace describe`, `brain log`,
+`page restore`, `namespace add`, `brain describe` and `brain language` always
+name the brain they write to, inside a brain too. A verb that only reads, or
+changes what a brain already holds (`page show`, `page forget`, `namespace describe`, `brain log`,
 `brain lint` and the rest), takes `--brain` or `[<brain>]` as an option:
 without it the brain the folder is inside, else the brains of the chain
 answer, and where more than one would answer a write, it is the error above.
 
 **A body.** The verbs that take a body, `page save`, `page update`,
-`page supersede`, `page merge` and `page promote`, and `handoff set` its text
-(§4.8), read it on standard input. `--body <text>` gives it as an argument
-instead, and `--body-file <file>` in a file, which the tool reads and leaves
+`page supersede`, `page merge` and `page promote`, `brain describe` the front
+page's (§3.2) and `handoff set` its text (§4.8), read it on standard input.
+`--body <text>` gives it as an argument instead, and `--body-file <file>` in a file, which the tool reads and leaves
 as it is: for a caller that cannot redirect, and for a host that lets a
 command of plain words run and holds one with a redirection back. It is one
 body however it comes: with either flag standard input is not read, both

@@ -370,6 +370,11 @@ where `source` is enough. The agent chooses the quote under the three layers.
   and the branch; the summary names the branch until it is resolved. The agent
   reads both versions with the person (`kioku brain conflicts`), writes what
   should stand with `update`, and resolves it. `brain lint` lists it (§4.4).
+  Changes that meet only in the front page's list of namespaces are no
+  conflict: the list is the tool's (§3.2), made again from the namespaces as
+  they then stand, under the words of whichever side changed them, and the
+  commits go on. Two people who each rewrote those words are a conflict like
+  any other.
 - A write that finds a page it writes changed since it read it, by another
   session's write or a `sync`, writes nothing and answers `error` with code
   `changed`; run again, it starts from the version there now. A write whose
@@ -419,3 +424,15 @@ first asks what the brain already took from the source, `kioku brain sources`
 updates those pages instead of writing new ones. The version is written with
 `--source-version`, one line the agent works out (a commit sha, a date, a hash);
 the tool reads no source to check it.
+
+**An ingest leaves the brain's front page true.** `BRAIN.md` says what the
+brain is for, what is in it, what goes elsewhere, which repositories it serves
+and who looks after it. The agent reads it with the source; when it is still
+the one `brain create` wrote, or what the ingest writes makes it wrong or
+incomplete, the proposal carries its new text, and once approved it is written
+last, with `kioku brain describe` (§3.2). What neither the source nor the brain
+says, who looks after it above all, the agent asks in the proposal and never
+makes up; with no answer, the page leaves it out. A front page that is still
+right is left alone; one still as `brain create` wrote it is proposed even when
+every page is at the version being read, from what the brain holds. The
+agent lists no namespace there: the tool keeps that list itself (§3.2).

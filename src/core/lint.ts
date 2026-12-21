@@ -3,7 +3,8 @@ import { readFolderConfig } from "./config/folder-config.ts";
 import { readReads, type ReadsState } from "./reads.ts";
 import { existsSync, mkdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { isFrontPageAt, listMarkdown } from "./brain/brain.ts";
+import { FRONT_PAGE, isFrontPageAt, listMarkdown } from "./brain/brain.ts";
+import { frontPageAsCreated } from "./brain/front-page.ts";
 import { evidenceOf, parseBrainFile, sectionBody, type BrainFile } from "./brain/file.ts";
 import { isRetired } from "./brain/lifecycle.ts";
 import { placementOf } from "./brain/kinds.ts";
@@ -97,6 +98,8 @@ export interface LintReport {
   counting_since: string | null;
   /** Namespaces that do not say what they are for, in a brain that has more than one (§3.2). */
   undescribed: string[];
+  /** The front page, while it is still the one `brain create` wrote in a brain that holds something (§3.2). */
+  frontPage: string[];
   /** The brain's Rules the summary of a session started in the folder leaves out (§4.1, §4.4); set by `withRulesCut`. */
   rulesCut: string[];
   /** How many things there are to review, all lists together. */
@@ -346,6 +349,9 @@ export function lintBrain(
     unfollowed.sort((a, b) => b.recalled - a.recalled || (a.path < b.path ? -1 : 1));
   }
 
+  // The front page nobody wrote: what the brain is for is a reader's to say, never the tool's (§3.2).
+  const frontPage = own.ok && own.value.form === "brain" && frontPageAsCreated(brain.root) ? [FRONT_PAGE] : [];
+
   const count =
     similar.length +
     staleInstincts.length +
@@ -361,7 +367,8 @@ export function lintBrain(
     conflicts.length +
     unopened.length +
     unfollowed.length +
-    undescribed.length;
+    undescribed.length +
+    frontPage.length;
   return {
     brain: brain.key,
     root: brain.root,
@@ -383,6 +390,7 @@ export function lintBrain(
     similarElsewhere: [],
     counting_since: reads?.counting_since ?? null,
     undescribed,
+    frontPage,
     rulesCut: [],
     count,
   };
@@ -429,6 +437,7 @@ export const LINT_LISTS = [
   "unfollowed",
   "similarElsewhere",
   "undescribed",
+  "frontPage",
   "rulesCut",
 ] as const;
 

@@ -4,6 +4,23 @@ What changed in each version of Kioku. What is true now is in the
 [spec](docs/specs/README.md); what shapes it, in
 [How Kioku is designed](docs/explanation/design.md).
 
+## Unreleased
+
+- **An ingest keeps the brain's front page true.** `/ingest`, and `$ingest` in
+  Codex, propose the new text of `BRAIN.md` with the pages when it is still the
+  one `brain create` wrote or no longer says what the brain holds, ask who
+  looks after the brain when nothing says it, and write it once approved. It
+  is written with a new verb, `kioku brain describe --brain <b>`, the text on
+  stdin; until now no verb wrote it and the person had to. `kioku update` and
+  `kioku brain refresh` bring the new ingest to the brains there are.
+- **A brain's front page lists its namespaces by itself.** `BRAIN.md` now
+  holds a section the tool keeps, `## Namespaces`: each top-level namespace
+  and what it is for. Every write leaves it true in its own commit, so a
+  namespace added, renamed or described in any session shows there at once,
+  with no ingest and whatever the model; a brain that has none gets it with
+  its next write. The rest of the file stays the person's, and `kioku brain
+  lint` lists a front page that still says only what `brain create` wrote.
+
 ## 0.9.0
 
 - **The README shows a session.** A recording of Claude Code on the demo, with Opus: a
