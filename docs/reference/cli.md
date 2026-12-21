@@ -498,6 +498,19 @@ kioku brain lint [<brain>] [--limit <n>]
 What to review: similar pages, quiet instincts, superseded decisions, and the rest.
 <!-- /generated -->
 
+### `kioku brain describe`
+
+```text
+kioku brain describe --brain <b> [--body <text> | --body-file <file>] < text
+```
+
+Writes a brain's front page, BRAIN.md, under its title: what it is for, what it holds, who looks after it; the text on stdin.
+<!-- /generated -->
+
+The text is the whole page under its title, which stays the brain's name.
+Refused when it is empty or holds a secret, or when the page says it already
+(`unchanged`). `/ingest` uses it to keep the front page true.
+
 ### `kioku brain language`
 
 ```text

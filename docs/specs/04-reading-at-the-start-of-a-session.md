@@ -16,7 +16,8 @@ stands alone.
 **How to use the memory.** After an opening that is never cut, the tool adds,
 in this order, until the cap:
 
-1. the project brain's `BRAIN.md`, trimmed; inside a brain (§2.7), that
+1. the project brain's `BRAIN.md`, trimmed and without the tool's list of
+   namespaces (§3.2); inside a brain (§2.7), that
    brain's;
 2. the Rules of the three brains, each its title, its Rule and its Why, never
    its See also (a Rule written without those sections, its text up to the
@@ -215,6 +216,8 @@ model:
   summary, all a recall shows of them, are to reword, or the page to retire;
 - in a brain with more than one namespace, the namespaces not described
   (§3.2);
+- the front page, while it still says only what `brain create` wrote in a
+  brain that holds something (§3.2);
 - the Rules of the brain that the summary of a session started in this folder
   leaves out, because the Rules of its brains do not all fit (§4.1): to
   revise, or to fold into one. Worked out for the brains of the folder's

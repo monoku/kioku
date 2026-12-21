@@ -99,6 +99,32 @@ test("a brain in a format newer than the tool reads is not written to: refused b
     assert.equal(search.code, 0, "reading goes on");
   }));
 
+test("brain describe writes the front page under the brain's name, in one commit, and refuses what it should (§3.2)", () =>
+  world(async (w) => {
+    const before = commits(w.acme);
+    const describe = (body: string) => w.kioku(["brain", "describe", "--brain", "northwind/brain-acme"], body);
+    const r = await describe("# Another title\n\nWhat Acme's API needs.\n\n## Who looks after it\n\nAna.\n");
+    assert.equal(r.code, 0, r.raw);
+    assert.deepEqual([r.out.status, r.out.path, r.out.publication], ["done", "BRAIN.md", "pushed"]);
+    const text = readFileSync(join(w.acme, "BRAIN.md"), "utf8");
+    assert.equal(
+      text,
+      "# northwind/brain-acme\n\nWhat Acme's API needs.\n\n## Who looks after it\n\nAna.\n\n## Namespaces\n\n- `acme`\n",
+      "under the brain's name, with the tool's list of its namespaces last",
+    );
+    assert.equal(commits(w.acme), before + 1);
+    assert.ok(clean(w.acme));
+
+    const again = await describe("What Acme's API needs.\n\n## Who looks after it\n\nAna.");
+    assert.equal(again.out.error.code, "unchanged");
+    assert.equal((await describe("# Only a title\n")).out.error.code, "usage");
+    const secret = await describe(`The key is ${"AKIA"}${"IOSFODNN7EXAMPLQ"}.`);
+    assert.equal(secret.out.error.code, "invalid_page", secret.raw);
+    assert.equal((await w.kioku(["brain", "describe"], "Text.")).code, 1, "the brain is always named");
+    assert.equal(readFileSync(join(w.acme, "BRAIN.md"), "utf8"), text, "a refusal writes nothing");
+    assert.equal(commits(w.acme), before + 1);
+  }));
+
 test("brain language declares the language in kioku.yaml, leaves the format, and the summary tells the agent (§3.2)", () =>
   world(async (w) => {
     const before = commits(w.acme);

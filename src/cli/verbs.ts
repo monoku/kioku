@@ -220,6 +220,11 @@ export const SECTIONS = [
       { limit: str("<n>") },
       "brain",
     ),
+    "brain describe": v(
+      "writes a brain's front page, BRAIN.md, under its title: what it is for, what it holds, who looks after it; the text on stdin",
+      "kioku brain describe --brain <b> [--body <text> | --body-file <file>] < text",
+      { ...BRAIN, ...BODY },
+    ),
     "brain language": v(
       "declares the language a brain's pages are written in; the summary tells the agent",
       "kioku brain language <tag> --brain <b>",
