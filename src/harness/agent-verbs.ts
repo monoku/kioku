@@ -35,3 +35,17 @@ export const CLAUDE_ALLOWED_TOOLS: string = AGENT_VERBS.map((v) =>
   // A group of verbs is followed by one; a verb may be the whole call.
   v.length === 1 ? `Bash(kioku ${v[0]} *)` : `Bash(kioku ${v.join(" ")}*)`,
 ).join(", ");
+
+/**
+ * Whether the words of one call, `kioku` first, are a verb an agent runs unasked (§6.2). `--json` is the tool's own
+ * wherever it goes; `namespace add` is not one of them: the person confirms each (§3.2).
+ */
+export function isAgentCall(words: readonly string[]): boolean {
+  const end = words.indexOf("--");
+  const own = words.filter((w, i) => w !== "--json" || (end !== -1 && i > end)).slice(1);
+  if (own[0] === "namespace" && own[1] === "add") return false;
+  return AGENT_VERBS.some((verb) => verb.every((w, i) => own[i] === w));
+}
+
+/** What a host that filters a hook by a command's first words is told, so that the hook runs before each of those verbs. */
+export const AGENT_FILTERS: readonly string[] = AGENT_VERBS.map((v) => `Bash(kioku ${v.join(" ")}*)`);

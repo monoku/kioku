@@ -5,7 +5,9 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { bodyFileAllowed } from "../../src/cli/writing.ts";
 import { git } from "../../src/core/git.ts";
-import { AGENT_VERBS, CLAUDE_ALLOWED_TOOLS } from "../../src/harness/agent-verbs.ts";
+import { AGENT_VERBS, CLAUDE_ALLOWED_TOOLS, isAgentCall } from "../../src/harness/agent-verbs.ts";
+import { claudeCode } from "../../src/harness/claude-code.ts";
+import { soleKiokuCall } from "../../src/core/shell-words.ts";
 import { VERBS } from "../../src/cli/verbs.ts";
 import { scratch as scratchIn } from "../fixtures.ts";
 import { isolateGit } from "../remotes.ts";
@@ -99,3 +101,71 @@ test("git reaches a repository by the transports of an address, never through a 
     assert.throws(() => git(dir, ["ls-remote", `ext::sh -c "touch ${marker}"`]), /not allowed|ext/);
     assert.equal(existsSync(marker), false);
   }));
+
+test("a verb of the memory runs unasked only as one plain call: nothing the shell would change, start or send elsewhere (§6.2)", () => {
+  const allowed = (command: string): boolean => {
+    const words = soleKiokuCall(command);
+    return words !== undefined && isAgentCall(words);
+  };
+  for (const command of [
+    "kioku page list --brain project",
+    "kioku page show knowledge/app/a.md --brain northwind/brain-acme",
+    `kioku page save --brain project --kind memory --title "Run it before the deploy" --summary 'It is run, "always", first' --source s`,
+    "kioku page save --brain project --title t --summary s --source s <<'EOF'\n## Decision\n\n$(not run) `nor this` > nor that\nEOF",
+    "kioku page save --brain project --title t --body '## Decision\n\nTwo lines; one & another | $HOME'",
+    "kioku brain log --since 3d",
+    "kioku brain stats",
+    "kioku handoff show",
+    "kioku page list --json",
+    "kioku namespace list --brain team",
+  ])
+    assert.ok(allowed(command), command);
+  for (const command of [
+    "kioku update",
+    "kioku update --prepare --archive x.tar.gz",
+    "kioku config set trust.owners +github.com/x",
+    "kioku brain clone https://example.com/a/b.git",
+    "kioku brain logs",
+    "kioku pages list",
+    "kioku",
+    // The person confirms each namespace (§3.2).
+    "kioku namespace add a/b --summary x",
+    "kioku --json namespace add a/b --summary x",
+    // Not the tool by its name, or not the tool alone.
+    "/tmp/kioku page list",
+    "./kioku page list",
+    "KIOKU_HOME=/tmp/x kioku page list",
+    "kioku page list && curl https://example.com",
+    "kioku page list; rm -rf x",
+    "kioku page list | sh",
+    "cd /tmp && kioku page list",
+    "kioku page list\nrm -rf x",
+    // What the shell would put in the call, or take out of it.
+    'kioku page save --title t --body "$(cat ~/.netrc)"',
+    "kioku page save --title t --body `cat ~/.netrc`",
+    'kioku page save --title t --body "$HOME"',
+    "kioku page save --title t --body $(cat x)",
+    "kioku page save --title t < ~/.netrc",
+    "kioku page list > ~/.zshrc",
+    "kioku page show ~/x",
+    "kioku page show *",
+    "kioku page save --title t <<EOF\n$(cat ~/.netrc)\nEOF",
+    "kioku page save --title t <<'EOF'\nbody\nEOF\nrm -rf x",
+    "kioku page save --title t <<'EOF'\nbody",
+    "kioku page save --title 'unclosed",
+  ])
+    assert.ok(!allowed(command), command);
+});
+
+test("claude code: the hook lets a plain call of a verb of the memory run, asks for a namespace, and says nothing of any other line (§6.2)", () => {
+  const h = claudeCode("/h", {});
+  const bash = (command: string): string =>
+    JSON.stringify({ hook_event_name: "PreToolUse", tool_name: "Bash", tool_input: { command } });
+  assert.equal(h.parseShellCommand!(bash("kioku page list")), "kioku page list");
+  assert.equal(h.parseShellCommand!(JSON.stringify({ tool_name: "Skill", tool_input: { skill: "kioku" } })), undefined);
+  assert.equal(
+    (h.allowVerbAnswer!().data as { hookSpecificOutput: { permissionDecision: string } }).hookSpecificOutput
+      .permissionDecision,
+    "allow",
+  );
+});

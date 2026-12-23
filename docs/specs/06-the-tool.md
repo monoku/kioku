@@ -258,8 +258,13 @@ asking, in a terminal, in Codex's configuration folder in effect:
 host, one list in the code: the verbs that read the memory and write it,
 `kioku page …`, `kioku namespace …`, `kioku handoff …`, and of a brain its
 `log`, `stats`, `lint`, `sources`, `describe`, `conflicts` and `validate`. In
-Claude Code the skill and a brain's `/ingest` allow those and no other; in
-Codex the rules do. What sets a machine up or changes it, `setup`, `init`,
+Claude Code a hook before the shell tool lets one of them run when the line is
+that call alone, written so that the shell changes nothing of it: `kioku`
+by its name, words bare or quoted with no `$` and no backtick, a body in a
+here-document whose tag is quoted, and no second command, pipe or
+redirection; the skill and a brain's `/ingest` allow the same verbs while
+they are loaded, which a hook cannot rely on, since a save comes in any turn.
+In Codex the rules do. What sets a machine up or changes it, `setup`, `init`,
 `update`, `sync`, `config`, `plugin`, a brain made, cloned or trusted, is the
 person's: the host asks, as it does for any command, and so it does for a
 call written any other way than `kioku <verb> …`. `kioku namespace add` is

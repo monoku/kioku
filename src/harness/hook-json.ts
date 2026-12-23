@@ -159,6 +159,26 @@ export const allowSkillAnswer = (): HookAnswer => {
   return { data, text: JSON.stringify(data) };
 };
 
+/** The shell command a pre-tool hook is told is about to run; undefined for another tool. */
+export function parseShellCommand(raw: string): string | undefined {
+  const r = record(raw);
+  if (r === undefined || r.tool_name !== "Bash") return undefined;
+  const command = (r.tool_input as { command?: unknown } | undefined)?.command;
+  return typeof command === "string" ? command : undefined;
+}
+
+/** The answer that lets Claude Code run a verb of the memory without asking. */
+export const allowVerbAnswer = (): HookAnswer => {
+  const data = {
+    hookSpecificOutput: {
+      hookEventName: "PreToolUse",
+      permissionDecision: "allow",
+      permissionDecisionReason: "Kioku memory: a verb that reads or writes it",
+    },
+  };
+  return { data, text: JSON.stringify(data) };
+};
+
 /** The `kioku namespace add <path> --summary <text> [--brain <b>]` in the shell command a pre-tool hook is told about. */
 export function parseNamespaceAdd(raw: string): NamespaceAdd | undefined {
   const r = record(raw);

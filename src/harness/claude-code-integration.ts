@@ -1,5 +1,5 @@
 import { JOURNAL_READS, JOURNAL_WRITES } from "../core/session/journal-verbs.ts";
-import { NAMESPACE_ADD } from "./agent-verbs.ts";
+import { AGENT_FILTERS, NAMESPACE_ADD } from "./agent-verbs.ts";
 import { MARKETPLACE_NAME } from "../product.ts";
 import { FILE_TOOLS } from "./hook-json.ts";
 
@@ -74,9 +74,9 @@ export function pluginHooks(): { hooks: Record<string, HookGroup[]>; modules: st
         // A namespace is structure: the person confirms each one before it is made (§3.2).
         {
           matcher: "Bash",
-          hooks: NAMESPACE_ADD.map((words) => ({
+          hooks: [...NAMESPACE_ADD.map((words) => `Bash(${words.join(" ")} *)`), ...AGENT_FILTERS].map((filter) => ({
             type: "command",
-            if: `Bash(${words.join(" ")} *)`,
+            if: filter,
             command: run("pre-tool-use"),
           })),
         },
