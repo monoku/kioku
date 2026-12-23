@@ -205,7 +205,9 @@ of that name and no others, and `init` says so when the brain has no remote.
 `kioku init` alone, where the file exists, trusts and clones the brains it
 names, and **writes the address of a brain the file names without one once that
 brain has a remote**, so the person who published it commits the link a teammate
-can clone. One that cannot be cloned leaves nothing behind, neither file nor
+can clone. The file travels with the code, to more people than the brain does:
+an address is written in it without the password or the token it carries
+before its host, which stay in the machine's own configuration. One that cannot be cloned leaves nothing behind, neither file nor
 registration, and the person is told how to make it. A brain's own configuration file is also
 `kioku.yaml`, one name, one parser: a project folder's has no `tier`, a
 brain's has one (§2.5).
@@ -225,7 +227,10 @@ again. Only a brain's content travels between machines, through git once
 pushed, and a project folder's `kioku.yaml` with its code; the machine's
 configuration, the derived index and the rest of the state under `~/.kioku/`
 stay on the machine and are rebuilt, and the tool is installed per machine
-(§6.3).
+(§6.3). That folder is the person's alone to read, `0700`: it holds the
+personal brain and the text of every brain in the index. One made open to
+other accounts is closed at the next session's start, and a file the tool
+replaces keeps the mode it had.
 
 The person's configuration, `~/.kioku/config.yaml`, records **where things
 are** and the person's preferences, and never which project applies, nor the

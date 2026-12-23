@@ -288,7 +288,11 @@ The agent chooses by subject among the session's brains (§2.1):
 something to a more shared brain ("that goes to acme"), the agent promotes it:
 `kioku page promote` writes a new page in the destination, in words fit for it,
 through the same `save` as any other (similar pages, validator, publication),
-and retires the original. **The destination is a brain of the session's chain**,
+and retires the original. What a page of the personal brain says of itself
+was written for one person: its summary is given again for the destination,
+or the promotion is refused, its other names are not carried, and the new
+page says which brain it came from and not the page's path there, which is
+its title. **The destination is a brain of the session's chain**,
 named by its tier, `project` or `team`, or by its name: the folder says which
 project brain and which team brain are the session's (§2.4), so a page is
 promoted from inside the project that uses the brain. A brain outside the chain

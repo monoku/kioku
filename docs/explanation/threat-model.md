@@ -88,11 +88,22 @@ reach.
 ## Secrets and identifiers
 
 Layer 1 of §1.5 is enforced by the skill and by the validator's patterns,
-which every write runs before committing: line by line, the shapes of common
-hosts and clouds and long `label: value` assignments, so a short password, a
-split or encoded value or an unknown provider's token passes, and only what
-goes through the tool is seen, not a commit pushed with git. A finding names
-the pattern, never the match. Layers 2 and 3 rest on the skill's judgement.
+which every write runs before committing, over every file it lays, a
+namespace's index and the front page as much as a page: line by line, the
+shapes of common hosts and clouds, `label: value` assignments as a variable,
+Markdown or a sentence writes them, a password of eight characters or more
+with a letter and a digit, and credentials in an address or a command line. A
+password of letters alone, a value on the line after its label, an encoded
+value or an unknown provider's token passes, and only what goes through the
+tool is seen, not a commit pushed with git. A finding names the pattern, never
+the match, and a page refused for its title is not named by it. Each pattern
+is bounded, so a line of any length is read in time that grows with it. Layers
+2 and 3 rest on the skill's judgement.
+
+What a person's own machine holds stays the person's: `~/.kioku/` is theirs
+alone to read (§2.5), an address is written into a project folder without the
+password or token it carries (§2.4), and a page of the personal brain takes to
+a shared one only what was written again for it (§1.3).
 
 A secret that reaches a brain stays in git history after `forget`. Rotating it
 is the remedy; rewriting history is the person's, outside Kioku.
