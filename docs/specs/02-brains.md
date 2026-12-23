@@ -75,7 +75,9 @@ is any address git clones from: https, ssh, `git@host:path.git` or `ssh://…`,
 `~`. `host/path`, whose first segment has a dot, is read as
 `https://<host>/<path>.git`; Kioku has no default host, and a name never reads as
 an address, for it has two segments, no dot and no leading `/`, `.` or `~`. An address that begins with `-`
-is refused wherever one is taken. **An address has a host and an owner only
+is refused wherever one is taken, and so is one that holds a line break or a
+character that is not text: it is one line, said to the person and the agent
+as it is. **An address has a host and an owner only
 where Kioku and git read it the same**: its host and its user are plain
 characters, letters, digits, `.`, `-` and `_`, and its path is segments of those,
 none of them empty, `.` or `..`. Any other, one that holds `?`, `#`, `%`, `\` or

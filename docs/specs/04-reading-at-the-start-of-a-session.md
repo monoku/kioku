@@ -26,6 +26,14 @@ in this order, until the cap:
    among them and takes none of their room: one line says how many there are
    and that each comes with its files (§4.7).
 
+Nothing a brain holds reads as the summary's own. What a page says goes under
+the tool's heading for it with every heading in it pushed below that one,
+however it is written, and a code fence it leaves open closed; a line of a
+list holds the page's title and summary cut to its room and then where the
+page is, which the tool says and is never what is cut; whatever comes from a
+file, a name, an address, a reason, is said as one line with no character a
+terminal acts on; and a file whose path is not one line of text is no page.
+
 That the Rules no longer fit is known when one is written, not a session
 later: `page save` and `page update` of a Rule answer how the Rules of the
 folder's brains fit the summary of a session started there, `rules`: how many
@@ -88,7 +96,11 @@ depth: the path, its description cut short, and how many pages it holds, with
 how many more its namespaces below hold (§3.2); then that `save` takes
 `--namespace <path>` and a new namespace is made with `kioku namespace add`,
 which the person confirms. When the namespaces do not fit, descriptions are cut
-first, then the deepest levels; the first level is never left out. Inside a
+first, then the deepest levels; when the first level alone does not fit, as
+many as do and a line that says how many more and the command that lists them,
+so the namespaces never take the room of the Rules. A name no namespace can
+have (§3.2) is not listed: `kioku.yaml` is a file anyone who pushes to the
+brain writes. Inside a
 brain (§2.7) the list holds that brain alone, and under it a line for the
 personal brain and one for the machine's team: its tier, that it is in the
 chain but not loaded, and that the session was opened inside the brain; with it

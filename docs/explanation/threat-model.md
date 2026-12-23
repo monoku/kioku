@@ -48,15 +48,23 @@ reach.
   checksum of its plugin's archive, and unpacks an archive handed to it
   (`update --prepare --archive`, the installer's hand-over) only when it is
   that one, so an agent misled into running it replaces no hooks.
-- **A page cannot restructure the summary**: its headings are pushed down when
-  the summary is built (`src/core/session/summary.ts`); nor what a prompt
-  recalls, where each page is one line whatever its title holds
-  (`src/core/session/recall.ts`).
+- **A page cannot restructure the summary** (§4.1): every heading in it,
+  however written, is pushed below the tool's heading for it and an open code
+  fence is closed (`demote`, `src/core/session/summary.ts`); a list's line
+  ends with where the tool says the page is, never with what the page says;
+  nor what a prompt recalls, where each page is one line whatever its title
+  holds (`src/core/session/recall.ts`). **Nor can a `kioku.yaml`**, a brain's
+  or an unvetted folder's: an address is one line of text or is refused, a
+  namespace is listed only under a name one can have, and the namespaces have
+  a room they do not pass, so they never push out the Rules.
 - **A Rule a teammate changes is said to the person** (§1.2): a Rule reaches
   every session whole, so one added, changed, retired or removed in a shared
   brain by someone else is named at the next session's start, with who the
   commit says changed it, in a notice that cannot be muted
-  (`src/core/session/rule-news.ts`). The name is the commit's, a label and not
+  (`src/core/session/rule-news.ts`). What is named is decided by what the
+  Rules say, read with the summary's own test of what a Rule is, and by
+  nothing the commit says of itself: not its subject, its author or the folder
+  of the file. The name is the commit's, a label and not
   a proof, and the notice comes with the Rule, not before it: the session that
   says it already holds it.
 - **Rows come from the tool's result** (principle 5): a page cannot make the
