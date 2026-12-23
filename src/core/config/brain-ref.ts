@@ -48,6 +48,11 @@ const isFolder = (s: string): boolean => /^(\/|\.{1,2}(\/|$)|~(\/|$))/.test(s);
 
 /** `user@host:path`, git's short ssh form. */
 const SCP = /^[\w.-]+@([\w.-]+):(.+)$/;
+/**
+ * A URL git clones from by itself (§2.2): `https`, `ssh`, `file`, and `http` and `git`, which travel in the clear.
+ * Any other scheme git hands to a program of that name on the machine, and is no address.
+ */
+const URL = /^(?:https?|ssh|git|file):\/\//i;
 
 /**
  * Whether `input` is an address (§2.2): a URL (`https://`, `ssh://`, `file://` …), git's `user@host:path`, a folder, or
@@ -56,7 +61,7 @@ const SCP = /^[\w.-]+@([\w.-]+):(.+)$/;
 export function isAddress(input: string): boolean {
   const s = input.trim();
   if (s === "" || looksLikeOption(s)) return false;
-  if (/^[a-z][a-z0-9+.-]*:\/\//i.test(s) || SCP.test(s) || isFolder(s)) return true;
+  if (URL.test(s) || SCP.test(s) || isFolder(s)) return true;
   const parts = s.split("/");
   return parts.length >= 3 && parts[0]!.includes(".") && parts.every((p) => p !== "");
 }
@@ -64,7 +69,7 @@ export function isAddress(input: string): boolean {
 /** The address git is given for `input`: `host/path` is `https://<host>/<path>.git` (§2.2); anything else, as written. */
 export function addressUrl(input: string): string {
   const s = input.trim();
-  if (/^[a-z][a-z0-9+.-]*:\/\//i.test(s) || SCP.test(s) || isFolder(s)) return s;
+  if (URL.test(s) || SCP.test(s) || isFolder(s)) return s;
   return `https://${s.replace(/\/+$/, "").replace(/\.git$/, "")}.git`;
 }
 
@@ -100,7 +105,9 @@ export function addressParts(url: string): { host: string; path: string } | unde
     host = scp[1]!;
     path = scp[2]!;
   } else {
-    const m = /^(?:https?|ssh|git):\/\/(?:[\w.-]+(?::[\w.-]+)?@)?([^/:@]+)(?::\d+)?\/(.+)$/i.exec(s);
+    // Only where the repository is who it says (§2.4): https and ssh, which know the host they reach. `http://` and
+    // `git://` travel in the clear, so whoever sits between answers for any host and any owner.
+    const m = /^(?:https|ssh):\/\/(?:[\w.-]+(?::[\w.-]+)?@)?([^/:@]+)(?::\d+)?\/(.+)$/i.exec(s);
     if (!m) {
       if (isFolder(s) || /:\/\//.test(s)) return undefined;
       const parts = s.split("/");

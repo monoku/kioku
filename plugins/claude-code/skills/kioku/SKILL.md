@@ -1,7 +1,7 @@
 ---
 name: kioku
 description: Kioku memory. Load it the moment the person corrects you, states a preference or a decision, says remember or forget, or asks what you know or saved, and the moment you learn something that will still be true in months: you then save on your own, without asking. Load it too before reading or writing any brain.
-allowed-tools: Bash(kioku *)
+allowed-tools: Bash(kioku page *), Bash(kioku namespace *), Bash(kioku handoff *), Bash(kioku brain log*), Bash(kioku brain stats*), Bash(kioku brain lint*), Bash(kioku brain sources*), Bash(kioku brain describe*), Bash(kioku brain conflicts*), Bash(kioku brain validate*)
 user-invocable: false
 ---
 # Kioku

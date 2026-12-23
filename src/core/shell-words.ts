@@ -53,7 +53,10 @@ const isKioku = (word: string): boolean => /(^|\/)kioku$/.test(word);
  * or undefined when none does.
  */
 export function kiokuCall(command: string, group: string, verbs: readonly string[]): string[] | undefined {
-  for (const words of shellWords(command)) {
+  for (const all of shellWords(command)) {
+    // `--json` is the tool's own wherever it is written, before the verb too: the call is the same one without it.
+    const end = all.indexOf("--");
+    const words = all.filter((w, i) => w !== "--json" || (end !== -1 && i > end));
     const at = words.findIndex((w, i) => isKioku(w) && words[i + 1] === group && verbs.includes(words[i + 2] ?? ""));
     if (at !== -1) return words.slice(at + 3);
   }

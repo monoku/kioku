@@ -1,4 +1,5 @@
 import { AGENTS_MD } from "../core/brains/agents-md.ts";
+import { CLAUDE_ALLOWED_TOOLS } from "./agent-verbs.ts";
 import type { OwnedFile } from "../core/brains/owned.ts";
 import { INSTALL_COMMAND } from "../product.ts";
 import { ingestBody, ingestDescription } from "./ingest.ts";
@@ -20,7 +21,7 @@ export const claudeMd = (): string =>
 export function ingestCommand(name: string): string {
   return `---
 description: ${ingestDescription(name)}
-allowed-tools: Bash(kioku *)
+allowed-tools: ${CLAUDE_ALLOWED_TOOLS}
 ---
 ${ingestBody(name, "/ingest")}`;
 }

@@ -16,6 +16,9 @@ export interface GitOptions {
 /** The most output git may answer with: a brain's whole history by name (`lastTouched`) runs past Node's 1 MiB. */
 const GIT_MAX_BUFFER = 64 * 1024 * 1024;
 
+/** The transports git may use, as `GIT_ALLOW_PROTOCOL` reads them: those of an address (§2.2), a folder being `file`. */
+const TRANSPORTS = "https:ssh:file:http:git";
+
 /** Runs git and returns its standard output, trimmed. A failure carries git's own message. */
 export function git(cwd: string | undefined, args: string[], options: GitOptions = {}): string {
   // What git was asked to do, for the error: the verb after any `-c key=value` of the call's own.
@@ -27,8 +30,10 @@ export function git(cwd: string | undefined, args: string[], options: GitOptions
       stdio: ["ignore", "pipe", "pipe"],
       maxBuffer: GIT_MAX_BUFFER,
       ...(options.timeoutMs !== undefined && { timeout: options.timeoutMs, killSignal: "SIGKILL" as const }),
-      // The environment the process was given, passed on as it is, with what this call adds.
-      ...(options.env !== undefined && { env: { ...process.env, ...options.env } }),
+      // The environment the process was given, passed on as it is, with what this call adds. Git reaches a
+      // repository only by the transports an address may name (§2.2), never through a program a remote names, unless
+      // the person's own environment says which.
+      env: { GIT_ALLOW_PROTOCOL: TRANSPORTS, ...process.env, ...options.env },
     }).trim();
   } catch (e) {
     const err = e as NodeJS.ErrnoException & { stderr?: string };

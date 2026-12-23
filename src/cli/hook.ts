@@ -308,7 +308,7 @@ export const postToolUse: Handler = guarded(async (harness, ctx) => {
 /**
  * The `PreToolUse` hooks (§6.2). On the skill tool: lets Claude Code load Kioku's own skill without asking, for that
  * skill and no other; a plugin cannot ship allow rules,
- * and a rule on `Bash(kioku *)` is not needed, since the skill allows its own tool once loaded. On the shell, before
+ * and a rule on the shell is not needed, since the skill allows the verbs an agent uses once loaded (`AGENT_VERBS`). On the shell, before
  * `kioku namespace add`: has the host ask the person, with the path and the description, since a namespace is
  * structure and the person confirms each one (§3.2), whatever `display.mute` holds. A host whose hooks can do neither
  * has its own rules ask, and loads a skill through no tool (§6.2): nothing is answered there.

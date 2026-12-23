@@ -50,6 +50,24 @@ What changed in each version of Kioku. What is true now is in the
   made open to other accounts is closed at the next session's start; a file
   the tool replaces keeps its mode; `kioku init` writes a brain's address in
   a project folder's `kioku.yaml` without the password or token it carries.
+- **An agent runs unasked only the verbs that read and write the memory.**
+  The skill, a brain's `/ingest` and Codex's rules allowed every `kioku`
+  command, so `update`, `setup`, `config` and the rest ran with no question.
+  They now allow `kioku page …`, `namespace …`, `handoff …` and a brain's
+  `log`, `stats`, `lint`, `sources`, `describe`, `conflicts` and `validate`;
+  the host asks for anything else. A brain made before this keeps its old
+  `/ingest` until `kioku brain refresh`, and Codex its old rules until
+  `kioku plugin codex install`.
+- **`--body-file` reads a file of the session's folder.** With no terminal it
+  read any file of the machine into a page that is then published; it now
+  takes one inside the repository the session is in or a temporary folder,
+  through no link (`usage`). A person in a terminal names any file.
+- **A namespace is confirmed however the call is written.** `kioku --json
+  namespace add` passed the question the person is asked; it no longer does.
+- **An address is one git clones by itself.** A scheme git hands to another
+  program is refused, git is run with the transports of an address alone, and
+  an `http://` or `git://` address is never trusted through `trust.owners`
+  nor taken for the repository an https one names.
 - **A commit is never left out of a publish.** When two machines changed the
   front page's list of namespaces and git then could not make the commit, the
   commit was dropped; it is now set aside on the conflict's branch with the
