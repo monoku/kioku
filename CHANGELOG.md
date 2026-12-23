@@ -31,6 +31,25 @@ What changed in each version of Kioku. What is true now is in the
   whose subject began `confirm:` or `link:`, and one made in the person's
   name. It now compares what a session is given of each Rule, whatever the
   commit says of itself.
+- **More of what is never saved is seen, in every file a write lays.** The
+  patterns now see a label that goes on as a variable's name does
+  (`SECRET_KEY_BASE`), a value Markdown or a sentence decorates, a password of
+  eight characters or more with a letter and a digit, Slack and Discord
+  webhooks, Stripe test keys, PGP keys, basic authorization, and a password in
+  an address or given to `curl` or `sshpass`; a namespace's description and
+  the front page are read like a page, by `brain validate` too; a refusal for
+  a secret in a title no longer names the page by that title; and a line of
+  any length is read in time that grows with it. A write that passed may now
+  be refused: say it without the value.
+- **`page promote` from a personal brain takes `--summary`.** The summary and
+  the aliases of a personal page were carried to the shared brain as they
+  were, and the new page's source named the page's path. The summary is now
+  written for the destination or the promotion is refused (`usage`), the
+  aliases stay, and the source names the brain alone.
+- **What is the machine's stays on it.** `~/.kioku/` is made `0700`, and one
+  made open to other accounts is closed at the next session's start; a file
+  the tool replaces keeps its mode; `kioku init` writes a brain's address in
+  a project folder's `kioku.yaml` without the password or token it carries.
 - **A commit is never left out of a publish.** When two machines changed the
   front page's list of namespaces and git then could not make the commit, the
   commit was dropped; it is now set aside on the conflict's branch with the

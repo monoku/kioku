@@ -9,6 +9,7 @@ import { KiokuError, type Naming, PLAIN, userError } from "../errors.ts";
 import { writeAtomic } from "../fs/atomic.ts";
 import { commitOrRestore, gitQuiet, type Change } from "../git.ts";
 import { recordOwnRules } from "../session/rule-news.ts";
+import { findSecrets } from "../validate/secrets.ts";
 import { validatePages, type Finding } from "../validate/validate.ts";
 import { clearPending, recordPending } from "./pending.ts";
 import { type BrainRepo, freshen, lockBrain, pushBrain, repoOf, type Conflict } from "./publish.ts";
@@ -192,7 +193,26 @@ export async function applyChanges(
       removed: changes.flatMap((c) => (c.text === null ? [c.rel] : [])),
       added: changes.flatMap((c) => (c.text === null ? [] : [c.rel])),
     }).findings;
-    if (findings.some((f) => f.severity === "error")) throw new ValidationRefused(findings);
+    // What is not a page is not the validator's, and is still never a place for a secret (§5.1 rule 8): a
+    // namespace's index, the front page, `kioku.yaml`.
+    for (const c of changes)
+      if (c.text !== null && !isPage(c.rel))
+        for (const hit of findSecrets(c.text))
+          findings.push({
+            severity: "error",
+            rule: 8,
+            path: c.rel,
+            line: hit.line,
+            message: `looks like ${hit.what}; it is never saved in a brain`,
+          });
+    if (findings.some((f) => f.severity === "error")) {
+      // A page that is not there yet is named after its title: the refusal does not say again what was refused.
+      const fresh = (rel: string | undefined): rel is string =>
+        rel !== undefined && changes.some((c) => c.rel === rel) && !existsSync(join(brain.root, rel));
+      throw new ValidationRefused(
+        findings.map((f) => (f.rule === 8 && fresh(f.path) ? { ...f, path: `${dirname(f.path)}/…` } : f)),
+      );
+    }
     const before: Change[] = changes.map((c) => {
       const path = join(brain.root, c.rel);
       return { rel: c.rel, before: existsSync(path) ? readFileSync(path, "utf8") : undefined };

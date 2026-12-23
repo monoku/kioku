@@ -390,6 +390,8 @@ async function main(): Promise<void> {
               ref(m.to),
               "--namespace",
               BRAINS[m.to].namespaces[0]!,
+              // A personal page's summary is written again for the brain it goes to (§1.3).
+              ...(p.summary ? ["--summary", p.summary] : []),
               "--create",
             ],
             at,

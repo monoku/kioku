@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { mkdirSync } from "node:fs";
+import { ensureKiokuDir } from "../fs/home.ts";
 import { join } from "node:path";
 import { kindOf, parseBrainFile } from "../brain/file.ts";
 import { readInsideIfAny } from "../brain/inside.ts";
@@ -120,7 +120,7 @@ export async function recordOwnRules(
   });
   if (rules.length === 0) return;
   try {
-    mkdirSync(join(home, ".kioku"), { recursive: true });
+    ensureKiokuDir(home);
     const lock = await acquireLock(join(home, ".kioku", "lock"));
     try {
       const all = readOwn(home);
@@ -154,7 +154,7 @@ export async function takeRuleNews(
   // Nearly every session finds each brain where the last one left it: no lock is taken to learn that.
   const before = marks();
   if (heads.every((b) => before[b.key] === b.head)) return [];
-  mkdirSync(join(home, ".kioku"), { recursive: true });
+  ensureKiokuDir(home);
   const lock = await acquireLock(join(home, ".kioku", "lock"));
   try {
     const seen = marks();

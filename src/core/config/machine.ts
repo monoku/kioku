@@ -1,4 +1,5 @@
 import { existsSync, mkdirSync, readFileSync } from "node:fs";
+import { ensureKiokuDir } from "../fs/home.ts";
 import { dirname, join } from "node:path";
 import { isMap, parseDocument, stringify } from "yaml";
 import {
@@ -318,7 +319,7 @@ function repositoriesOf(config: MachineConfig): Record<string, unknown> {
 /** Atomic and locked: the lock is the configuration folder's `lock`, so two kioku processes never interleave. */
 export async function writeMachineConfig(config: MachineConfig, home: string): Promise<void> {
   const path = configPath(home);
-  mkdirSync(dirname(path), { recursive: true });
+  ensureKiokuDir(home);
   const lock = await acquireLock(join(dirname(path), "lock"));
   try {
     writeAtomic(path, stringifyMachineConfig(config));

@@ -1,5 +1,5 @@
 import { randomBytes } from "node:crypto";
-import { closeSync, fsyncSync, openSync, renameSync, unlinkSync, writeSync } from "node:fs";
+import { closeSync, fsyncSync, openSync, renameSync, statSync, unlinkSync, writeSync } from "node:fs";
 import { basename, dirname, join } from "node:path";
 
 /**
@@ -29,7 +29,7 @@ export function writeAtomic(path: string, content: string | Uint8Array, fault: F
   let fd: number | undefined;
   let made = false;
   try {
-    fd = openSync(tmp, "wx");
+    fd = openSync(tmp, "wx", modeOf(path));
     made = true;
     let offset = 0;
     while (offset < bytes.length) offset += writeSync(fd, bytes, offset, bytes.length - offset);
@@ -52,6 +52,15 @@ export function writeAtomic(path: string, content: string | Uint8Array, fault: F
     throw e;
   }
   syncDirectory(dir);
+}
+
+/** The mode of the file a write replaces, which the new file keeps: one a person closed to others stays closed. */
+function modeOf(path: string): number | undefined {
+  try {
+    return statSync(path).mode & 0o777;
+  } catch {
+    return undefined;
+  }
 }
 
 /** Make the rename itself durable. Best effort: a file system that refuses to sync a directory does not fail the write. */

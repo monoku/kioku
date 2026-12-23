@@ -1,5 +1,5 @@
-import { existsSync, mkdirSync, rmSync } from "node:fs";
-import { join } from "node:path";
+import { existsSync, rmSync } from "node:fs";
+import { ensureKiokuDir } from "./fs/home.ts";
 import { cloneMissing, type SyncOutcome, type SyncStatus } from "./brains/clone.ts";
 import { placeMemories } from "./brains/upgrade.ts";
 import { resolveChain, type ChainLink, type LinkTier } from "./config/chain.ts";
@@ -164,7 +164,7 @@ export interface BrainsSyncResult {
  * catches up at the next `kioku sync`. Another sync running is said, not waited for.
  */
 export async function syncBrains(home: string, links: ChainLink[], now: Date): Promise<BrainsSyncResult> {
-  mkdirSync(join(home, ".kioku"), { recursive: true });
+  ensureKiokuDir(home);
   let lock;
   try {
     lock = await acquireLock(syncLockPath(home), { timeoutMs: 0 });
@@ -221,7 +221,7 @@ function leaveFor(home: string, cwd: string): void {
 /** `kioku sync` (§4.2): this folder's chain, then each folder a busy sync left for it, under one lock. */
 export async function syncChain(opts: SyncOptions): Promise<SyncResult> {
   const { home, cwd } = opts;
-  mkdirSync(join(home, ".kioku"), { recursive: true });
+  ensureKiokuDir(home);
   let lock;
   try {
     lock = await acquireLock(syncLockPath(home), { timeoutMs: 0 });

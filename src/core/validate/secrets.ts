@@ -35,12 +35,19 @@ const ibanValid = (iban: string): boolean => {
 
 const PATTERNS: Pattern[] = [
   // Tokens and keys of the common hosts and clouds.
-  { name: "a private key", re: /-----BEGIN [A-Z ]*PRIVATE KEY-----/ },
+  { name: "a private key", re: /-----BEGIN [A-Z ]*PRIVATE KEY(?: BLOCK)?-----/ },
   { name: "an AWS access key", re: /\b(?:AKIA|ASIA)[0-9A-Z]{16}\b/ },
   { name: "a GitHub token", re: /\b(?:gh[pousr]_[A-Za-z0-9]{36,}|github_pat_[A-Za-z0-9_]{50,})\b/ },
   { name: "a GitLab token", re: /\bglpat-[A-Za-z0-9_-]{20,}/ },
-  { name: "a Slack token", re: /\bxox[abprs]-[A-Za-z0-9-]{10,}/ },
-  { name: "a Stripe key", re: /\b[sr]k_live_[A-Za-z0-9]{16,}/ },
+  { name: "a Slack token", re: /\b(?:xox[abprs]|xapp)-[A-Za-z0-9-]{10,}/ },
+  { name: "a Slack webhook", re: /\bhooks\.slack\.com\/services\/T[A-Za-z0-9]+\/B[A-Za-z0-9]+\/[A-Za-z0-9]{16,}/ },
+  { name: "a Discord webhook", re: /\bdiscord(?:app)?\.com\/api\/webhooks\/\d{6,}\/[A-Za-z0-9_-]{20,}/ },
+  { name: "a Stripe key", re: /\b(?:[sr]k_(?:live|test)_[A-Za-z0-9]{16,}|whsec_[A-Za-z0-9]{24,})/ },
+  { name: "a Google OAuth client secret", re: /\bGOCSPX-[A-Za-z0-9_-]{20,}/ },
+  { name: "a Vault token", re: /\bhvs\.[A-Za-z0-9_-]{24,}/ },
+  { name: "a Notion token", re: /\b(?:ntn_[A-Za-z0-9]{40,}|secret_[A-Za-z0-9]{43})\b/ },
+  { name: "a Linear key", re: /\blin_api_[A-Za-z0-9]{32,}/ },
+  { name: "a Telegram bot token", re: /(?<![\w:])\d{8,10}:AA[A-Za-z0-9_-]{33}(?![\w-])/ },
   { name: "a Google API key", re: /\bAIza[0-9A-Za-z_-]{35}\b/ },
   { name: "an npm token", re: /\bnpm_[A-Za-z0-9]{36}\b/ },
   { name: "a SendGrid key", re: /\bSG\.[A-Za-z0-9_-]{22}\.[A-Za-z0-9_-]{43}\b/ },
@@ -52,14 +59,31 @@ const PATTERNS: Pattern[] = [
   { name: "a PyPI token", re: /\bpypi-AgEIcHlwaS5vcmc[A-Za-z0-9_-]{50,}/ },
   { name: "an Azure storage account key", re: /\bAccountKey=[A-Za-z0-9+/]{40,}={0,2}/ },
   { name: "an API key (sk-)", re: /\bsk-[A-Za-z0-9_-]{20,}/ },
-  { name: "a JSON web token", re: /\beyJ[A-Za-z0-9_-]{8,}\.eyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}/ },
+  { name: "a JSON web token", re: /\beyJ[A-Za-z0-9_-]{8,1000}\.eyJ[A-Za-z0-9_-]{8}/ },
   // Credentials written as text.
   { name: "a bearer token", re: /\bBearer\s+[A-Za-z0-9._~+/=-]{20,}/i },
-  { name: "a connection string with credentials", re: /\b[a-z][a-z0-9+.-]*:\/\/[^\s:/@]+:[^\s@/]+@[^\s/]+/i },
-  // The label may close a variable name, DB_PASSWORD or OPENAI_API_KEY: `\b` does not fall inside one, after `_`.
+  { name: "a basic authorization header", re: /\bAuthorization["']?\s*[:=]\s*["']?Basic\s+[A-Za-z0-9+/]{12,}={0,2}/i },
+  // The scheme is bounded, so a long line of dots and letters is read once; the user may be empty, as Redis writes it.
+  {
+    name: "a connection string with credentials",
+    re: /\b[a-z][a-z0-9+.-]{0,30}:\/\/[^\s:/@]{0,200}:[^\s@/]{1,500}@[^\s/]/i,
+  },
+  { name: "a password in an address", re: /[?&;](?:password|passwd|pwd)=[^&;\s"'`]{4,}/i },
+  {
+    name: "a password on a command line",
+    re: /\b(?:curl\b[^|;\n]{0,200}\s(?:-u|--user)\s+["']?[^\s:"'$]+:[^\s"'$]{3,}|sshpass\s+-p\s*\S{3,})/,
+  },
+  // The label may close a variable name, DB_PASSWORD or OPENAI_API_KEY, or go on as one does, SECRET_KEY_BASE: `\b`
+  // does not fall inside one, after `_`. Between it and the value, what Markdown and a sentence put there: quotes,
+  // backticks, emphasis, "is".
   {
     name: "a password or token assignment",
-    re: /(?<![A-Za-z0-9])(?:password|passwd|secret|token|api[_-]?key|access[_-]?key)\b["']?\s*[:=]\s*["']?[A-Za-z0-9_\-+/=.]{20,}/i,
+    re: /(?<![A-Za-z0-9])(?:password|passwd|passphrase|secret|token|api[ _-]?key|access[_-]?key|private[_-]?key|credentials?)(?:[_-](?:key|base|id|value))*\b["'`*]{0,3}(?:\s*[:=]\s*|\s+is\s+)["'`*]{0,3}[A-Za-z0-9_\-+/=.]{20,}/i,
+  },
+  // A password is short, and any character: one with a letter and a digit, of eight or more, after its label.
+  {
+    name: "a password assignment",
+    re: /(?<![A-Za-z0-9])(?:password|passwd|passphrase|(?<=[A-Za-z0-9][_-])pass)\b["'`*]{0,3}\s*[:=]\s*["'`*]{0,3}(?=[^\s"'`*]{0,60}\d)(?=[^\s"'`*]{0,60}[A-Za-z])[^\s"'`*]{8,}/i,
   },
   // Government identifiers, as the team meets them: a label followed by the number.
   { name: "a US social security number", re: /(?<![\d-])\d{3}-\d{2}-\d{4}(?![\d-])/ },
@@ -84,16 +108,29 @@ const PATTERNS: Pattern[] = [
   },
 ];
 
+/**
+ * The most of one line the patterns are run over at once: each is bounded within it, so a page is read in time that
+ * grows with its size, whatever one long line holds. A longer line is read in pieces that overlap, so nothing a
+ * pattern can match falls between two.
+ */
+const LINE_READ = 20_000;
+const OVERLAP = 2_000;
+
 /** The first credential-looking thing on each line: its 1-based line and what it looks like. */
 export function findSecrets(text: string): { line: number; what: string }[] {
   const found: { line: number; what: string }[] = [];
   text.split("\n").forEach((line, i) => {
-    for (const p of PATTERNS) {
-      const m = p.re.exec(line);
-      if (m && (p.verify === undefined || p.verify(m[0]))) {
-        found.push({ line: i + 1, what: p.name });
-        break;
+    for (let at = 0; at === 0 || at < line.length; at += LINE_READ - OVERLAP) {
+      const piece = line.length <= LINE_READ ? line : line.slice(at, at + LINE_READ);
+      const hit = PATTERNS.find((p) => {
+        const m = p.re.exec(piece);
+        return m !== null && (p.verify === undefined || p.verify(m[0]));
+      });
+      if (hit !== undefined) {
+        found.push({ line: i + 1, what: hit.name });
+        return;
       }
+      if (line.length <= LINE_READ) return;
     }
   });
   return found;

@@ -780,7 +780,9 @@ Writes a page again in a more shared brain and retires the original.
 <!-- /generated -->
 
 The body is the page as it should read there. Kind, title, summary and aliases
-come from the original unless given; `evidence` is not copied. `--forget`
+come from the original unless given; `evidence` is not copied. From a personal
+brain `--summary` is required (`usage`) and the aliases are not carried: what
+the page said of itself was for one person. `--forget`
 deletes the original and `--keep` leaves it; by default it is retired. Two
 commits, destination first. Refused: a destination not more shared
 (`not_up`), an empty body, a Skill, a retired page.

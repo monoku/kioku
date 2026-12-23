@@ -45,7 +45,10 @@ test("a promote whose original cannot be retired answers error with the destinat
   world(async (w) => {
     refuseCommits(w.sam);
     const command = `kioku page promote ${MEMORY} --brain sam/brain --to team`;
-    const r = await w.kioku(["page", "promote", MEMORY, "--brain", "sam/brain", "--to", "team"], BODY);
+    const r = await w.kioku(
+      ["page", "promote", MEMORY, "--brain", "sam/brain", "--to", "team", "--summary", "One idea a commit."],
+      BODY,
+    );
     assert.equal(r.code, 1);
     assert.equal(r.out.status, "error", r.raw);
     assert.equal(r.out.brain, "northwind/brain", "the destination's");

@@ -68,6 +68,17 @@ export function addressUrl(input: string): string {
   return `https://${s.replace(/\/+$/, "").replace(/\.git$/, "")}.git`;
 }
 
+/**
+ * An address as it is written where others read it (§2.4): without the password, or the token, a URL carries before
+ * its host. `https://bot:token@host/a/b.git` is `https://host/a/b.git`; `ssh://git@host/a/b.git` keeps its user.
+ */
+export function withoutCredentials(url: string): string {
+  const m = /^([a-z][a-z0-9+.-]*:\/\/)([^/@\s]+)@(.*)$/i.exec(url.trim());
+  if (m === null) return url;
+  if (/^https?:/i.test(m[1]!)) return `${m[1]}${m[3]}`;
+  return `${m[1]}${m[2]!.split(":")[0]}@${m[3]}`;
+}
+
 /** A host as an address may write it: letters, digits, `.` and `-`, so nothing in it ends the host early for git (§2.2). */
 const HOST = /^[A-Za-z0-9.-]+$/;
 

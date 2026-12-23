@@ -1,5 +1,4 @@
-import { mkdirSync } from "node:fs";
-import { join } from "node:path";
+import { ensureKiokuDir } from "./fs/home.ts";
 import { writeAtomic } from "./fs/atomic.ts";
 import { readsStatePath } from "./state.ts";
 import { readJson } from "./util.ts";
@@ -48,7 +47,7 @@ export function readReads(home: string): ReadsState | undefined {
 function change(home: string, now: Date, fn: (state: ReadsState) => void): void {
   const state = readReads(home) ?? { counting_since: day(now), brains: {} };
   fn(state);
-  mkdirSync(join(home, ".kioku"), { recursive: true });
+  ensureKiokuDir(home);
   writeAtomic(readsStatePath(home), `${JSON.stringify(state)}\n`);
 }
 
