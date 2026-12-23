@@ -1,7 +1,6 @@
-import { existsSync, readFileSync } from "node:fs";
-import { join } from "node:path";
 import type { Tier } from "../config/folder-config.ts";
 import { FRONT_PAGE, isFrontPageAt, listMarkdown, readBrainConfig } from "./brain.ts";
+import { readInsideIfAny } from "./inside.ts";
 import { descriptionOf, isGenericDescription } from "./namespace-index.ts";
 import { parentOf } from "./namespace-name.ts";
 
@@ -58,8 +57,8 @@ export function namespacesSection(root: string): string {
   const lines = readBrainConfig(root)
     .namespaces.filter((n) => parentOf(n) === undefined)
     .map((namespace) => {
-      const index = join(root, "knowledge", namespace, "INDEX.md");
-      const summary = existsSync(index) ? descriptionOf(readFileSync(index, "utf8")) : undefined;
+      const index = readInsideIfAny(root, `knowledge/${namespace}/INDEX.md`);
+      const summary = index === undefined ? undefined : descriptionOf(index);
       return summary === undefined || isGenericDescription(summary)
         ? `- \`${namespace}\``
         : `- \`${namespace}\`: ${summary}`;
@@ -83,17 +82,15 @@ export function withNamespaces(text: string, section: string): string {
  * put in place, read from the files as they stand. Undefined when it is right, or when the brain has no front page.
  */
 export function frontPageKept(root: string): string | undefined {
-  const path = join(root, FRONT_PAGE);
-  if (!existsSync(path)) return undefined;
-  const text = readFileSync(path, "utf8");
+  const text = readInsideIfAny(root, FRONT_PAGE);
+  if (text === undefined) return undefined;
   const kept = withNamespaces(text, namespacesSection(root));
   return kept === text ? undefined : kept;
 }
 
 /** Whether a front page is still the one `brain create` wrote, or says nothing, in a brain that holds something (§4.4). */
 export function frontPageAsCreated(root: string): boolean {
-  const path = join(root, FRONT_PAGE);
-  const text = underTitle(existsSync(path) ? readFileSync(path, "utf8") : "");
+  const text = underTitle(readInsideIfAny(root, FRONT_PAGE) ?? "");
   if (text !== "" && !AS_CREATED.some((re) => re.test(text))) return false;
   // A brain that holds nothing yet has nothing to say of itself.
   return readBrainConfig(root).namespaces.length > 0 || listMarkdown(root).some((rel) => !isFrontPageAt(rel));

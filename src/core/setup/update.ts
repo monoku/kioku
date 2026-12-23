@@ -238,16 +238,32 @@ async function placeLegacyPlugin(
 
 /**
  * What the version installed does before it is made active (§6.4): its own plugin beside its bundle, from `archive`, a
- * file the installer downloaded and checked, or else fetched from its own release and checked here.
+ * file the installer downloaded, held here to the checksum this bundle was built with, so that no other archive is
+ * ever unpacked as its plugin; or else fetched from its own release and checked against that release's checksum.
  */
 export async function prepareOwnPlugin(
   d: InstallDirs,
   version: string,
   download: Download,
   releases: string,
-  archive?: string,
+  archive?: { file: string; sha256: string | undefined },
 ): Promise<void> {
-  if (archive !== undefined) return placePlugin(d, version, archive);
+  if (archive !== undefined) {
+    let held: string | undefined;
+    try {
+      held = sha256Of(archive.file);
+    } catch {
+      held = undefined;
+    }
+    if (archive.sha256 === undefined || held !== archive.sha256)
+      throw environmentError(
+        archive.sha256 === undefined
+          ? "this build carries no checksum of its plugin, so it takes no archive; nothing was changed"
+          : "the archive is not the plugin this version was built with; nothing was changed",
+        "update_failed",
+      );
+    return placePlugin(d, version, archive.file);
+  }
   const base = versionAssets(releases, version);
   const which = `the release of ${version}`;
   const file = await fetchAsset(

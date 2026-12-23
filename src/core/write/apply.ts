@@ -2,6 +2,7 @@ import { brainRepoOfKey } from "../config/brain-ref.ts";
 import { existsSync, mkdirSync, readFileSync, rmSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { assertWritableFormat, brainRel, FRONT_PAGE, isFrontPageAt } from "../brain/brain.ts";
+import { assertNoLinks } from "../brain/inside.ts";
 import { frontPageKept } from "../brain/front-page.ts";
 import { parseFolderConfig, type BrainConfig, type Tier } from "../config/folder-config.ts";
 import { KiokuError, type Naming, PLAIN, userError } from "../errors.ts";
@@ -177,6 +178,7 @@ export async function applyChanges(
   let commit: string;
   let findings: Finding[];
   try {
+    assertNoLinks(brain.root, brainRepoOfKey(brain.key));
     const changed = changedSince(brain.root, seen, changes);
     if (changed.length > 0) throw new ChangedMeanwhile(brain, changed);
     // Only pages are validated as pages: a namespace's `INDEX.md`, `kioku.yaml` and the like are not (§3.1). The

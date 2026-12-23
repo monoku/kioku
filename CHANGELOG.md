@@ -4,6 +4,23 @@ What changed in each version of Kioku. What is true now is in the
 [spec](docs/specs/README.md); what shapes it, in
 [How Kioku is designed](docs/explanation/design.md).
 
+## Unreleased
+
+- **A brain that holds a symbolic link is not written to.** A write to a
+  shared brain read its pages and `BRAIN.md` through a link someone had
+  committed, so a file of the machine's could be committed and pushed with it,
+  and laid files at a linked folder's target. Every write now refuses with
+  `brain_has_links`, naming the link, until it is removed; `kioku brain
+  validate` names each. A write's temporary file can no longer be a link
+  either.
+- **A tool unpacks only its own plugin.** `kioku update --prepare --archive`,
+  what the installer runs, took any archive as the plugin; it now takes only
+  the one the bundle was built with, by a checksum the bundle carries.
+- **A commit is never left out of a publish.** When two machines changed the
+  front page's list of namespaces and git then could not make the commit, the
+  commit was dropped; it is now set aside on the conflict's branch with the
+  rest.
+
 ## 0.10.0
 
 - **An ingest keeps the brain's front page true.** `/ingest`, and `$ingest` in

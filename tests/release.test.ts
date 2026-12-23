@@ -18,6 +18,8 @@ import {
   // @ts-expect-error: a plain script, without types
 } from "../.github/scripts/publish-release.mjs";
 // @ts-expect-error: a plain script, without types
+import { tarGz } from "../scripts/plugin-archive.mjs";
+// @ts-expect-error: a plain script, without types
 import { withVersion } from "../scripts/json-version.mjs";
 import { launcherScript } from "../src/core/setup/install.ts";
 import { INSTALL_COMMAND, INSTALL_URL, PRODUCT_REPO } from "../src/product.ts";
@@ -328,13 +330,17 @@ test("with no terminal the installer installs only, runs no setup and names the 
   }
 });
 
-test("the installer installs nothing when the bundle it downloaded cannot put its plugin in place, and says why (§6.3, §6.4)", () => {
+test("a bundle unpacks as its plugin only the archive it was built with: the installer installs nothing from another, and says why (§6.3, §6.4)", () => {
   const dir = mkdtempSync(join(tmpdir(), "kioku-install-"));
   try {
     const assets = join(dir, "assets");
     mkdirSync(assets, { recursive: true });
     serveRelease(assets);
-    const broken = Buffer.from("not an archive");
+    // A plugin in every way an archive can show, with its own checksum beside it: not the one this bundle was built with.
+    const broken: Buffer = tarGz([
+      { name: ".claude-plugin/marketplace.json", data: Buffer.from('{"name":"kioku","plugins":[]}') },
+      { name: "hooks/hooks.json", data: Buffer.from("{}") },
+    ]);
     writeFileSync(join(assets, "kioku-plugin.tar.gz"), broken);
     writeFileSync(
       join(assets, "kioku-plugin.tar.gz.sha256"),
@@ -359,7 +365,7 @@ test("the installer installs nothing when the bundle it downloaded cannot put it
     }
     assert.match(
       stderr,
-      /the plugin could not be put in place \(the plugin's archive is not one .*\); nothing was installed/,
+      /the plugin could not be put in place \(the archive is not the plugin this version was built with; nothing was changed\); nothing was installed/,
     );
     assert.deepEqual(readdirSync(join(dir, "share", "versions")), [], "no version was left");
     assert.equal(existsSync(join(dir, "share", "current")), false, "and nothing was made current");
