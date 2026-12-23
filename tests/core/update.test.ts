@@ -126,6 +126,7 @@ async function box<T>(fn: (b: Box) => Promise<T>): Promise<T> {
       release: (version, body = bundleOf(version), checksum = sha(body)) => {
         assets[`${BASE}/kioku.mjs`] = body;
         assets[`${BASE}/kioku.mjs.sha256`] = `${checksum}  kioku.mjs\n`;
+        assets[`${BASE}/kioku.version`] = `${version}\n`;
         assets[`${BASE}/kioku-plugin.tar.gz`] = pluginArchiveOf(version);
         assets[`${BASE}/kioku-plugin.tar.gz.sha256`] = `${sha(pluginArchiveOf(version))}  kioku-plugin.tar.gz\n`;
         b.tagged(version, body);
@@ -479,6 +480,16 @@ test("--check says whether there is a newer version, --dry-run what it would do,
     assert.match(dry.raw, /Kioku 0\.6\.0 is available; this machine runs 0\.5\.0/);
     assert.equal(currentVersion(b.dirs), "0.5.0");
     assert.deepEqual(installedVersions(b.dirs), ["0.5.0"]);
+
+    // A look runs nothing of the release (§6.4): it does not even fetch the bundle, and reads the version it says.
+    delete b.assets[`${BASE}/kioku.mjs`];
+    assert.equal((await b.kioku(["update", "--check"])).out.version, "0.6.0");
+    assert.match((await b.kioku(["update", "--dry-run"], { tty: true })).raw, /Kioku 0\.6\.0 is available/);
+    b.assets[`${BASE}/kioku.version`] = "0.6.0; rm -rf\n";
+    assert.equal((await b.kioku(["update", "--check"])).out.error.code, "update_failed", "a version is three numbers");
+    delete b.assets[`${BASE}/kioku.version`];
+    assert.equal((await b.kioku(["update", "--check"])).out.error.code, "update_failed", "a release that says none");
+    assert.equal(currentVersion(b.dirs), "0.5.0");
 
     b.release("0.5.0");
     assert.equal(

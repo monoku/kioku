@@ -108,7 +108,8 @@ the one running. Else it fetches and checks `kioku-plugin.tar.gz`, puts both
 under `versions/<version>/`, moves `current`, hands over to `kioku update
 --finish` of the new version, which runs `kioku brain refresh --all`, and
 removes every version but the previous. `<version>` takes a `v` before it, and
-needs a terminal unless with `--check` or `--dry-run`. A tool Homebrew
+needs a terminal unless with `--check` or `--dry-run`, which fetch the
+checksum and the release's `kioku.version` and never the bundle. A tool Homebrew
 installed answers `managed` with `brew upgrade kioku`.
 
 ```bash

@@ -212,12 +212,12 @@ test("a release's notes are its CHANGELOG section, and a version without one is 
 
 test("the release publishes the asset a brain's workflow fetches at its pinned version", () => {
   const release = readFileSync(new URL("../.github/workflows/release.yml", import.meta.url), "utf8");
-  assert.match(release, /sha256sum lib\/kioku\.mjs/);
-  assert.match(release, /sha256sum lib\/kioku-plugin\.tar\.gz/);
+  assert.match(release, /sha256sum kioku\.mjs > kioku\.mjs\.sha256/);
+  assert.match(release, /sha256sum kioku-plugin\.tar\.gz > kioku-plugin\.tar\.gz\.sha256/);
   assert.match(
     release,
-    /publish-release\.mjs publish "\$TAG" "\$SHA" "[^"]*notes\.md" lib\/kioku\.mjs kioku\.mjs\.sha256 lib\/kioku-plugin\.tar\.gz kioku-plugin\.tar\.gz\.sha256$/m,
-    "the bundle and the checksum the installer and `kioku update` check against, and the plugin beside it with its own (§6.2, §6.4)",
+    /publish-release\.mjs publish "\$TAG" "\$SHA" release\/notes\.md release\/kioku\.mjs release\/kioku\.mjs\.sha256 release\/kioku\.version release\/kioku-plugin\.tar\.gz release\/kioku-plugin\.tar\.gz\.sha256$/m,
+    "the bundle and the checksum the installer and `kioku update` check against, the version a look reads, and the plugin beside it with its own (§6.2, §6.4)",
   );
   assert.ok(
     release.indexOf("check-tag.mjs") < release.indexOf("publish-release.mjs publish"),
@@ -593,5 +593,31 @@ test("what GitHub refuses on the way back leaves the pull request open and names
   assert.ok(
     release.indexOf("publish-release.mjs publish") < release.indexOf("publish-release.mjs back"),
     "main comes back only once the release is out",
+  );
+});
+
+test("the token that writes runs only our own script: what is not ours runs in a job that can write nothing, and every action is a commit (§6.4)", () => {
+  for (const name of ["release.yml", "ci.yml"]) {
+    const text = readFileSync(new URL(`../.github/workflows/${name}`, import.meta.url), "utf8");
+    for (const [, action] of text.matchAll(/uses: (\S+)/g))
+      assert.match(action!, /@[0-9a-f]{40}$/, `${name}: ${action} is pinned to a commit`);
+  }
+  const release = readFileSync(new URL("../.github/workflows/release.yml", import.meta.url), "utf8");
+  assert.match(release, /^permissions:\n {2}contents: read\njobs:/m, "nothing writes unless its job says so");
+  const [build, publish] = release.split(/^ {2}publish:\n/m) as [string, string];
+  assert.doesNotMatch(build, /: write/, "the job that installs and tests can write nothing");
+  assert.match(publish, /contents: write/);
+  assert.doesNotMatch(
+    publish,
+    /pnpm|npm |claude/,
+    "nothing is installed, built or tested beside the token that writes",
+  );
+  for (const checkout of release.matchAll(/uses: actions\/checkout@[^\n]*\n {8}with:\n((?: {10}[^\n]*\n)+)/g))
+    assert.match(checkout[1]!, /persist-credentials: false/, "no token is left in the working copy");
+  assert.equal([...release.matchAll(/uses: actions\/checkout@/g)].length, 2);
+  assert.doesNotMatch(release, /cache: pnpm/);
+  assert.ok(
+    release.indexOf("upload-artifact") < release.indexOf("run: pnpm test"),
+    "what is released is handed over before the tests and Claude Code run",
   );
 });

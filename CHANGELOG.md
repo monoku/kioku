@@ -68,6 +68,14 @@ What changed in each version of Kioku. What is true now is in the
   program is refused, git is run with the transports of an address alone, and
   an `http://` or `git://` address is never trusted through `trust.owners`
   nor taken for the repository an https one names.
+- **Looking for a new version runs nothing of it.** `kioku update --check`,
+  which a session runs once a day, and `--dry-run` downloaded the new bundle
+  and ran it to ask its version. They now read `kioku.version`, a file each
+  release carries beside the bundle, and fetch nothing else.
+- **The release is built by a job that can write nothing.** The workflow that
+  publishes ran the dependencies, the tests and Claude Code beside the token
+  that writes. It is now two jobs, the one that publishes running only its own
+  script on what the other built, and every action is pinned to a commit.
 - **A commit is never left out of a publish.** When two machines changed the
   front page's list of namespaces and git then could not make the commit, the
   commit was dropped; it is now set aside on the conflict's branch with the
