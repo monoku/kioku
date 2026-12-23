@@ -17,6 +17,8 @@ export const pendingPath = (home: string): string => kioku(home, "pending.json")
 export const viewsPath = (home: string): string => kioku(home, "views.json");
 /** The commit of each shared brain up to which the person was told of its Rules' changes (§1.2). */
 export const rulesSeenPath = (home: string): string => kioku(home, "rules-seen.json");
+/** What this machine's own writes left each Rule of a shared brain saying, which is no news to it (§1.2). */
+export const rulesOwnPath = (home: string): string => kioku(home, "rules-own.json");
 /** The last outcome of `sync` per brain (§4.2). */
 export const syncStatePath = (home: string): string => kioku(home, "sync.json");
 /** What the last background `sync` printed. */

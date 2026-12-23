@@ -4,6 +4,83 @@ What changed in each version of Kioku. What is true now is in the
 [spec](docs/specs/README.md); what shapes it, in
 [How Kioku is designed](docs/explanation/design.md).
 
+## Unreleased
+
+- **A brain that holds a symbolic link is not written to.** A write to a
+  shared brain read its pages and `BRAIN.md` through a link someone had
+  committed, so a file of the machine's could be committed and pushed with it,
+  and laid files at a linked folder's target. Every write now refuses with
+  `brain_has_links`, naming the link, until it is removed; `kioku brain
+  validate` names each. A write's temporary file can no longer be a link
+  either.
+- **A tool unpacks only its own plugin.** `kioku update --prepare --archive`,
+  what the installer runs, took any archive as the plugin; it now takes only
+  the one the bundle was built with, by a checksum the bundle carries.
+- **Nothing a brain or a folder holds reads as the summary's own.** A
+  `kioku.yaml` could put lines in the tool's voice at the top of a session's
+  summary, through a brain's address in an unvetted folder or a namespace's
+  name in a shared brain, and enough namespaces pushed every Rule out; a page
+  could forge a section or a Rule of another brain with a heading written
+  another way, an unclosed code fence, a long summary or its file's name. An
+  address is now one line of text or is refused, namespaces are listed only
+  under a name one can have and within their room, every heading of a page
+  goes below the tool's (one level lower than before), and a list's line
+  always ends with where the tool says the page is.
+- **A Rule that changed is said by what it says.** The notice of a Rule
+  changed in a shared brain skipped a Rule kept outside `rules/`, a commit
+  whose subject began `confirm:` or `link:`, and one made in the person's
+  name. It now compares what a session is given of each Rule, whatever the
+  commit says of itself.
+- **More of what is never saved is seen, in every file a write lays.** The
+  patterns now see a label that goes on as a variable's name does
+  (`SECRET_KEY_BASE`), a value Markdown or a sentence decorates, a password of
+  eight characters or more with a letter and a digit, Slack and Discord
+  webhooks, Stripe test keys, PGP keys, basic authorization, and a password in
+  an address or given to `curl` or `sshpass`; a namespace's description and
+  the front page are read like a page, by `brain validate` too; a refusal for
+  a secret in a title no longer names the page by that title; and a line of
+  any length is read in time that grows with it. A write that passed may now
+  be refused: say it without the value.
+- **`page promote` from a personal brain takes `--summary`.** The summary and
+  the aliases of a personal page were carried to the shared brain as they
+  were, and the new page's source named the page's path. The summary is now
+  written for the destination or the promotion is refused (`usage`), the
+  aliases stay, and the source names the brain alone.
+- **What is the machine's stays on it.** `~/.kioku/` is made `0700`, and one
+  made open to other accounts is closed at the next session's start; a file
+  the tool replaces keeps its mode; `kioku init` writes a brain's address in
+  a project folder's `kioku.yaml` without the password or token it carries.
+- **An agent runs unasked only the verbs that read and write the memory.**
+  The skill, a brain's `/ingest` and Codex's rules allowed every `kioku`
+  command, so `update`, `setup`, `config` and the rest ran with no question.
+  They now allow `kioku page …`, `namespace …`, `handoff …` and a brain's
+  `log`, `stats`, `lint`, `sources`, `describe`, `conflicts` and `validate`;
+  the host asks for anything else. A brain made before this keeps its old
+  `/ingest` until `kioku brain refresh`, and Codex its old rules until
+  `kioku plugin codex install`.
+- **`--body-file` reads a file of the session's folder.** With no terminal it
+  read any file of the machine into a page that is then published; it now
+  takes one inside the repository the session is in or a temporary folder,
+  through no link (`usage`). A person in a terminal names any file.
+- **A namespace is confirmed however the call is written.** `kioku --json
+  namespace add` passed the question the person is asked; it no longer does.
+- **An address is one git clones by itself.** A scheme git hands to another
+  program is refused, git is run with the transports of an address alone, and
+  an `http://` or `git://` address is never trusted through `trust.owners`
+  nor taken for the repository an https one names.
+- **Looking for a new version runs nothing of it.** `kioku update --check`,
+  which a session runs once a day, and `--dry-run` downloaded the new bundle
+  and ran it to ask its version. They now read `kioku.version`, a file each
+  release carries beside the bundle, and fetch nothing else.
+- **The release is built by a job that can write nothing.** The workflow that
+  publishes ran the dependencies, the tests and Claude Code beside the token
+  that writes. It is now two jobs, the one that publishes running only its own
+  script on what the other built, and every action is pinned to a commit.
+- **A commit is never left out of a publish.** When two machines changed the
+  front page's list of namespaces and git then could not make the commit, the
+  commit was dropped; it is now set aside on the conflict's branch with the
+  rest.
+
 ## 0.10.0
 
 - **An ingest keeps the brain's front page true.** `/ingest`, and `$ingest` in

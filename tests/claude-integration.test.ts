@@ -1,4 +1,5 @@
 import { test } from "node:test";
+import { CLAUDE_ALLOWED_TOOLS } from "../src/harness/agent-verbs.ts";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -28,7 +29,8 @@ const NUMBERS = ["zero", "one", "two", "three", "four", "five"];
 test("the skill: one-line description, a body under 2,000 words, the tool's threshold, no paths and no ids (§3.6, §6.2)", () => {
   const { front, body } = parts(skillText());
   assert.equal(front.name, "kioku");
-  assert.equal(front["allowed-tools"], "Bash(kioku *)");
+  assert.equal(front["allowed-tools"], CLAUDE_ALLOWED_TOOLS, "the verbs an agent uses, and no other call of the tool");
+  assert.doesNotMatch(CLAUDE_ALLOWED_TOOLS, /Bash\(kioku \*\)|update|setup|config|init|plugin|trust|clone/);
   assert.equal(front["user-invocable"], "false", "the agent loads it; the person's menu does not list it");
   assert.ok(front.description && !front.description.includes("\n"));
   const words = body.split(/\s+/).filter(Boolean).length;
@@ -92,8 +94,10 @@ test("the plugin's hooks run its own wrapper, one handler per event, the journal
   assert.equal(hooks.PreToolUse![1]!.matcher, "Bash");
   assert.deepEqual(
     hooks.PreToolUse![1]!.hooks,
-    [{ type: "command", if: "Bash(kioku namespace add *)", command: run("pre-tool-use") }],
-    "the person confirms each namespace (§3.2)",
+    ["Bash(kioku namespace add *)", "Bash(kioku --json namespace add *)", "Bash(kioku namespace --json add *)"].map(
+      (filter) => ({ type: "command", if: filter, command: run("pre-tool-use") }),
+    ),
+    "the person confirms each namespace, however the call is written (§3.2)",
   );
   assert.equal(hooks.PreToolUse!.length, 3);
   assert.equal(hooks.PreToolUse![2]!.matcher, "Read|Edit|Write|NotebookEdit", "the tools that read or change one file");
@@ -122,7 +126,11 @@ test("the plugin's hooks run its own wrapper, one handler per event, the journal
 test("the brain's ingest command: this brain only, distils through the ordinary verbs, on demand, with the source and a quote, and ends with an account (§1.7)", () => {
   const { front, body } = parts(ingestCommand("northwind/brain-acme"));
   assert.ok(front.description && !front.description.includes("\n"));
-  assert.equal(front["allowed-tools"], "Bash(kioku *)", "the tool, through the skill's verbs; no reader of its own");
+  assert.equal(
+    front["allowed-tools"],
+    CLAUDE_ALLOWED_TOOLS,
+    "the tool, through the skill's verbs; no reader of its own",
+  );
   assert.match(body, /exists only in sessions opened in its folder/);
   assert.match(body, /--brain northwind\/brain-acme/, "everything goes to this brain");
   assert.match(body, /kioku page save/);

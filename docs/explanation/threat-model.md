@@ -39,16 +39,32 @@ reach.
 - **A brain reads only its own files**: a symbolic link, or a path that leaves
   the brain's folder, is read as missing (§3.1), so a committed link cannot
   bring a file of the machine's, `~/.aws/credentials` say, into the summary;
-  the validator names every link (§5.1 rule 12).
-- **A page cannot restructure the summary**: its headings are pushed down when
-  the summary is built (`src/core/session/summary.ts`); nor what a prompt
-  recalls, where each page is one line whatever its title holds
-  (`src/core/session/recall.ts`).
+  the validator names every link (§5.1 rule 12). Nor is a brain that holds a
+  link written to (`assertNoLinks`, `src/core/brain/inside.ts`): a write would
+  read a page or the front page through it and publish what it read, or lay a
+  file at its target. A write's temporary file has a name nobody can know and
+  is created or the write fails (`src/core/fs/atomic.ts`).
+- **A tool's plugin is the one it was built with**: the bundle carries the
+  checksum of its plugin's archive, and unpacks an archive handed to it
+  (`update --prepare --archive`, the installer's hand-over) only when it is
+  that one, so an agent misled into running it replaces no hooks.
+- **A page cannot restructure the summary** (§4.1): every heading in it,
+  however written, is pushed below the tool's heading for it and an open code
+  fence is closed (`demote`, `src/core/session/summary.ts`); a list's line
+  ends with where the tool says the page is, never with what the page says;
+  nor what a prompt recalls, where each page is one line whatever its title
+  holds (`src/core/session/recall.ts`). **Nor can a `kioku.yaml`**, a brain's
+  or an unvetted folder's: an address is one line of text or is refused, a
+  namespace is listed only under a name one can have, and the namespaces have
+  a room they do not pass, so they never push out the Rules.
 - **A Rule a teammate changes is said to the person** (§1.2): a Rule reaches
   every session whole, so one added, changed, retired or removed in a shared
   brain by someone else is named at the next session's start, with who the
   commit says changed it, in a notice that cannot be muted
-  (`src/core/session/rule-news.ts`). The name is the commit's, a label and not
+  (`src/core/session/rule-news.ts`). What is named is decided by what the
+  Rules say, read with the summary's own test of what a Rule is, and by
+  nothing the commit says of itself: not its subject, its author or the folder
+  of the file. The name is the commit's, a label and not
   a proof, and the notice comes with the Rule, not before it: the session that
   says it already holds it.
 - **Rows come from the tool's result** (principle 5): a page cannot make the
@@ -64,19 +80,33 @@ reach.
 - **`Kioku-Via` is a label, not a proof**: any process can write that trailer,
   and no check relies on it.
 - **Anything else the agent may do** (edit code, run commands) is the host's
-  permission model; Kioku adds only the allowance of its own verbs once its
-  skill is loaded.
+  permission model; Kioku adds only the allowance of the verbs that read and
+  write the memory once its skill is loaded (§6.2), never of the ones that
+  set a machine up or update the tool, and a body's file is one of the
+  session's folder (§6.1): a page that steers the agent has the memory to
+  write to, not the machine to read.
 - **Trusting an owner trusts everything it publishes**, later repositories
   included.
 
 ## Secrets and identifiers
 
 Layer 1 of §1.5 is enforced by the skill and by the validator's patterns,
-which every write runs before committing: line by line, the shapes of common
-hosts and clouds and long `label: value` assignments, so a short password, a
-split or encoded value or an unknown provider's token passes, and only what
-goes through the tool is seen, not a commit pushed with git. A finding names
-the pattern, never the match. Layers 2 and 3 rest on the skill's judgement.
+which every write runs before committing, over every file it lays, a
+namespace's index and the front page as much as a page: line by line, the
+shapes of common hosts and clouds, `label: value` assignments as a variable,
+Markdown or a sentence writes them, a password of eight characters or more
+with a letter and a digit, and credentials in an address or a command line. A
+password of letters alone, a value on the line after its label, an encoded
+value or an unknown provider's token passes, and only what goes through the
+tool is seen, not a commit pushed with git. A finding names the pattern, never
+the match, and a page refused for its title is not named by it. Each pattern
+is bounded, so a line of any length is read in time that grows with it. Layers
+2 and 3 rest on the skill's judgement.
+
+What a person's own machine holds stays the person's: `~/.kioku/` is theirs
+alone to read (§2.5), an address is written into a project folder without the
+password or token it carries (§2.4), and a page of the personal brain takes to
+a shared one only what was written again for it (§1.3).
 
 A secret that reaches a brain stays in git history after `forget`. Rotating it
 is the remedy; rewriting history is the person's, outside Kioku.
@@ -90,8 +120,17 @@ is the remedy; rewriting history is the person's, outside Kioku.
   replaced; a build provenance attestation would. The bundle downloaded runs
   once before it is active, after its check, to put its plugin in place: the
   code every `kioku` call would run once it is.
-- **No update installs itself.** A release reaches a machine only by the
-  person's `kioku update`, installer or package manager. A bad release still
+- **No update installs itself, and none runs by itself.** A release reaches
+  a machine only by the person's `kioku update`, installer or package manager;
+  the daily look reads the release's checksum and the version it says, and
+  runs nothing of it, so a release that was replaced can be withdrawn before
+  any machine has run it.
+- **The release is built where nothing can write.** The workflow's job that
+  installs the dependencies, runs the tests and Claude Code holds a token that
+  only reads, and hands over the bundle it built before it ran any of them;
+  the job with the token that publishes runs our own script on that and
+  nothing else, and every action is pinned to a commit (§6.4). A dependency
+  the build itself needs can still change what is built. A bad release still
   rewrites the files the tool owns in every brain of a machine that installs
   it; `update` keeps the previous version and says how to go back.
 - **The embedding engine and model** come from pinned URLs, checked against a

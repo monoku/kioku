@@ -2,6 +2,7 @@ import { brainRepoOfKey } from "../config/brain-ref.ts";
 import { existsSync, mkdirSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { assertWritableFormat, readBrainConfig } from "../brain/brain.ts";
+import { assertNoLinks } from "../brain/inside.ts";
 import { userError } from "../errors.ts";
 import { writeAtomic } from "../fs/atomic.ts";
 import { commitOrRestore, gitQuiet, type Change } from "../git.ts";
@@ -76,6 +77,7 @@ export async function refreshBrain(
   const lock = await lockBrain(brain.root);
   let commit: string;
   try {
+    assertNoLinks(top, brainRepoOfKey(brain.key));
     const before: Change[] = changed.map((f) => ({
       rel: f.rel,
       before: existsSync(join(top, f.rel)) ? readFileSync(join(top, f.rel), "utf8") : undefined,

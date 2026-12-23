@@ -7,6 +7,7 @@ import {
   parseName,
   repoKey,
   sameRepository,
+  withoutCredentials,
   type BrainRef,
 } from "../config/brain-ref.ts";
 import {
@@ -193,12 +194,15 @@ export async function initRepository(home: string, cwd: string, o: InitOptions):
   // A link by name alone takes the address of its brain once it has one, so a teammate can clone it (§2.4).
   const after = readMachineConfig(home) ?? emptyConfig();
   const addressed: string[] = [];
+  // The file travels with the code, to more people than the brain does: an address is written without what git
+  // was given to get in (§2.4).
   const withAddress = (ref: BrainRef | undefined): BrainRef | undefined => {
-    if (ref === undefined || ref.url !== undefined) return ref;
+    if (ref === undefined) return ref;
+    if (ref.url !== undefined) return { ...ref, url: withoutCredentials(ref.url) };
     const url = addressOf(after, home, ref);
     if (url === undefined) return ref;
     addressed.push(repoKey(ref));
-    return { ...ref, url };
+    return { ...ref, url: withoutCredentials(url) };
   };
   const next: CodeRepoConfig = {
     form: "code",

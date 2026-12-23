@@ -149,6 +149,9 @@ test("claude code: a namespace add the shell is about to run is read with its pa
     path: "a/b",
     summary: "it is a",
   });
+  // `--json` is the tool's own wherever it is written: the same call, and the same question.
+  for (const command of ["kioku --json namespace add a/b --summary x", "kioku namespace --json add a/b --summary x"])
+    assert.deepEqual(h.parseNamespaceAdd!(bash(command)), { path: "a/b", summary: "x" }, command);
   assert.deepEqual(h.parseNamespaceAdd!(bash("kioku namespace add 'q x' --summary It\\'s")), {
     path: "q x",
     summary: "It's",

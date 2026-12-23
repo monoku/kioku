@@ -6,7 +6,7 @@ import { join } from "node:path";
 import { appendEvidence, serializeBrainFile } from "../../src/core/brain/file.ts";
 import { buildBody, createPage } from "../../src/core/brain/page.ts";
 import { parseBrainReference } from "../../src/core/config/brain-ref.ts";
-import { readMachineConfig } from "../../src/core/config/machine.ts";
+import { readMachineConfig, updateMachineConfig } from "../../src/core/config/machine.ts";
 import { conflictsPath, lintReportPath } from "../../src/core/state.ts";
 import { validateBrain } from "../../src/core/validate/validate.ts";
 import { VERSION } from "../../src/version.ts";
@@ -529,6 +529,22 @@ test("a brain linked by name and published since: init alone writes its address,
       readFileSync(join(repo, "kioku.yaml"), "utf8"),
       `brain: { name: northwind/brain-acme, url: ${shared} }\n`,
     );
+
+    // An address the machine holds with what gets git in: the file travels with the code, and says the address alone.
+    const token = ["ghp", "_", "a1B2".repeat(9)].join("");
+    const recorded = (url: string) =>
+      updateMachineConfig((c) => void (c.repositories["northwind/brain-acme"] = url), home);
+    await recorded(`https://ci-bot:${token}@127.0.0.1:9/northwind/brain-acme.git`);
+    writeFileSync(join(repo, "kioku.yaml"), "brain: northwind/brain-acme\n");
+    const again = await kioku(["init"], home, { cwd: repo, terminal: true });
+    assert.equal(
+      readFileSync(join(repo, "kioku.yaml"), "utf8"),
+      "brain: { name: northwind/brain-acme, url: https://127.0.0.1:9/northwind/brain-acme.git }\n",
+      again.raw,
+    );
+    assert.ok(!again.raw.includes(token), again.raw);
+    await recorded(shared);
+    writeFileSync(join(repo, "kioku.yaml"), `brain: { name: northwind/brain-acme, url: ${shared} }\n`);
 
     const mate = join(dir, "mate");
     await kioku(["setup"], mate, { terminal: true });

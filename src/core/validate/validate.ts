@@ -9,7 +9,7 @@ import {
   segmentsOf,
 } from "../brain/namespace-name.ts";
 import { existsSync, lstatSync, readFileSync } from "node:fs";
-import { linksIn } from "../brain/inside.ts";
+import { linksIn, readInsideIfAny } from "../brain/inside.ts";
 import { join } from "node:path";
 import { brainRepoOfFolder } from "../config/brain-ref.ts";
 import { parseBrainFile, sectionsOf, withoutChangelog } from "../brain/file.ts";
@@ -172,6 +172,12 @@ export function validateBrain(root: string, name: string = brainRepoOfFolder(roo
 
   if (!existsSync(join(root, FRONT_PAGE)))
     sink.error(9, `${FRONT_PAGE} is missing at the root of the brain`, FRONT_PAGE);
+  // What is not a page holds no secret either (rule 8): the front page and each namespace's index.
+  for (const rel of listMarkdown(root).filter(isFrontPageAt)) {
+    const text = readInsideIfAny(root, rel);
+    for (const hit of text === undefined ? [] : findSecrets(text))
+      sink.error(8, `looks like ${hit.what}; it is never saved in a brain`, rel, hit.line);
+  }
   // Nothing is read through a link (§3.1): each is named, so that it is removed (rule 12).
   for (const link of linksIn(root))
     sink.error(12, `${link} is a symbolic link; the tool reads nothing through one`, link);

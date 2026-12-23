@@ -100,6 +100,16 @@ test("an address is any address git clones from, and a name never reads as one (
     path: "northwind/platform/team",
   });
   assert.equal(addressParts("/srv/acme.git"), undefined, "a folder has no host");
+  // An address that travels in the clear is one git clones, and has no owner and is no other repository (§2.4).
+  for (const clear of ["http://github.com/northwind/brain-acme.git", "git://github.com/northwind/brain-acme.git"]) {
+    assert.ok(isAddress(clear), clear);
+    assert.equal(addressParts(clear), undefined, clear);
+    assert.equal(ownerOfAddress(clear), undefined, clear);
+    assert.ok(!sameRepository(ACME, clear), clear);
+    assert.deepEqual(nameOfAddress(clear), { owner: "northwind", repo: "brain-acme" }, "its name is still read");
+  }
+  // A scheme git hands to a program of that name is no address.
+  for (const other of ["ext://sh/x/y", "fd://3/a/b", "transport://host/a/b"]) assert.ok(!isAddress(other), other);
   assert.deepEqual(nameOfAddress(ACME), { owner: "northwind", repo: "brain-acme" });
   assert.deepEqual(nameOfAddress("/Volumes/shared/northwind/acme.git"), { owner: "northwind", repo: "acme" });
   assert.equal(ownerOfAddress("git@GitHub.com:northwind/brain-acme.git"), "github.com/northwind");

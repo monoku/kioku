@@ -128,6 +128,25 @@ async function fetchText(download: Download, url: string): Promise<string> {
 const BUNDLE = "kioku.mjs";
 export const PLUGIN_ARCHIVE = "kioku-plugin.tar.gz";
 
+/** The version a release says it is, in an asset of its own (§6.4): what a look reads, so that it runs nothing. */
+export const VERSION_ASSET = "kioku.version";
+
+async function releaseVersion(download: Download, base: string, which: string): Promise<string> {
+  let body: string;
+  try {
+    body = await fetchText(download, `${base}/${VERSION_ASSET}`);
+  } catch (e) {
+    throw environmentError(
+      `could not fetch the version of ${which} (${e instanceof Error ? e.message : String(e)}); nothing was changed`,
+      "update_failed",
+    );
+  }
+  const found = body.trim();
+  if (body.length > 64 || !RELEASE_VERSION.test(found))
+    throw environmentError(`${which} does not say which version it is; nothing was changed`, "update_failed");
+  return found;
+}
+
 /** The checksum a release publishes for one asset, `<sha256>  <asset>`; `which` names the release in an error. */
 async function releaseChecksum(
   download: Download,
@@ -238,16 +257,32 @@ async function placeLegacyPlugin(
 
 /**
  * What the version installed does before it is made active (§6.4): its own plugin beside its bundle, from `archive`, a
- * file the installer downloaded and checked, or else fetched from its own release and checked here.
+ * file the installer downloaded, held here to the checksum this bundle was built with, so that no other archive is
+ * ever unpacked as its plugin; or else fetched from its own release and checked against that release's checksum.
  */
 export async function prepareOwnPlugin(
   d: InstallDirs,
   version: string,
   download: Download,
   releases: string,
-  archive?: string,
+  archive?: { file: string; sha256: string | undefined },
 ): Promise<void> {
-  if (archive !== undefined) return placePlugin(d, version, archive);
+  if (archive !== undefined) {
+    let held: string | undefined;
+    try {
+      held = sha256Of(archive.file);
+    } catch {
+      held = undefined;
+    }
+    if (archive.sha256 === undefined || held !== archive.sha256)
+      throw environmentError(
+        archive.sha256 === undefined
+          ? "this build carries no checksum of its plugin, so it takes no archive; nothing was changed"
+          : "the archive is not the plugin this version was built with; nothing was changed",
+        "update_failed",
+      );
+    return placePlugin(d, version, archive.file);
+  }
   const base = versionAssets(releases, version);
   const which = `the release of ${version}`;
   const file = await fetchAsset(
@@ -301,6 +336,14 @@ export async function updateFromRelease(
   const have = existsSync(currentBundle(d)) ? sha256Of(currentBundle(d)) : undefined;
   const dryRun = mode !== "install";
   if (have === sha) return { status: "current", version: was, was, installed: false, pruned: [], dryRun };
+  // A look reads which version the release says it is, and runs nothing of it (§6.4): what a release holds runs on
+  // a machine only when the person installs it.
+  if (dryRun) {
+    const found = version ?? (await releaseVersion(download, base, which));
+    if (version === undefined && was !== null && !newerThan(found, was))
+      return { status: "current", version: was, latest: found, was, installed: false, pruned: [], dryRun };
+    return { status: "available", version: found, was, installed: false, pruned: [], dryRun };
+  }
   const scratch = await steps.runAsync(
     {
       doing: `Downloading ${which}`,
@@ -318,7 +361,6 @@ export async function updateFromRelease(
     // The latest release takes a machine forward only: one on a build of its own newer than the latest stays there.
     if (version === undefined && was !== null && !newerThan(found, was))
       return { status: "current", version: was, latest: found, was, installed: false, pruned: [], dryRun };
-    if (dryRun) return { status: "available", version: found, was, installed: false, pruned: [], dryRun };
     // The version downloaded puts its own plugin in place, before `current` moves (§6.2, §6.4); one from before the
     // hand-over gets it from this version, in the one layout those releases have.
     const fresh = !existsSync(versionDir(d, found));

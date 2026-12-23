@@ -43,7 +43,9 @@ function once(text, from, to, what) {
 /** Codex's skill, from the text of Claude Code's. */
 export function codexSkill(claude) {
   // What Claude Code's front matter asks of Claude Code: its leave for the tool, and its menu.
-  let text = once(claude, "allowed-tools: Bash(kioku *)\nuser-invocable: false\n", "", "its two front matter lines");
+  const lines = /^allowed-tools: .*\nuser-invocable: false\n/m.exec(claude)?.[0];
+  if (lines === undefined) throw new Error("Codex's skill: Claude Code's skill should hold its two front matter lines");
+  let text = once(claude, lines, "", "its two front matter lines");
   const from = text.indexOf("Run `kioku` by name");
   const to = text.indexOf("The answer is JSON:");
   if (from < 0 || to < from) throw new Error("Codex's skill: Claude Code's skill should say how the tool is called");

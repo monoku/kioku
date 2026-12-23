@@ -37,7 +37,11 @@ A brain is files inside its folder. The tool reads none through a symbolic
 link, nor at a path that leaves the folder: a page, `BRAIN.md`, an `INDEX.md`
 or `kioku.yaml` that is a link, or under one, is read as missing, so a brain
 cannot put a file of the machine's into the agent's context; the validator
-names every link (§5.1 rule 12).
+names every link (§5.1 rule 12). Nor does the tool write to a brain that holds
+one, anywhere outside `.git`: a write reads what it changes and lays files in
+place, and through a link either would reach a file that is not the brain's.
+The write answers `error` with code `brain_has_links` and the first link, and
+changes nothing, until whoever looks after the brain removes them.
 
 ## 3.2 Namespaces
 

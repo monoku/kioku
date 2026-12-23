@@ -4,7 +4,12 @@ Kioku follows git flow. A release is merging a branch `release/v<version>`
 (or `hotfix/v<version>`) into `main` through its pull request: the `release`
 workflow sees the version in `package.json` move, tests the commit `main` is
 then at, builds the bundle and the plugin from it and publishes them, creating
-the tag `v<version>` on it (spec §6.4).
+the tag `v<version>` on it (spec §6.4). The workflow is two jobs: `build`,
+which can write nothing, builds the assets first and then runs the checks;
+`publish`, the only one with the token that writes, runs
+`.github/scripts/publish-release.mjs` on what `build` handed over and nothing
+else. An action is added to a workflow by its commit, with its version in a
+comment; a test holds both.
 
 ## Before
 
@@ -45,7 +50,7 @@ features go there. Everything the branch holds when it is merged is released.
 
 Merge the pull request into `main` **with a merge commit**: that is the
 release. What it publishes is spec §6.4: the assets are `kioku.mjs`,
-`kioku-plugin.tar.gz` and a `.sha256` for each, the notes the version's
+`kioku-plugin.tar.gz`, a `.sha256` for each and `kioku.version`, the notes the version's
 `CHANGELOG.md` section. It refuses a version the plugin's manifest does not
 share, and a check that fails publishes nothing and leaves no tag: when what
 failed was passing (GitHub, the network), re-run the workflow from the Actions

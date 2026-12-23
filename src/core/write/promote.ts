@@ -5,7 +5,7 @@ import { isFrontPageAt } from "../brain/brain.ts";
 import { parseBrainFile } from "../brain/file.ts";
 import { isRetired } from "../brain/lifecycle.ts";
 import { placementOf } from "../brain/kinds.ts";
-import { afterCommit, userError } from "../errors.ts";
+import { afterCommit, namedError, userError } from "../errors.ts";
 import type { TargetBrain } from "./apply.ts";
 import type { WriteContext } from "./apply.ts";
 import { forget, retire, save, type Done, type NeedsNamespace, type Similar } from "./verbs.ts";
@@ -75,15 +75,25 @@ export async function promote(
 
   const front = parsed.file.front;
   const title = input.title ?? front.getString("title") ?? rel;
+  // What a personal page says of itself was written for one person (§1.3): its summary and its other names are
+  // written again for the destination like its body, never carried there unread.
+  const personal = from.tier === "personal";
+  if (personal && input.summary === undefined)
+    throw namedError(
+      (n) => `a page of a personal brain is promoted with its ${n.field("summary")} written for the destination too`,
+    );
   const summary = input.summary ?? front.getString("summary");
-  const aliases = input.aliases ?? front.getList("aliases");
+  const aliases = input.aliases ?? (personal ? undefined : front.getList("aliases"));
   const result = await save(
     to,
     {
       kind: place.kind,
       ...(place.sub !== undefined && { sub: place.sub }),
       title,
-      source: `Promoted from ${brainRepoOfKey(from.key)}: ${rel}`,
+      // The path of a personal page is its title as the person wrote it: the brain is named, the page is not.
+      source: personal
+        ? `Promoted from ${brainRepoOfKey(from.key)}`
+        : `Promoted from ${brainRepoOfKey(from.key)}: ${rel}`,
       ...(summary !== undefined && { summary }),
       ...(aliases !== undefined && aliases.length > 0 && { aliases }),
       ...(input.namespace !== undefined && { namespace: input.namespace }),
