@@ -105,7 +105,7 @@ test("a session that starts anew in the folder is given the handoff, as a note a
     );
     assert.match(s, /It is a note, not memory, and may be stale/);
     assert.ok(s.includes("Next: the migration for old rows."));
-    assert.match(s, /^#### A heading of its own$/m, "its headings sit under the part's own");
+    assert.match(s, /^##### A heading of its own$/m, "its headings sit under the part's own");
     assert.doesNotMatch(await opening(w), /left off/, "a part of its own: nothing of it in the summary's");
     assert.match(await start(w, "clear"), /where the last session here left off/, "a cleared session starts anew");
     for (const source of ["resume", "compact"]) assert.equal(await start(w, source), "", source);

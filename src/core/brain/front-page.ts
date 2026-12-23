@@ -2,7 +2,7 @@ import type { Tier } from "../config/folder-config.ts";
 import { FRONT_PAGE, isFrontPageAt, listMarkdown, readBrainConfig } from "./brain.ts";
 import { readInsideIfAny } from "./inside.ts";
 import { descriptionOf, isGenericDescription } from "./namespace-index.ts";
-import { parentOf } from "./namespace-name.ts";
+import { isNamespacePath, parentOf } from "./namespace-name.ts";
 
 /** The front page `kioku brain create` writes (§3.2): a personal brain's is named by the brain, never by who the person is (§2.3). */
 export const createdFrontPage = (name: string, tier: Tier): string =>
@@ -55,7 +55,7 @@ export const underTitle = (text: string): string =>
 /** The tool's section as the brain stands (§3.2): a line per top-level namespace, with what it says it is for; empty with none. */
 export function namespacesSection(root: string): string {
   const lines = readBrainConfig(root)
-    .namespaces.filter((n) => parentOf(n) === undefined)
+    .namespaces.filter((n) => parentOf(n) === undefined && isNamespacePath(n))
     .map((namespace) => {
       const index = readInsideIfAny(root, `knowledge/${namespace}/INDEX.md`);
       const summary = index === undefined ? undefined : descriptionOf(index);

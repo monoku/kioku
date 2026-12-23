@@ -8,6 +8,7 @@ import { parseFolderConfig, type BrainConfig, type Tier } from "../config/folder
 import { KiokuError, type Naming, PLAIN, userError } from "../errors.ts";
 import { writeAtomic } from "../fs/atomic.ts";
 import { commitOrRestore, gitQuiet, type Change } from "../git.ts";
+import { recordOwnRules } from "../session/rule-news.ts";
 import { validatePages, type Finding } from "../validate/validate.ts";
 import { clearPending, recordPending } from "./pending.ts";
 import { type BrainRepo, freshen, lockBrain, pushBrain, repoOf, type Conflict } from "./publish.ts";
@@ -177,6 +178,7 @@ export async function applyChanges(
   const lock = await lockBrain(repo);
   let commit: string;
   let findings: Finding[];
+  let written: { rel: string; before: string | undefined; text: string | null }[] = [];
   try {
     assertNoLinks(brain.root, brainRepoOfKey(brain.key));
     const changed = changedSince(brain.root, seen, changes);
@@ -195,6 +197,7 @@ export async function applyChanges(
       const path = join(brain.root, c.rel);
       return { rel: c.rel, before: existsSync(path) ? readFileSync(path, "utf8") : undefined };
     });
+    written = changes.map((c, i) => ({ rel: c.rel, before: before[i]!.before, text: c.text }));
     const restore = () => {
       for (const b of before) {
         const path = join(brain.root, b.rel);
@@ -228,6 +231,8 @@ export async function applyChanges(
   } finally {
     lock.release();
   }
+  // A Rule this write left as it is, is no news to this machine (§1.2).
+  if (brain.tier !== "personal") await recordOwnRules(w.home, brain.key, written);
   return { commit, publication: await publish(brain, w.home, w.now, repo, commit), warnings: findings };
 }
 

@@ -16,6 +16,21 @@ What changed in each version of Kioku. What is true now is in the
 - **A tool unpacks only its own plugin.** `kioku update --prepare --archive`,
   what the installer runs, took any archive as the plugin; it now takes only
   the one the bundle was built with, by a checksum the bundle carries.
+- **Nothing a brain or a folder holds reads as the summary's own.** A
+  `kioku.yaml` could put lines in the tool's voice at the top of a session's
+  summary, through a brain's address in an unvetted folder or a namespace's
+  name in a shared brain, and enough namespaces pushed every Rule out; a page
+  could forge a section or a Rule of another brain with a heading written
+  another way, an unclosed code fence, a long summary or its file's name. An
+  address is now one line of text or is refused, namespaces are listed only
+  under a name one can have and within their room, every heading of a page
+  goes below the tool's (one level lower than before), and a list's line
+  always ends with where the tool says the page is.
+- **A Rule that changed is said by what it says.** The notice of a Rule
+  changed in a shared brain skipped a Rule kept outside `rules/`, a commit
+  whose subject began `confirm:` or `link:`, and one made in the person's
+  name. It now compares what a session is given of each Rule, whatever the
+  commit says of itself.
 - **A commit is never left out of a publish.** When two machines changed the
   front page's list of namespaces and git then could not make the commit, the
   commit was dropped; it is now set aside on the conflict's branch with the

@@ -150,10 +150,24 @@ export function parseOwner(input: string): { host: string; owner: string } | und
 
 export type RefResult = { ok: true; ref: BrainRef } | { ok: false; reason: string };
 
-/** An address checked for what git would misread: one that begins with `-`. */
+/** A value a message quotes: one line of text, and short, whatever the file held. */
+const shown = (value: string): string =>
+  value
+    .replace(/[\s\u0000-\u001f\u007f-\u009f\u2028\u2029]+/g, " ")
+    .trim()
+    .slice(0, 120);
+
+/** An address checked for what git would misread: one that begins with `-`, or that is not one line of text. */
 function addressOf(value: string, field: string): RefResult | string {
   if (looksLikeOption(value))
-    return { ok: false, reason: `\`${field}\` begins with -, which git would read as an option: ${value}` };
+    return { ok: false, reason: `\`${field}\` begins with -, which git would read as an option: ${shown(value)}` };
+  // An address is one line of text (§2.2): a line break or a control character in it is not git's to read, and would
+  // be said to the person and the agent as it is.
+  if (/[\u0000-\u001f\u007f-\u009f\u2028\u2029]/.test(value.trim()))
+    return {
+      ok: false,
+      reason: `\`${field}\` is not an address: it holds a line break or a character that is not text`,
+    };
   return addressUrl(value);
 }
 
@@ -173,11 +187,11 @@ export function parseBrainReference(value: unknown, field: string): RefResult {
       return name === undefined
         ? {
             ok: false,
-            reason: `\`${field}\` is an address that says no name; write \`{ name: <owner>/<repo>, url: ${value} }\``,
+            reason: `\`${field}\` is an address that says no name; write \`{ name: <owner>/<repo>, url: ${shown(value)} }\``,
           }
         : { ok: true, ref: { ...name, url } };
     }
-    return { ok: false, reason: `\`${field}\` is not a brain's name, such as northwind/app-brain: ${value}` };
+    return { ok: false, reason: `\`${field}\` is not a brain's name, such as northwind/app-brain: ${shown(value)}` };
   }
   if (typeof value === "object" && value !== null && !Array.isArray(value)) {
     const obj = value as Record<string, unknown>;
