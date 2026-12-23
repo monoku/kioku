@@ -384,8 +384,9 @@ function runClaude(prompt: string, resume: string | undefined): Ran {
       // This checkout's plugin, in place of an installed one: the settings' CLAUDE_CODE_PLUGIN_DIRS is not enough.
       "--plugin-dir",
       join(root, "plugins", "claude-code"),
+      // The skill's own allowance carries the tool (§6.2): a session is given no leave for it here, so a verb the
+      // skill does not allow is refused, as it would be asked about with a person there.
       "--allowedTools",
-      "Bash(kioku *)",
       "Skill",
       ...(resume === undefined ? [] : ["--resume", resume]),
     ],

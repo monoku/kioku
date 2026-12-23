@@ -130,6 +130,12 @@ export interface Harness {
   parseSessionId: (raw: string) => string | undefined;
   /** The answer that lets the host load a skill without asking; absent with `parseSkillUse`. */
   allowSkillAnswer?: () => HookAnswer;
+  /**
+   * The shell command a pre-tool hook is told is about to run, and the answer that lets a verb of the memory run
+   * without asking (§6.2); both absent where the host's own rules let it (§6.2).
+   */
+  parseShellCommand?: (raw: string) => string | undefined;
+  allowVerbAnswer?: () => HookAnswer;
   /** Read the `kioku namespace add` a pre-tool hook is told the shell is about to run; undefined for any other command. */
   parseNamespaceAdd: (raw: string) => NamespaceAdd | undefined;
   /**

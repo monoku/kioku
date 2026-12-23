@@ -84,6 +84,56 @@
             "type": "command",
             "if": "Bash(kioku namespace --json add *)",
             "command": "bash \"${CLAUDE_PLUGIN_ROOT}/hooks/kioku.sh\" hook pre-tool-use"
+          },
+          {
+            "type": "command",
+            "if": "Bash(kioku page*)",
+            "command": "bash \"${CLAUDE_PLUGIN_ROOT}/hooks/kioku.sh\" hook pre-tool-use"
+          },
+          {
+            "type": "command",
+            "if": "Bash(kioku namespace*)",
+            "command": "bash \"${CLAUDE_PLUGIN_ROOT}/hooks/kioku.sh\" hook pre-tool-use"
+          },
+          {
+            "type": "command",
+            "if": "Bash(kioku handoff*)",
+            "command": "bash \"${CLAUDE_PLUGIN_ROOT}/hooks/kioku.sh\" hook pre-tool-use"
+          },
+          {
+            "type": "command",
+            "if": "Bash(kioku brain log*)",
+            "command": "bash \"${CLAUDE_PLUGIN_ROOT}/hooks/kioku.sh\" hook pre-tool-use"
+          },
+          {
+            "type": "command",
+            "if": "Bash(kioku brain stats*)",
+            "command": "bash \"${CLAUDE_PLUGIN_ROOT}/hooks/kioku.sh\" hook pre-tool-use"
+          },
+          {
+            "type": "command",
+            "if": "Bash(kioku brain lint*)",
+            "command": "bash \"${CLAUDE_PLUGIN_ROOT}/hooks/kioku.sh\" hook pre-tool-use"
+          },
+          {
+            "type": "command",
+            "if": "Bash(kioku brain sources*)",
+            "command": "bash \"${CLAUDE_PLUGIN_ROOT}/hooks/kioku.sh\" hook pre-tool-use"
+          },
+          {
+            "type": "command",
+            "if": "Bash(kioku brain describe*)",
+            "command": "bash \"${CLAUDE_PLUGIN_ROOT}/hooks/kioku.sh\" hook pre-tool-use"
+          },
+          {
+            "type": "command",
+            "if": "Bash(kioku brain conflicts*)",
+            "command": "bash \"${CLAUDE_PLUGIN_ROOT}/hooks/kioku.sh\" hook pre-tool-use"
+          },
+          {
+            "type": "command",
+            "if": "Bash(kioku brain validate*)",
+            "command": "bash \"${CLAUDE_PLUGIN_ROOT}/hooks/kioku.sh\" hook pre-tool-use"
           }
         ]
       },

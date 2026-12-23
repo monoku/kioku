@@ -12,6 +12,7 @@ import {
 } from "./claude-code-settings.ts";
 import {
   allowSkillAnswer,
+  allowVerbAnswer,
   askAnswer,
   compactInstructionsAnswer,
   parseNamespaceAdd,
@@ -22,6 +23,7 @@ import {
   toolContextAnswer,
   parseSessionId,
   parseSessionStart,
+  parseShellCommand,
   parseSkillUse,
   parseToolResult,
   parseUserPrompt,
@@ -88,6 +90,8 @@ export function claudeCode(home: string, env: NodeJS.ProcessEnv): Harness {
     allowSkillAnswer,
     parseNamespaceAdd,
     askAnswer,
+    parseShellCommand,
+    allowVerbAnswer,
     persistPath,
     integration: {
       found: () => claudeFound(home, configDir, env),

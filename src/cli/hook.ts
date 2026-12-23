@@ -7,7 +7,8 @@ import { entriesFor, labelled, nextTurn, ownTurn, readJournal, record } from "..
 import { compactInstructions, savedTitles } from "../core/session/compact.ts";
 import { followedIn } from "../core/session/followed.ts";
 import { attachPages, pagesOfJournal } from "../core/handoff.ts";
-import { kiokuCall } from "../core/shell-words.ts";
+import { kiokuCall, soleKiokuCall } from "../core/shell-words.ts";
+import { isAgentCall } from "../harness/agent-verbs.ts";
 import { jsonLines } from "../core/util.ts";
 import { resolveChain } from "../core/config/chain.ts";
 import { labelsFor } from "../core/session/labels.ts";
@@ -307,9 +308,9 @@ export const postToolUse: Handler = guarded(async (harness, ctx) => {
 
 /**
  * The `PreToolUse` hooks (§6.2). On the skill tool: lets Claude Code load Kioku's own skill without asking, for that
- * skill and no other; a plugin cannot ship allow rules,
- * and a rule on the shell is not needed, since the skill allows the verbs an agent uses once loaded (`AGENT_VERBS`). On the shell, before
- * `kioku namespace add`: has the host ask the person, with the path and the description, since a namespace is
+ * skill and no other; a plugin cannot ship allow rules. On the shell, before a verb an agent uses (`AGENT_VERBS`)
+ * written as one plain call: lets it run, since the skill's own allowance holds only in the turn that loaded it, and
+ * a save comes in any turn. Before `kioku namespace add`: has the host ask the person, with the path and the description, since a namespace is
  * structure and the person confirms each one (§3.2), whatever `display.mute` holds. A host whose hooks can do neither
  * has its own rules ask, and loads a skill through no tool (§6.2): nothing is answered there.
  */
@@ -317,6 +318,13 @@ export const preToolUse: Handler = guarded(async (harness, ctx) => {
   const raw = await ctx.stdin();
   const added = harness.parseNamespaceAdd(raw);
   if (added !== undefined) return harness.askAnswer?.(render(namespaceQuestion(added), { color: false }));
+  // A verb of the memory, written as one plain call, runs without the person being asked, the skill loaded or not
+  // (§6.2): a save in a later turn asks nothing. Any other line is the host's to decide on.
+  const command = harness.parseShellCommand?.(raw);
+  if (command !== undefined) {
+    const words = soleKiokuCall(command);
+    return words !== undefined && isAgentCall(words) ? harness.allowVerbAnswer?.() : undefined;
+  }
   if (harness.parseSkillUse?.(raw) !== PLUGIN_SKILL) return undefined;
   // Kioku's skill loaded is a read of the session's journal (§4.6).
   record(ctx.home, harness.parseSessionId(raw), [{ what: "skill", arrow: "read" }], ctx.now());

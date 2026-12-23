@@ -76,6 +76,11 @@ What changed in each version of Kioku. What is true now is in the
   publishes ran the dependencies, the tests and Claude Code beside the token
   that writes. It is now two jobs, the one that publishes running only its own
   script on what the other built, and every action is pinned to a commit.
+- **A save in a later turn asks nothing.** In Claude Code the skill's leave
+  for the tool held only in the turn that loaded it, so a second save, or a
+  read without the skill, asked the person. A hook now lets a verb of the
+  memory run when the line is that call alone, with nothing the shell would
+  expand, pipe or redirect; any other line is asked about as before.
 - **A commit is never left out of a publish.** When two machines changed the
   front page's list of namespaces and git then could not make the commit, the
   commit was dropped; it is now set aside on the conflict's branch with the

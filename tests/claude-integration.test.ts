@@ -1,5 +1,5 @@
 import { test } from "node:test";
-import { CLAUDE_ALLOWED_TOOLS } from "../src/harness/agent-verbs.ts";
+import { AGENT_FILTERS, CLAUDE_ALLOWED_TOOLS } from "../src/harness/agent-verbs.ts";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -94,10 +94,13 @@ test("the plugin's hooks run its own wrapper, one handler per event, the journal
   assert.equal(hooks.PreToolUse![1]!.matcher, "Bash");
   assert.deepEqual(
     hooks.PreToolUse![1]!.hooks,
-    ["Bash(kioku namespace add *)", "Bash(kioku --json namespace add *)", "Bash(kioku namespace --json add *)"].map(
-      (filter) => ({ type: "command", if: filter, command: run("pre-tool-use") }),
-    ),
-    "the person confirms each namespace, however the call is written (§3.2)",
+    [
+      "Bash(kioku namespace add *)",
+      "Bash(kioku --json namespace add *)",
+      "Bash(kioku namespace --json add *)",
+      ...AGENT_FILTERS,
+    ].map((filter) => ({ type: "command", if: filter, command: run("pre-tool-use") })),
+    "the person confirms each namespace, however the call is written (§3.2), and a verb of the memory runs unasked (§6.2)",
   );
   assert.equal(hooks.PreToolUse!.length, 3);
   assert.equal(hooks.PreToolUse![2]!.matcher, "Read|Edit|Write|NotebookEdit", "the tools that read or change one file");
