@@ -318,7 +318,9 @@ The installer downloads the bundle and the plugin's archive from the latest
 release, with a plain download and no account, checks each against its
 checksum (§6.4), and installs nothing when one disagrees. The bundle it
 downloaded unpacks the archive, so that how a release lays its plugin out is
-known only to that release's tool. It keeps one folder
+known only to that release's tool; a bundle carries the checksum of the
+archive it was built with and unpacks no other as its plugin, whoever hands
+it one. It keeps one folder
 per version, the plugin beside the bundle, and marks the active one, which the
 launcher `kioku` runs, or the build a developer names; run again, it moves the
 mark to the latest release, as `kioku update` does. In a terminal it then runs

@@ -39,7 +39,15 @@ reach.
 - **A brain reads only its own files**: a symbolic link, or a path that leaves
   the brain's folder, is read as missing (§3.1), so a committed link cannot
   bring a file of the machine's, `~/.aws/credentials` say, into the summary;
-  the validator names every link (§5.1 rule 12).
+  the validator names every link (§5.1 rule 12). Nor is a brain that holds a
+  link written to (`assertNoLinks`, `src/core/brain/inside.ts`): a write would
+  read a page or the front page through it and publish what it read, or lay a
+  file at its target. A write's temporary file has a name nobody can know and
+  is created or the write fails (`src/core/fs/atomic.ts`).
+- **A tool's plugin is the one it was built with**: the bundle carries the
+  checksum of its plugin's archive, and unpacks an archive handed to it
+  (`update --prepare --archive`, the installer's hand-over) only when it is
+  that one, so an agent misled into running it replaces no hooks.
 - **A page cannot restructure the summary**: its headings are pushed down when
   the summary is built (`src/core/session/summary.ts`); nor what a prompt
   recalls, where each page is one line whatever its title holds
