@@ -70,11 +70,13 @@ brains under an owner of its own, `northwind/`, and a person theirs, so that two
 brains a machine may need never share a name.
 
 Wherever an address is taken (`brain clone`, `init`, `brain publish --remote`) it
-is any address git clones from: https, ssh, `git@host:path.git` or `ssh://…`,
-`file://` or a folder, written as a path that begins with `/`, `./`, `../` or
+is an address git clones by itself: https, ssh, `git@host:path.git` or `ssh://…`,
+`http://` and `git://`, `file://` or a folder, written as a path that begins with `/`, `./`, `../` or
 `~`. `host/path`, whose first segment has a dot, is read as
 `https://<host>/<path>.git`; Kioku has no default host, and a name never reads as
-an address, for it has two segments, no dot and no leading `/`, `.` or `~`. An address that begins with `-`
+an address, for it has two segments, no dot and no leading `/`, `.` or `~`.
+Any other scheme, which git would hand to a program of that name, is no
+address, and git is run so that it reaches a repository by these and no other. An address that begins with `-`
 is refused wherever one is taken, and so is one that holds a line break or a
 character that is not text: it is one line, said to the person and the agent
 as it is. **An address has a host and an owner only
@@ -151,7 +153,8 @@ machine trusts it. A brain is trusted when it is in `repositories` of the
 machine configuration (§2.5), when the owner of its address, the host and the
 first segment of its path, `github.com/northwind`, is in `trust.owners`, which
 never reaches another host and takes no address Kioku and git could read
-differently (§2.2), or when it is the personal brain or the machine
+differently (§2.2), nor one that travels in the clear: `http://` and `git://`
+have no owner, and are not the repository an https or ssh address names, or when it is the personal brain or the machine
 configuration's `team`, both the person's own act, or a brain made on this
 machine; every brain the folder names is checked on its own. **Trust follows the
 address, never the name**: a name is what a brain says of itself, and anyone can

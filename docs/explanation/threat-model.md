@@ -80,8 +80,11 @@ reach.
 - **`Kioku-Via` is a label, not a proof**: any process can write that trailer,
   and no check relies on it.
 - **Anything else the agent may do** (edit code, run commands) is the host's
-  permission model; Kioku adds only the allowance of its own verbs once its
-  skill is loaded.
+  permission model; Kioku adds only the allowance of the verbs that read and
+  write the memory once its skill is loaded (§6.2), never of the ones that
+  set a machine up or update the tool, and a body's file is one of the
+  session's folder (§6.1): a page that steers the agent has the memory to
+  write to, not the machine to read.
 - **Trusting an owner trusts everything it publishes**, later repositories
   included.
 

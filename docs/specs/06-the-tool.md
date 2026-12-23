@@ -132,7 +132,10 @@ answer, and where more than one would answer a write, it is the error above.
 `page supersede`, `page merge` and `page promote`, `brain describe` the front
 page's (§3.2) and `handoff set` its text (§4.8), read it on standard input.
 `--body <text>` gives it as an argument instead, and `--body-file <file>` in a file, which the tool reads and leaves
-as it is: for a caller that cannot redirect, and for a host that lets a
+as it is. With no terminal, where an agent names the file, it is one of the
+folder the session is in (its repository) or of a temporary folder, through no
+link, else the call is refused (`usage`): a body is published with its page,
+and no file of the machine's is read into one. It is for a caller that cannot redirect, and for a host that lets a
 command of plain words run and holds one with a redirection back. It is one
 body however it comes: with either flag standard input is not read, both
 flags at once are refused (`usage`), and so is a file that cannot be read.
@@ -241,14 +244,27 @@ asking, in a terminal, in Codex's configuration folder in effect:
   does not change is not reviewed again, so a new version of the tool brings no
   review unless its hooks changed. Taking them out leaves the rest of the file
   as it was;
-- a rule of Codex's, in a file of Kioku's own among its rules, that lets a
-  command whose first word is `kioku` run outside Codex's sandbox without
-  asking, which is all that saving without a yes needs there (§1.1), since a
-  brain is outside the folder the sandbox lets a command write, and a second
-  that has Codex ask before `kioku namespace add` (§3.2);
+- rules of Codex's, in a file of Kioku's own among its rules, that let a
+  command that begins with `kioku` and a verb an agent uses (below) run
+  outside Codex's sandbox without asking, which is all that saving without a
+  yes needs there (§1.1), since a brain is outside the folder the sandbox lets
+  a command write, and others that have Codex ask before
+  `kioku namespace add` (§3.2);
 - the skill, a link in the person's folder of skills to the one beside the
   tool, so that it follows the tool with no command, as the hooks do, which
   call the tool by name.
+
+**What an agent runs without the person being asked** is the same in every
+host, one list in the code: the verbs that read the memory and write it,
+`kioku page …`, `kioku namespace …`, `kioku handoff …`, and of a brain its
+`log`, `stats`, `lint`, `sources`, `describe`, `conflicts` and `validate`. In
+Claude Code the skill and a brain's `/ingest` allow those and no other; in
+Codex the rules do. What sets a machine up or changes it, `setup`, `init`,
+`update`, `sync`, `config`, `plugin`, a brain made, cloned or trusted, is the
+person's: the host asks, as it does for any command, and so it does for a
+call written any other way than `kioku <verb> …`. `kioku namespace add` is
+asked about whatever else allows it, written with `--json` before the verb
+or after it too.
 
 Nothing is written into Codex's own configuration file. The hooks are the ones
 above and do the same, but for what Codex has no way to:
