@@ -375,7 +375,8 @@ the minor, as new behaviour does, and a fix raises the patch; each is said in
 the CHANGELOG. The brains' files are promised from the first release (§3.2). A
 release is what the product repository's main branch holds when its version
 moves, and it is tagged `v<version>` there: the bundle, the host's plugin as a
-marketplace of its own, and a checksum for each; the plugin is released with the
+marketplace of its own, a checksum for each, and the version it is, in a file
+of its own; the plugin is released with the
 tool at the same version (§6.2). A brain's `format` is a
 separate counter that moves only when brain files change incompatibly. Versions
 are ordered as semantic versioning orders them.
@@ -393,7 +394,10 @@ person's own brain to the newest format and says so (§3.2), and refreshes every
 brain (§2.7); a project or team brain of an older format is left as it is, and
 said. It keeps the previous version and says that
 `kioku update <previous version>` goes back. `--check` says whether there is a
-newer version and `--dry-run` what it would do; both write nothing. `kioku
+newer version and `--dry-run` what it would do; both write nothing and run
+nothing of the release: they read its checksum and, when it differs, the
+version it says it is, a file of its own beside the bundle, `kioku.version`.
+What a release holds runs on a machine only when the person installs it. `kioku
 update <version>` installs that release, a newer or an earlier one, only in a
 terminal. A download that fails or does not match its checksum, or a version
 that cannot put its plugin in place, changes nothing.
@@ -403,7 +407,7 @@ again, or the package manager that installed it. No session installs anything.
 Where the installer installed it, the session's start looks, at most once a
 day and in the background, whether a newer release exists, and the next session
 says so once (`update-available`, §1.2); with that notice muted, no session
-looks. The stamp of the last look and the version found are machine state
+looks. A look fetches two small files and runs none (above). The stamp of the last look and the version found are machine state
 (§2.5); a look that fails is tried the next day. A tool installed any other
 way, by Homebrew or as a build a person runs from where they put it, is updated
 by what installed it: no session looks, and `kioku update` changes nothing and

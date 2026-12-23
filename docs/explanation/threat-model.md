@@ -120,8 +120,17 @@ is the remedy; rewriting history is the person's, outside Kioku.
   replaced; a build provenance attestation would. The bundle downloaded runs
   once before it is active, after its check, to put its plugin in place: the
   code every `kioku` call would run once it is.
-- **No update installs itself.** A release reaches a machine only by the
-  person's `kioku update`, installer or package manager. A bad release still
+- **No update installs itself, and none runs by itself.** A release reaches
+  a machine only by the person's `kioku update`, installer or package manager;
+  the daily look reads the release's checksum and the version it says, and
+  runs nothing of it, so a release that was replaced can be withdrawn before
+  any machine has run it.
+- **The release is built where nothing can write.** The workflow's job that
+  installs the dependencies, runs the tests and Claude Code holds a token that
+  only reads, and hands over the bundle it built before it ran any of them;
+  the job with the token that publishes runs our own script on that and
+  nothing else, and every action is pinned to a commit (§6.4). A dependency
+  the build itself needs can still change what is built. A bad release still
   rewrites the files the tool owns in every brain of a machine that installs
   it; `update` keeps the previous version and says how to go back.
 - **The embedding engine and model** come from pinned URLs, checked against a
