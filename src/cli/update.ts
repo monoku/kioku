@@ -19,7 +19,7 @@ import { personHome } from "./home.ts";
 import { requireTerminal } from "./terminal.ts";
 import { currentSteps } from "../core/steps.ts";
 import { CHANGELOG_URL } from "../product.ts";
-import { VERSION } from "../version.ts";
+import { PLUGIN_SHA256, VERSION } from "../version.ts";
 
 /**
  * `kioku update [<version>] [--check] [--dry-run]` (§6.1, §6.4): the latest release, when it is
@@ -48,7 +48,13 @@ export const runUpdate: Handler = async (args, ctx) => {
     if (values.check || values["dry-run"] || values.finish || wanted !== undefined)
       throw userError("--prepare goes alone: it is what update calls in the version it downloaded", "usage");
     const version = ctx.version ?? VERSION;
-    await prepareOwnPlugin(dirs, version, ctx.semantic.download, releasesUrl(ctx.env), values.archive);
+    await prepareOwnPlugin(
+      dirs,
+      version,
+      ctx.semantic.download,
+      releasesUrl(ctx.env),
+      values.archive === undefined ? undefined : { file: values.archive, sha256: PLUGIN_SHA256 },
+    );
     return { data: { prepared: version }, text: `Put the plugin of ${version} beside it.` };
   }
   if (values.archive !== undefined) throw userError("--archive goes with --prepare", "usage");

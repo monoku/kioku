@@ -4,7 +4,7 @@ import { brainRepo, brainRepoOfKey } from "../config/brain-ref.ts";
 import { LOAD_FIRST_MAX, type LoadFirst } from "../brain/load-first.ts";
 import { evidenceOf, kindOf, sectionBody, withoutKept, type BrainFile } from "../brain/file.ts";
 import { placementOf } from "../brain/kinds.ts";
-import { depthOf, isUnder } from "../brain/namespace-name.ts";
+import { depthOf, isNamespacePath, isUnder } from "../brain/namespace-name.ts";
 import { resolveLink } from "../brain/paths.ts";
 import { trustCommand, type ChainLink } from "../config/chain.ts";
 import type { BrainConfig } from "../config/folder-config.ts";
@@ -119,7 +119,10 @@ export interface SummaryBrain extends SummaryBrainSource {
 }
 
 const str = (d: SummaryDoc, key: string): string | undefined => d.file.front.getString(key)?.trim() || undefined;
-const oneLine = (s: string): string => s.replace(/\s+/g, " ").trim();
+/** Characters that are not text: a terminal acts on them, and a line break among them starts a line the tool did not write. */
+const CONTROL = /[\u0000-\u001f\u007f-\u009f\u2028\u2029]/g;
+/** Text as one line of the summary (§4.1): whatever it held, it starts no line and no heading of its own. */
+export const oneLine = (s: string): string => s.replace(CONTROL, " ").replace(/\s+/g, " ").trim();
 /** The news of one brain the summary lists, newest first; the rest is counted, so the list always fits whole (§4.1). */
 export const NEWS_MAX = 10;
 
@@ -130,17 +133,52 @@ const withSummary = (d: SummaryDoc): string => {
   const s = str(d, "summary");
   return s ? `${titleOf(d)}: ${oneLine(s)}` : titleOf(d);
 };
+/**
+ * A list's line for a page (§4.1): what the page says of itself, cut to the room its line has, and then where it is,
+ * which is the tool's to say and is never what gets cut.
+ */
+const pageLine = (d: SummaryDoc, where: string): string => {
+  const tail = ` (${where})`;
+  return `- ${clip(withSummary(d), Math.max(40, LINE_MAX - 2 - tail.length))}${tail}`;
+};
 
-/** Headings of a page pushed two levels down, so they sit under the summary's own `###` items. */
-function demote(text: string): string {
-  let fence = false;
-  return text
-    .split("\n")
-    .map((line) => {
-      if (/^(```|~~~)/.test(line)) fence = !fence;
-      return !fence && /^#{1,4}[ \t]/.test(line) ? `##${line}` : line;
-    })
-    .join("\n");
+/**
+ * A page's text as it goes under one of the summary's own `###` items (§4.1): every heading in it becomes one below
+ * that level, however it was written (`#` with up to three spaces before it, or a line underlined with `=` or `-`),
+ * and a code fence left open is closed, so nothing a page says reads as a section or an item of the summary.
+ */
+export function demote(text: string): string {
+  let fence: { mark: string; size: number } | undefined;
+  const out: string[] = [];
+  for (const line of text.split("\n")) {
+    const run = /^ {0,3}(`{3,}|~{3,})(.*)$/.exec(line);
+    if (fence !== undefined) {
+      // A fence ends at a run of its own character, at least as long, with nothing after it.
+      if (run !== null && run[1]![0] === fence.mark && run[1]!.length >= fence.size && run[2]!.trim() === "")
+        fence = undefined;
+      out.push(line);
+      continue;
+    }
+    // One of backticks opens only when its line holds no other backtick: ```x``` is code in a line, not a fence.
+    if (run !== null && (run[1]![0] === "~" || !run[2]!.includes("`"))) {
+      fence = { mark: run[1]![0]!, size: run[1]!.length };
+      out.push(line);
+      continue;
+    }
+    const atx = /^ {0,3}(#{1,6})(?=[ \t]|$)(.*)$/.exec(line);
+    if (atx !== null) {
+      out.push(`${"#".repeat(Math.min(6, atx[1]!.length + 3))}${atx[2]}`);
+      continue;
+    }
+    // A line of `=` or `-` under a line of text makes that line a heading: without it, it is text.
+    if (/^ {0,3}(=+|-+)[ \t]*$/.test(line) && (out.at(-1) ?? "").trim() !== "") {
+      out.push("");
+      continue;
+    }
+    out.push(line);
+  }
+  if (fence !== undefined) out.push(fence.mark.repeat(fence.size));
+  return out.join("\n");
 }
 
 /** A front page cut at a line boundary, saying so when something was left out. */
@@ -264,7 +302,8 @@ const NAMESPACES_BUDGET = 1800;
 
 /** One brain's namespaces, indented by depth, each with what it says it is for and how many pages it holds (§4.1). */
 function namespaceLines(b: SummaryBrain): string[] {
-  const declared = b.config?.namespaces ?? [];
+  // Only a name a namespace can have (§3.2): the list is read from a file anyone who pushes to the brain writes.
+  const declared = (b.config?.namespaces ?? []).filter(isNamespacePath);
   if (declared.length === 0) return [];
   const counts = new Map<string, number>(declared.map((n) => [n, 0]));
   for (const d of b.docs) {
@@ -293,7 +332,17 @@ function namespaceLines(b: SummaryBrain): string[] {
     [1, false],
   ] as const) {
     const lines = render(maxDepth, withText);
-    if (lines.join("\n").length <= NAMESPACES_BUDGET || maxDepth === 1) return lines;
+    if (lines.join("\n").length <= NAMESPACES_BUDGET) return lines;
+    if (maxDepth > 1) continue;
+    // More first-level namespaces than the opening has room for: those that fit, and how to see the rest.
+    const fit: string[] = [];
+    let used = 0;
+    for (const line of lines) {
+      if (used + line.length + 1 > NAMESPACES_BUDGET) break;
+      fit.push(line);
+      used += line.length + 1;
+    }
+    return [...fit, `  - and ${lines.length - fit.length} more: \`kioku namespace list --brain ${nameOf(b)}\``];
   }
   return [];
 }
@@ -416,7 +465,7 @@ export function composeUsage(input: SummaryInput): {
     const inside = b.link.key === input.inside;
     const tier =
       b.link.tier === "personal" && b.isProject && !inside ? "personal (also the project brain)" : b.link.tier;
-    if (b.broken) opening.push(`- ${tier} ${b.link.key} cannot be read: ${clip(b.broken, 160)}`);
+    if (b.broken) opening.push(`- ${tier} ${b.link.key} cannot be read: ${clip(oneLine(b.broken), 160)}`);
     else {
       const language = b.config?.language === undefined ? "" : `, its pages are written in ${b.config.language}`;
       const machine =
@@ -453,16 +502,18 @@ export function composeUsage(input: SummaryInput): {
     );
   for (const u of input.untrusted ?? []) {
     opening.push(
-      `- This repository names ${u.key} as its ${u.tier} brain${u.address === undefined ? "" : ` at ${u.address}, an address this machine does not know for it`}, but this machine does not trust it, so nothing from it is loaded. Tell the person; \`${trustCommand(u)}\` in this folder is theirs to run in a terminal, never yours.`,
+      `- This repository names ${u.key} as its ${u.tier} brain${u.address === undefined ? "" : ` at ${clip(oneLine(u.address), 200)}, an address this machine does not know for it`}, but this machine does not trust it, so nothing from it is loaded. Tell the person; \`${trustCommand(u)}\` in this folder is theirs to run in a terminal, never yours.`,
     );
   }
   for (const n of input.notHere ?? [])
     opening.push(
       `- This repository names ${n.key} as its ${n.tier} brain by name alone, and this machine does not have it, so nothing from it is loaded. Tell the person: a teammate who has it gives its address, and \`kioku init <address>\` links it.`,
     );
-  for (const p of input.problems ?? []) opening.push(`- ${clip(p, 200)}`);
+  for (const p of input.problems ?? []) opening.push(`- ${clip(oneLine(p), 200)}`);
   for (const [key, reason] of Object.entries(input.pending ?? {}))
-    opening.push(`- A change to ${key} is committed but not published yet (${clip(reason, 120)}); sync retries it.`);
+    opening.push(
+      `- A change to ${key} is committed but not published yet (${clip(oneLine(reason), 120)}); sync retries it.`,
+    );
   for (const [key, c] of Object.entries(input.conflicts ?? {})) {
     const found = brains.find((b) => b.link.key === key);
     const name = found === undefined ? key : nameOf(found);
@@ -471,7 +522,7 @@ export function composeUsage(input: SummaryInput): {
     );
   }
   for (const [key, reason] of Object.entries(input.syncFailures ?? {}))
-    opening.push(`- The last sync of ${key} failed: ${clip(reason, 160)}`);
+    opening.push(`- The last sync of ${key} failed: ${clip(oneLine(reason), 160)}`);
   // When to save (§4.1) takes the room the rest of the opening leaves under the cap: whole, else one line, else none.
   const afterCompact = input.compacted === true && readable.length > 0;
   const rest = opening.join("\n").length + RULES_CUT.length + 2 + (afterCompact ? AFTER_COMPACT.length + 2 : 0);
@@ -634,7 +685,7 @@ export function composeHolds(input: SummaryInput): {
       for (const ns of b.config?.namespaces ?? []) {
         for (const l of (b.loadFirst?.get(ns) ?? []).slice(0, LOAD_FIRST_MAX)) {
           const doc = l.path === undefined ? undefined : b.docs.find((d) => d.rel === l.path);
-          if (doc !== undefined) out.push(offer(clip(`- ${withSummary(doc)} (${nameOf(b)}, ${doc.rel})`), b, doc));
+          if (doc !== undefined) out.push(offer(pageLine(doc, `${nameOf(b)}, ${doc.rel}`), b, doc));
         }
       }
       return out;
@@ -649,7 +700,7 @@ export function composeHolds(input: SummaryInput): {
       b.docs
         .filter((d) => kindOf(d.file) === "skill")
         .sort(newestFirst)
-        .map((d) => offer(clip(`- ${withSummary(d)} (${nameOf(b)}, ${d.rel})`), b, d)),
+        .map((d) => offer(pageLine(d, `${nameOf(b)}, ${d.rel}`), b, d)),
     ),
   );
 
@@ -661,7 +712,7 @@ export function composeHolds(input: SummaryInput): {
       byRelevance(
         project.docs.filter((d) => placementOf(d.rel)?.sub === "decision" && !gone.has(d.rel)).sort(newestFirst),
         (d) => `${titleOf(d)} ${str(d, "summary") ?? ""}`,
-      ).map((d) => offer(clip(`- ${withSummary(d)} (${d.rel})`), project, d)),
+      ).map((d) => offer(pageLine(d, d.rel), project, d)),
     );
   }
 
@@ -728,7 +779,7 @@ export function composeHolds(input: SummaryInput): {
               .filter((d) => kindOf(d.file) === "memory" && placementOf(d.rel)?.sub !== "instinct")
               .sort(newestFirst),
             (d) => `${titleOf(d)} ${str(d, "summary") ?? ""}`,
-          ).map((d) => offer(clip(`- ${withSummary(d)} (${nameOf(b)}, ${d.rel})`), b, d)),
+          ).map((d) => offer(pageLine(d, `${nameOf(b)}, ${d.rel}`), b, d)),
         )
       : [];
   const memoriesListed = h.section("## Memories", memories) && memories.length > 0;

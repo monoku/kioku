@@ -1,4 +1,5 @@
 import { createHash } from "node:crypto";
+import { ensureKiokuDir } from "../fs/home.ts";
 import {
   closeSync,
   existsSync,
@@ -187,7 +188,7 @@ export async function installSemantic(home: string, parts: Part[], o: InstallOpt
   const download = o.download ?? httpDownload;
   const pins = o.pins ?? PINS;
   const platform = o.platform ?? currentPlatform();
-  mkdirSync(join(home, ".kioku"), { recursive: true });
+  ensureKiokuDir(home);
   if (parts.includes("engine")) await installEngine(home, download, pins, platform);
   if (parts.includes("model")) await installModel(home, download, pins);
 }

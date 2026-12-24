@@ -1,6 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { mkdirSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import { execFileSync } from "node:child_process";
+import { lstatSync, mkdirSync, readdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { isInside, linksIn } from "../../src/core/brain/inside.ts";
 import { readFolderConfig } from "../../src/core/config/folder-config.ts";
@@ -67,4 +68,52 @@ test("a kioku.yaml that is a symbolic link is not read, and isInside holds a pat
     symlinkSync(join(w.acme, "rules"), join(w.acme, "elsewhere"));
     assert.deepEqual(linksIn(w.acme), ["elsewhere"]);
     assert.equal(isInside(w.acme, "elsewhere/x.md"), false, "nor under a link to a folder");
+  }));
+
+const SAVE = [
+  "page",
+  "save",
+  "--brain",
+  "project",
+  "--kind",
+  "knowledge",
+  "--sub",
+  "context",
+  "--title",
+  "Where the staging database is",
+  "--summary",
+  "Staging runs in the second region.",
+  "--source",
+  "docs/run.md",
+  "--body",
+  "Staging runs in the second region.",
+];
+
+test("a brain that holds a symbolic link is not written to: no file of the machine's is committed, none is written through (§3.1)", () =>
+  world(async (w) => {
+    const secret = secretOutside(w);
+    const head = () => execFileSync("git", ["-C", w.acme, "rev-parse", "HEAD"], { encoding: "utf8" });
+    // The front page as a link: a write would read it to keep its list of namespaces, and commit what it read.
+    rmSync(join(w.acme, "BRAIN.md"));
+    symlinkSync(secret, join(w.acme, "BRAIN.md"));
+    const before = head();
+    const refused = await w.kioku(SAVE);
+    assert.equal(refused.code, 3, refused.raw);
+    assert.match(refused.raw, /brain_has_links/);
+    assert.match(refused.raw, /BRAIN\.md/);
+    assert.ok(!refused.raw.includes("a-value-from-outside-the-brain"));
+    assert.equal(head(), before, "nothing was committed");
+    assert.equal(lstatSync(join(w.acme, "BRAIN.md")).isSymbolicLink(), true, "nor the link written over");
+    assert.equal(readFileSync(secret, "utf8"), `[default]\n${SECRET}\n`);
+
+    // A folder as a link: the page would be laid at its target.
+    rmSync(join(w.acme, "BRAIN.md"));
+    execFileSync("git", ["-C", w.acme, "checkout", "-q", "--", "BRAIN.md"]);
+    const away = join(w.dir, "away");
+    mkdirSync(away, { recursive: true });
+    rmSync(join(w.acme, "knowledge"), { recursive: true, force: true });
+    symlinkSync(away, join(w.acme, "knowledge"));
+    const again = await w.kioku(SAVE);
+    assert.equal(again.code, 3, again.raw);
+    assert.deepEqual(readdirSync(away), [], "nothing was laid outside the brain");
   }));

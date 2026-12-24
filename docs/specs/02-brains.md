@@ -70,12 +70,16 @@ brains under an owner of its own, `northwind/`, and a person theirs, so that two
 brains a machine may need never share a name.
 
 Wherever an address is taken (`brain clone`, `init`, `brain publish --remote`) it
-is any address git clones from: https, ssh, `git@host:path.git` or `ssh://…`,
-`file://` or a folder, written as a path that begins with `/`, `./`, `../` or
+is an address git clones by itself: https, ssh, `git@host:path.git` or `ssh://…`,
+`http://` and `git://`, `file://` or a folder, written as a path that begins with `/`, `./`, `../` or
 `~`. `host/path`, whose first segment has a dot, is read as
 `https://<host>/<path>.git`; Kioku has no default host, and a name never reads as
-an address, for it has two segments, no dot and no leading `/`, `.` or `~`. An address that begins with `-`
-is refused wherever one is taken. **An address has a host and an owner only
+an address, for it has two segments, no dot and no leading `/`, `.` or `~`.
+Any other scheme, which git would hand to a program of that name, is no
+address, and git is run so that it reaches a repository by these and no other. An address that begins with `-`
+is refused wherever one is taken, and so is one that holds a line break or a
+character that is not text: it is one line, said to the person and the agent
+as it is. **An address has a host and an owner only
 where Kioku and git read it the same**: its host and its user are plain
 characters, letters, digits, `.`, `-` and `_`, and its path is segments of those,
 none of them empty, `.` or `..`. Any other, one that holds `?`, `#`, `%`, `\` or
@@ -149,7 +153,8 @@ machine trusts it. A brain is trusted when it is in `repositories` of the
 machine configuration (§2.5), when the owner of its address, the host and the
 first segment of its path, `github.com/northwind`, is in `trust.owners`, which
 never reaches another host and takes no address Kioku and git could read
-differently (§2.2), or when it is the personal brain or the machine
+differently (§2.2), nor one that travels in the clear: `http://` and `git://`
+have no owner, and are not the repository an https or ssh address names, or when it is the personal brain or the machine
 configuration's `team`, both the person's own act, or a brain made on this
 machine; every brain the folder names is checked on its own. **Trust follows the
 address, never the name**: a name is what a brain says of itself, and anyone can
@@ -203,7 +208,9 @@ of that name and no others, and `init` says so when the brain has no remote.
 `kioku init` alone, where the file exists, trusts and clones the brains it
 names, and **writes the address of a brain the file names without one once that
 brain has a remote**, so the person who published it commits the link a teammate
-can clone. One that cannot be cloned leaves nothing behind, neither file nor
+can clone. The file travels with the code, to more people than the brain does:
+an address is written in it without the password or the token it carries
+before its host, which stay in the machine's own configuration. One that cannot be cloned leaves nothing behind, neither file nor
 registration, and the person is told how to make it. A brain's own configuration file is also
 `kioku.yaml`, one name, one parser: a project folder's has no `tier`, a
 brain's has one (§2.5).
@@ -223,7 +230,10 @@ again. Only a brain's content travels between machines, through git once
 pushed, and a project folder's `kioku.yaml` with its code; the machine's
 configuration, the derived index and the rest of the state under `~/.kioku/`
 stay on the machine and are rebuilt, and the tool is installed per machine
-(§6.3).
+(§6.3). That folder is the person's alone to read, `0700`: it holds the
+personal brain and the text of every brain in the index. One made open to
+other accounts is closed at the next session's start, and a file the tool
+replaces keeps the mode it had.
 
 The person's configuration, `~/.kioku/config.yaml`, records **where things
 are** and the person's preferences, and never which project applies, nor the

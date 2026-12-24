@@ -4,7 +4,7 @@ import { isRetired } from "../brain/lifecycle.ts";
 import { loadFirstOf, type LoadFirst } from "../brain/load-first.ts";
 import { descriptionOf, isGenericDescription } from "../brain/namespace-index.ts";
 import { sessionReads, type SessionReads } from "./session-reads.ts";
-import type { SummaryBrain, SummaryBrainSource, SummaryDoc } from "./summary.ts";
+import { oneLine, type SummaryBrain, type SummaryBrainSource, type SummaryDoc } from "./summary.ts";
 
 /** What the summary says of a brain (§4.1), read from its folder; `summary.ts` composes it. */
 function load(b: SummaryBrainSource, reads: SessionReads): SummaryBrain {
@@ -14,7 +14,8 @@ function load(b: SummaryBrainSource, reads: SessionReads): SummaryBrain {
     return { ...b, broken: "its kioku.yaml is a project folder's, not a brain's", docs: [] };
   const docs: SummaryDoc[] = [];
   for (const rel of reads.markdown(b.link.path)) {
-    if (isFrontPageAt(rel)) continue;
+    // A path with a line break or a control character in it is no page's (§3.1): it would be printed as it is.
+    if (isFrontPageAt(rel) || oneLine(rel) !== rel) continue;
     try {
       const parsed = reads.brainFile(join(b.link.path, rel));
       // A retired page is history (§3.3): it is not a Rule, a Skill, an instinct or a decision of this session.

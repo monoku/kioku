@@ -13,7 +13,12 @@ export const UNSAVED_HEADING = "Not yet saved to Kioku";
 const SAVED_MAX = 20;
 const TITLE_MAX = 120;
 
-const oneLine = (s: string): string => s.replace(/\s+/g, " ").trim();
+/** A title as the instructions quote it: one line, and with no quote of its own to end the tool's. */
+const oneLine = (s: string): string =>
+  s
+    .replace(/["“”«»]/g, "'")
+    .replace(/\s+/g, " ")
+    .trim();
 
 /** The titles of the pages this session wrote, the newest first, each once: what the journal holds, never a page's text. */
 export function savedTitles(journal: JournalEntry[]): string[] {

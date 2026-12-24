@@ -1,4 +1,5 @@
-import { existsSync, mkdirSync } from "node:fs";
+import { existsSync } from "node:fs";
+import { ensureKiokuDir } from "../fs/home.ts";
 import { join } from "node:path";
 import { writeAtomic } from "../fs/atomic.ts";
 import { acquireLock } from "../fs/lock.ts";
@@ -29,7 +30,7 @@ export function readPending(home: string): Record<string, Pending> {
 }
 
 async function change(home: string, apply: (all: Record<string, Pending>) => void): Promise<void> {
-  mkdirSync(join(home, ".kioku"), { recursive: true });
+  ensureKiokuDir(home);
   const lock = await acquireLock(join(home, ".kioku", "lock"));
   try {
     const all = readPending(home);

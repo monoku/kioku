@@ -18,7 +18,8 @@ any other key, `team` among them, is refused naming it.
 6. A required section missing.
 7. A relative link, `supersedes` or `superseded_by` whose target does not
    exist.
-8. A secret pattern in any field or body, in any kind.
+8. A secret pattern in any field or body, in any kind, and in what is not a
+   page: the front page and a namespace's `INDEX.md`.
 9. `BRAIN.md` missing at the root, or `INDEX.md` missing in a namespace, at
    `knowledge/<namespace>/INDEX.md` however deep it is.
 10. A `format` in `kioku.yaml` newer than the tool knows.

@@ -1,5 +1,7 @@
-import { readFileSync } from "node:fs";
-import { resolve } from "node:path";
+import { readFileSync, realpathSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { resolve, sep } from "node:path";
+import { gitQuiet } from "../core/git.ts";
 import { brainRepoOfKey } from "../core/config/brain-ref.ts";
 import { parseVerb } from "./args.ts";
 import { KiokuError, type Naming, userError } from "../core/errors.ts";
@@ -135,6 +137,29 @@ export function refusal(e: unknown, brain: string | null, path: string | null, t
 /** The core's refusals name a field; here a person types a flag and has stdin, and every command applies. */
 const ON_THE_COMMAND_LINE: Naming = { field: flagOf, cli: (words) => words };
 
+/** Where a program keeps what it writes for a moment. */
+const TEMPORARY: string[] = [tmpdir(), "/tmp"];
+
+/** The folder a session works in: its repository, else the folder itself. */
+const projectFolder = (cwd: string): string => gitQuiet(cwd, ["rev-parse", "--show-toplevel"]) ?? cwd;
+
+/** Whether `file` is, through no link, a file under one of `folders` (§6.1). One that is not there is no file of theirs. */
+export function bodyFileAllowed(file: string, folders: string[]): boolean {
+  const real = (path: string): string | undefined => {
+    try {
+      return realpathSync(path);
+    } catch {
+      return undefined;
+    }
+  };
+  const at = real(file);
+  if (at === undefined) return true; // not there: the read says so
+  return folders.some((f) => {
+    const root = real(f);
+    return root !== undefined && (at === root || at.startsWith(root.endsWith(sep) ? root : `${root}${sep}`));
+  });
+}
+
 /**
  * A verb's body (§6.1): on standard input, or the words of `--body`, or the text of the file `--body-file` names. One
  * body however it comes: with either flag standard input is not read, and both at once are refused.
@@ -146,6 +171,13 @@ export async function stdinBody(ctx: Context, values: { body?: string; "body-fil
   if (values.body !== undefined) text = values.body;
   else if (values["body-file"] !== undefined) {
     const file = resolve(ctx.cwd, values["body-file"]);
+    // With no terminal it is an agent that names the file: one of the folder the session is in, or a temporary one
+    // it wrote, never any file of the machine's, which would be committed and published with the page (§6.1).
+    if (ctx.interactive !== true && !bodyFileAllowed(file, [projectFolder(ctx.cwd), ...TEMPORARY]))
+      throw userError(
+        `--body-file names ${values["body-file"]}, which is outside this folder; with no terminal a body is read from a file of the folder the session is in, or of a temporary folder, or comes in --body or on standard input`,
+        "usage",
+      );
     try {
       text = readFileSync(file, "utf8");
     } catch {

@@ -141,11 +141,16 @@ Rule of the session's shared brains that someone else added, changed, retired
 or removed since this machine last said so: what happened to it, its title,
 its brain, who changed it as the commit names them, and the command that reads
 it; five Rules at most, then how many more and the command that lists them.
-Each change is said once. A commit of this machine's own git identity is not
-said, nor one that only confirms a Rule or links it, and a Rule renamed is one
-change. A brain this machine loads for the first time says none: no session
-came before it. The machine keeps, per brain, the commit it has said up to
-(§2.5).
+Each change is said once, and a Rule renamed is one change. What is said is
+decided by what the Rules say, and by nothing a commit says of itself, since
+whoever pushes writes that too: a page is a Rule here by the test the summary
+loads it with, wherever its file is, and it changed when what a session is
+given of it did, its title, its Rule and its Why and the files it is about;
+confirming or linking it changes none. A Rule this machine's own write left as
+it now is, is not said, and the machine remembers that itself: a commit made in
+the person's name by someone else is said like any other. A brain this machine
+loads for the first time says none: no session came before it. The machine
+keeps, per brain, the commit it has said up to (§2.5).
 
 ```
 ⬢ kioku.md · a Rule of a shared brain changed
@@ -283,7 +288,11 @@ The agent chooses by subject among the session's brains (§2.1):
 something to a more shared brain ("that goes to acme"), the agent promotes it:
 `kioku page promote` writes a new page in the destination, in words fit for it,
 through the same `save` as any other (similar pages, validator, publication),
-and retires the original. **The destination is a brain of the session's chain**,
+and retires the original. What a page of the personal brain says of itself
+was written for one person: its summary is given again for the destination,
+or the promotion is refused, its other names are not carried, and the new
+page says which brain it came from and not the page's path there, which is
+its title. **The destination is a brain of the session's chain**,
 named by its tier, `project` or `team`, or by its name: the folder says which
 project brain and which team brain are the session's (§2.4), so a page is
 promoted from inside the project that uses the brain. A brain outside the chain

@@ -48,6 +48,11 @@ const isFolder = (s: string): boolean => /^(\/|\.{1,2}(\/|$)|~(\/|$))/.test(s);
 
 /** `user@host:path`, git's short ssh form. */
 const SCP = /^[\w.-]+@([\w.-]+):(.+)$/;
+/**
+ * A URL git clones from by itself (§2.2): `https`, `ssh`, `file`, and `http` and `git`, which travel in the clear.
+ * Any other scheme git hands to a program of that name on the machine, and is no address.
+ */
+const URL = /^(?:https?|ssh|git|file):\/\//i;
 
 /**
  * Whether `input` is an address (§2.2): a URL (`https://`, `ssh://`, `file://` …), git's `user@host:path`, a folder, or
@@ -56,7 +61,7 @@ const SCP = /^[\w.-]+@([\w.-]+):(.+)$/;
 export function isAddress(input: string): boolean {
   const s = input.trim();
   if (s === "" || looksLikeOption(s)) return false;
-  if (/^[a-z][a-z0-9+.-]*:\/\//i.test(s) || SCP.test(s) || isFolder(s)) return true;
+  if (URL.test(s) || SCP.test(s) || isFolder(s)) return true;
   const parts = s.split("/");
   return parts.length >= 3 && parts[0]!.includes(".") && parts.every((p) => p !== "");
 }
@@ -64,8 +69,19 @@ export function isAddress(input: string): boolean {
 /** The address git is given for `input`: `host/path` is `https://<host>/<path>.git` (§2.2); anything else, as written. */
 export function addressUrl(input: string): string {
   const s = input.trim();
-  if (/^[a-z][a-z0-9+.-]*:\/\//i.test(s) || SCP.test(s) || isFolder(s)) return s;
+  if (URL.test(s) || SCP.test(s) || isFolder(s)) return s;
   return `https://${s.replace(/\/+$/, "").replace(/\.git$/, "")}.git`;
+}
+
+/**
+ * An address as it is written where others read it (§2.4): without the password, or the token, a URL carries before
+ * its host. `https://bot:token@host/a/b.git` is `https://host/a/b.git`; `ssh://git@host/a/b.git` keeps its user.
+ */
+export function withoutCredentials(url: string): string {
+  const m = /^([a-z][a-z0-9+.-]*:\/\/)([^/@\s]+)@(.*)$/i.exec(url.trim());
+  if (m === null) return url;
+  if (/^https?:/i.test(m[1]!)) return `${m[1]}${m[3]}`;
+  return `${m[1]}${m[2]!.split(":")[0]}@${m[3]}`;
 }
 
 /** A host as an address may write it: letters, digits, `.` and `-`, so nothing in it ends the host early for git (§2.2). */
@@ -89,7 +105,9 @@ export function addressParts(url: string): { host: string; path: string } | unde
     host = scp[1]!;
     path = scp[2]!;
   } else {
-    const m = /^(?:https?|ssh|git):\/\/(?:[\w.-]+(?::[\w.-]+)?@)?([^/:@]+)(?::\d+)?\/(.+)$/i.exec(s);
+    // Only where the repository is who it says (§2.4): https and ssh, which know the host they reach. `http://` and
+    // `git://` travel in the clear, so whoever sits between answers for any host and any owner.
+    const m = /^(?:https|ssh):\/\/(?:[\w.-]+(?::[\w.-]+)?@)?([^/:@]+)(?::\d+)?\/(.+)$/i.exec(s);
     if (!m) {
       if (isFolder(s) || /:\/\//.test(s)) return undefined;
       const parts = s.split("/");
@@ -150,10 +168,24 @@ export function parseOwner(input: string): { host: string; owner: string } | und
 
 export type RefResult = { ok: true; ref: BrainRef } | { ok: false; reason: string };
 
-/** An address checked for what git would misread: one that begins with `-`. */
+/** A value a message quotes: one line of text, and short, whatever the file held. */
+const shown = (value: string): string =>
+  value
+    .replace(/[\s\u0000-\u001f\u007f-\u009f\u2028\u2029]+/g, " ")
+    .trim()
+    .slice(0, 120);
+
+/** An address checked for what git would misread: one that begins with `-`, or that is not one line of text. */
 function addressOf(value: string, field: string): RefResult | string {
   if (looksLikeOption(value))
-    return { ok: false, reason: `\`${field}\` begins with -, which git would read as an option: ${value}` };
+    return { ok: false, reason: `\`${field}\` begins with -, which git would read as an option: ${shown(value)}` };
+  // An address is one line of text (§2.2): a line break or a control character in it is not git's to read, and would
+  // be said to the person and the agent as it is.
+  if (/[\u0000-\u001f\u007f-\u009f\u2028\u2029]/.test(value.trim()))
+    return {
+      ok: false,
+      reason: `\`${field}\` is not an address: it holds a line break or a character that is not text`,
+    };
   return addressUrl(value);
 }
 
@@ -173,11 +205,11 @@ export function parseBrainReference(value: unknown, field: string): RefResult {
       return name === undefined
         ? {
             ok: false,
-            reason: `\`${field}\` is an address that says no name; write \`{ name: <owner>/<repo>, url: ${value} }\``,
+            reason: `\`${field}\` is an address that says no name; write \`{ name: <owner>/<repo>, url: ${shown(value)} }\``,
           }
         : { ok: true, ref: { ...name, url } };
     }
-    return { ok: false, reason: `\`${field}\` is not a brain's name, such as northwind/app-brain: ${value}` };
+    return { ok: false, reason: `\`${field}\` is not a brain's name, such as northwind/app-brain: ${shown(value)}` };
   }
   if (typeof value === "object" && value !== null && !Array.isArray(value)) {
     const obj = value as Record<string, unknown>;

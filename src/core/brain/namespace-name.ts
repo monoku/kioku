@@ -20,6 +20,12 @@ export const RESERVED_NAMESPACES: readonly string[] = [
 /** The deepest a namespace goes: `payments/billing/invoices` (§3.2). */
 export const MAX_NAMESPACE_DEPTH = 3;
 
+/** Whether `path` is a name a namespace can have (§3.2): segments that are names, no deeper than a namespace goes. */
+export const isNamespacePath = (path: string): boolean => {
+  const parts = path.split("/");
+  return parts.length <= MAX_NAMESPACE_DEPTH && parts.every((p) => NAMESPACE_NAME.test(p));
+};
+
 /** The segments of a namespace path. */
 export const segmentsOf = (path: string): string[] => path.split("/");
 

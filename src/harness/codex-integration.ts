@@ -1,3 +1,4 @@
+import { AGENT_VERBS, NAMESPACE_ADD } from "./agent-verbs.ts";
 import {
   existsSync,
   lstatSync,
@@ -190,14 +191,21 @@ export function mergeCodexHooks(path: string, raw: string | undefined, wanted: R
 
 /**
  * Codex's rules for Kioku (§6.2). A brain is outside the folder Codex's sandbox lets a command write, so a command
- * whose first word is `kioku` runs outside it without asking: all that saving without a yes needs (§1.1). A namespace
- * is the person's to confirm (§3.2), and a hook of Codex's cannot ask: the second rule has Codex ask.
+ * that begins with `kioku` and one of the verbs an agent uses (`AGENT_VERBS`) runs outside it without asking: all that
+ * saving without a yes needs (§1.1). Any other call of the tool stays in the sandbox, where Codex asks. A namespace is
+ * the person's to confirm (§3.2), and a hook of Codex's cannot ask: the last rule has Codex ask.
  */
 export const CODEX_RULES = `# Written by Kioku: \`kioku plugin codex install\` writes this file and \`uninstall\` removes it.
-# A command whose first word is kioku runs outside Codex's sandbox, which no brain is inside, without asking;
-# Codex asks before a namespace is made, which is the person's to confirm.
-prefix_rule(pattern=["kioku"], decision="allow", justification="Kioku memory: every read and write goes through the tool")
-prefix_rule(pattern=["kioku", "namespace", "add"], decision="prompt", justification="A namespace of the memory is the person's to confirm")
+# A command that begins with kioku and a verb that reads or writes the memory runs outside Codex's sandbox, which no
+# brain is inside, without asking; Codex asks before a namespace is made, which is the person's to confirm.
+${AGENT_VERBS.map(
+  (v) =>
+    `prefix_rule(pattern=[${["kioku", ...v].map((w) => `"${w}"`).join(", ")}], decision="allow", justification="Kioku memory: every read and write goes through the tool")`,
+).join("\n")}
+${NAMESPACE_ADD.map(
+  (words) =>
+    `prefix_rule(pattern=[${words.map((w) => `"${w}"`).join(", ")}], decision="prompt", justification="A namespace of the memory is the person's to confirm")`,
+).join("\n")}
 `;
 
 const read = (path: string): string | undefined => {
@@ -316,7 +324,7 @@ export function codexInstall(p: CodexPlaces & { pluginFolder: string }): CodexCh
   const rulesPath = codexRulesPath(p.configDir);
   if (read(rulesPath) !== CODEX_RULES)
     changes.push({
-      says: `write ${rulesPath}: a command that starts with kioku runs outside Codex's sandbox without asking, and Codex asks before kioku namespace add`,
+      says: `write ${rulesPath}: the verbs that read and write the memory run outside Codex's sandbox without asking, and Codex asks before kioku namespace add`,
       apply: () => writeWhole(rulesPath, CODEX_RULES),
     });
   if (there !== resolve(skill))

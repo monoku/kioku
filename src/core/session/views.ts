@@ -1,4 +1,5 @@
-import { existsSync, mkdirSync } from "node:fs";
+import { existsSync } from "node:fs";
+import { ensureKiokuDir } from "../fs/home.ts";
 import { join } from "node:path";
 import { isFrontPageAt } from "../brain/brain.ts";
 import { writeAtomic } from "../fs/atomic.ts";
@@ -56,7 +57,7 @@ export async function holdViews(home: string, keys: string[]): Promise<void> {
 
 /** Change the views under the machine's lock and write them back. */
 async function withViews(home: string, change: (views: Record<string, View>) => void): Promise<Record<string, View>> {
-  mkdirSync(join(home, ".kioku"), { recursive: true });
+  ensureKiokuDir(home);
   // Two sessions starting at once must not each keep one brain's view and lose the other's: what is new since the
   // last session is read from it (§4.1).
   const lock = await acquireLock(join(home, ".kioku", "lock"));

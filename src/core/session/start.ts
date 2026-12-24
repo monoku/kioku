@@ -1,4 +1,5 @@
 import { existsSync } from "node:fs";
+import { ensureKiokuDir } from "../fs/home.ts";
 import { basename, join } from "node:path";
 import { isFrontPageAt, NEWEST_FORMAT } from "../brain/brain.ts";
 import { resolveChain, trustCommand, trustOwnerCommand } from "../config/chain.ts";
@@ -135,6 +136,8 @@ export async function startSession(
   now: Date,
   startSync: (cwd: string) => void,
 ): Promise<StartResult> {
+  // The machine's folder is the person's alone (§2.5): one made open to others, by a version before this, is closed.
+  if (existsSync(join(home, ".kioku"))) ensureKiokuDir(home);
   // One opening reads each file once, whichever part of it asks: the chain, the summary, the labels.
   const { reads, chain, cloned, shared } = openChain(home, config, input.cwd);
   const continuing = input.source === "resume" || input.source === "compact";

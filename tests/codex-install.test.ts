@@ -213,8 +213,17 @@ test("plugin codex install puts the hooks, the rules file and the skill's link i
     assert.deepEqual(commandsOf(hooksOf(b).hooks.SessionStart)[0], "other start");
     assert.equal(commandsOf(hooksOf(b).hooks.SessionStart).length, 4);
     assert.equal(readFileSync(join(b.config, "rules/kioku.rules"), "utf8"), CODEX_RULES);
-    assert.match(CODEX_RULES, /^prefix_rule\(pattern=\["kioku"\], decision="allow"/m);
+    assert.doesNotMatch(
+      CODEX_RULES,
+      /pattern=\["kioku"\]/,
+      "never the tool whole: what sets a machine up is the person's",
+    );
+    assert.match(CODEX_RULES, /^prefix_rule\(pattern=\["kioku", "page"\], decision="allow"/m);
+    assert.match(CODEX_RULES, /^prefix_rule\(pattern=\["kioku", "brain", "log"\], decision="allow"/m);
+    assert.doesNotMatch(CODEX_RULES, /"update"|"setup"|"config"|"init"|"plugin"/);
     assert.match(CODEX_RULES, /^prefix_rule\(pattern=\["kioku", "namespace", "add"\], decision="prompt"/m);
+    assert.match(CODEX_RULES, /^prefix_rule\(pattern=\["kioku", "--json", "namespace", "add"\], decision="prompt"/m);
+    assert.match(CODEX_RULES, /^prefix_rule\(pattern=\["kioku", "namespace", "--json", "add"\], decision="prompt"/m);
     assert.equal(readlinkSync(link), b.skill, "through current, so it follows the tool");
     assert.ok(existsSync(join(link, "SKILL.md")));
     assert.equal(

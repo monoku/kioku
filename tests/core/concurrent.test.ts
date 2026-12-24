@@ -445,3 +445,26 @@ test("two people who each wrote what the brain is for are still a conflict: the 
     assert.equal(projectOf(s).status, "conflict", s.raw);
     assert.match(readFileSync(join(b.brain, "BRAIN.md"), "utf8"), /Ana's words\./);
   }));
+
+test("a commit the rebase could not make over the front page is set aside with the rest, never left out (§1.6)", () =>
+  team(async (a, b) => {
+    assert.equal((await a.kioku(NS("add", "billing", "--summary", "What is charged."))).out.publication, "pushed");
+    assert.equal((await a.kioku(NS("add", "ops", "--summary", "Who answers."))).out.publication, "pushed");
+    assert.equal((await b.kioku(["sync"])).code, 0);
+    b.offline();
+    const mine = await b.kioku(NS("describe", "billing", "--summary", "What is refunded."));
+    assert.equal(mine.out.publication, "pending", mine.raw);
+    assert.equal((await a.kioku(NS("describe", "ops", "--summary", "Who is paged."))).out.publication, "pushed");
+    b.online();
+    // The list is settled, and then git cannot make the commit: for a reason that is not "it holds nothing".
+    const hook = join(b.brain, ".git", "hooks", "prepare-commit-msg");
+    mkdirSync(join(b.brain, ".git", "hooks"), { recursive: true });
+    writeFileSync(hook, "#!/bin/sh\nexit 1\n");
+    chmodSync(hook, 0o755);
+    const s = await b.kioku(["sync"]);
+    assert.equal(projectOf(s).status, "conflict", s.raw);
+    const kept = git(b.brain, "branch", "--list", "kioku/conflict-*").replace(/^[* ]+/, "");
+    assert.match(kept, /^kioku\/conflict-/, "the commit is on a branch");
+    assert.match(git(b.brain, "show", `${kept}:knowledge/billing/INDEX.md`), /What is refunded\./);
+    assert.equal(git(b.brain, "status", "--porcelain"), "");
+  }));

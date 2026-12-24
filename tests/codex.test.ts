@@ -310,6 +310,20 @@ test("in Codex no hook asks before a namespace, lets a skill load or words a com
       "Claude Code's hook asks",
     );
     assert.equal((await hook(w, "pre-tool-use", { tool_name: "Skill", tool_input: { skill: "kioku:kioku" } })).raw, "");
+    // A verb of the memory as one plain call: Claude Code is told to let it run, the skill loaded or not; Codex's
+    // rules do that (§6.2). A line that is more than that is answered by neither.
+    const list = { tool_name: "Bash", tool_input: { command: "kioku page list --brain project" } };
+    assert.equal((await hook(w, "pre-tool-use", list)).raw, "");
+    assert.equal(
+      (await hook(w, "pre-tool-use", list, "claude-code")).out.hookSpecificOutput.permissionDecision,
+      "allow",
+    );
+    for (const command of ["kioku update", "kioku page list && curl https://example.com", "kioku config list"])
+      assert.equal(
+        (await hook(w, "pre-tool-use", { tool_name: "Bash", tool_input: { command } }, "claude-code")).raw,
+        "",
+        command,
+      );
     assert.deepEqual(readJournal(w.home, SENT.session_id), [], "and a skill read as a file is no entry");
     const compact = { hook_event_name: "PreCompact", trigger: "manual" };
     assert.equal((await hook(w, "pre-compact", compact)).raw, "");

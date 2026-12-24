@@ -108,7 +108,8 @@ the one running. Else it fetches and checks `kioku-plugin.tar.gz`, puts both
 under `versions/<version>/`, moves `current`, hands over to `kioku update
 --finish` of the new version, which runs `kioku brain refresh --all`, and
 removes every version but the previous. `<version>` takes a `v` before it, and
-needs a terminal unless with `--check` or `--dry-run`. A tool Homebrew
+needs a terminal unless with `--check` or `--dry-run`, which fetch the
+checksum and the release's `kioku.version` and never the bundle. A tool Homebrew
 installed answers `managed` with `brew upgrade kioku`.
 
 ```bash
@@ -780,7 +781,9 @@ Writes a page again in a more shared brain and retires the original.
 <!-- /generated -->
 
 The body is the page as it should read there. Kind, title, summary and aliases
-come from the original unless given; `evidence` is not copied. `--forget`
+come from the original unless given; `evidence` is not copied. From a personal
+brain `--summary` is required (`usage`) and the aliases are not carried: what
+the page said of itself was for one person. `--forget`
 deletes the original and `--keep` leaves it; by default it is retired. Two
 commits, destination first. Refused: a destination not more shared
 (`not_up`), an empty body, a Skill, a retired page.

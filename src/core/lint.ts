@@ -1,7 +1,8 @@
 import { isDescribed } from "./brain/namespace-index.ts";
+import { ensureKiokuDir } from "./fs/home.ts";
 import { readFolderConfig } from "./config/folder-config.ts";
 import { readReads, type ReadsState } from "./reads.ts";
-import { existsSync, mkdirSync, readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { FRONT_PAGE, isFrontPageAt, listMarkdown } from "./brain/brain.ts";
 import { frontPageAsCreated } from "./brain/front-page.ts";
@@ -408,7 +409,7 @@ export async function recordLint(
   reports: { key: string; report: LintReport }[],
   now: Date = new Date(),
 ): Promise<void> {
-  mkdirSync(join(home, ".kioku"), { recursive: true });
+  ensureKiokuDir(home);
   const lock = await acquireLock(join(home, ".kioku", "lock"));
   try {
     const all = readJson<Record<string, unknown>>(lintReportPath(home)) ?? {};

@@ -1,6 +1,6 @@
 import { spawn } from "node:child_process";
-import { closeSync, mkdirSync, openSync, statSync, writeSync } from "node:fs";
-import { join } from "node:path";
+import { ensureKiokuDir } from "../fs/home.ts";
+import { closeSync, openSync, statSync, writeSync } from "node:fs";
 import { syncLogPath } from "../state.ts";
 
 /**
@@ -24,7 +24,7 @@ export function startDetached(
   env: NodeJS.ProcessEnv,
   now: Date = new Date(),
 ): void {
-  mkdirSync(join(home, ".kioku"), { recursive: true });
+  ensureKiokuDir(home);
   const path = syncLogPath(home);
   const log = openSync(path, (statSync(path, { throwIfNoEntry: false })?.size ?? 0) > LOG_LIMIT ? "w" : "a");
   try {

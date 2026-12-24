@@ -1,6 +1,7 @@
 import { join } from "node:path";
 import { brainRepoOfFolder } from "../config/brain-ref.ts";
 import { FRONT_PAGE, readBrainConfig } from "../brain/brain.ts";
+import { linksIn } from "../brain/inside.ts";
 import { namespacesSection, withNamespaces, withoutNamespaces } from "../brain/front-page.ts";
 import { writeAtomic } from "../fs/atomic.ts";
 import type { BrainConfig } from "../config/folder-config.ts";
@@ -137,6 +138,8 @@ function settleFrontPage(root: string): boolean {
   const words = (text: string | undefined): string => withoutNamespaces(`${text ?? ""}\n`).trim();
   const kept = words(mine) === words(base) ? theirs : words(theirs) === words(base) ? mine : undefined;
   if (kept === undefined) return false;
+  // What the rebase laid in the tree is the other side's too: nothing is written into a brain that holds a link (§3.1).
+  if (linksIn(root).length > 0) return false;
   try {
     writeAtomic(join(root, FRONT_PAGE), withNamespaces(`${kept.trimEnd()}\n`, namespacesSection(root)));
     git(root, ["add", "--", FRONT_PAGE]);
@@ -156,8 +159,15 @@ function continueOverFrontPage(root: string): boolean {
       git(root, ["rebase", "--continue"], on);
       return true;
     } catch {
-      // Stopped again at a later commit, or this commit holds nothing now that the list is made again.
+      // Stopped again at a later commit: the next turn settles it.
       if (unmerged(root).length > 0) continue;
+      // Or this commit holds nothing now that the list is made again, and only then is it left out: a commit that
+      // could not be made for any other reason is the person's work, set aside by the caller with the rest.
+      try {
+        if (git(root, ["diff", "--cached", "--name-only"]) !== "") return false;
+      } catch {
+        return false;
+      }
       try {
         git(root, ["rebase", "--skip"], on);
         return true;
