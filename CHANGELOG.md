@@ -10,6 +10,10 @@ What changed in each version of Kioku. What is true now is in the
   stopped at its own lint, which read the bundle it had just built as source,
   so 0.11.0 has no release and no tag. This version is 0.11.0 with that fixed:
   what changed for a person or a machine is the section below.
+- **A release is rehearsed by its pull request.** The job that builds a
+  release ran only once `main` had moved, so what stopped it was found after
+  the merge. It now runs on the pull request into `main` too, on what the merge
+  would be; publishing still happens only for the push.
 
 ## 0.11.0
 

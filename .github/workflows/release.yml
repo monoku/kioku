@@ -8,12 +8,17 @@
 #
 # Two jobs. `build` runs everything that is not ours, the dependencies, the tests, Claude Code, and can write nothing:
 # it hands over the bundle it made before it ran any of them. `publish` holds the token that writes and runs only our
-# own script on what `build` handed over. Every action is pinned to a commit.
+# own script on what `build` handed over, and only for a push to main. Every action is pinned to a commit.
 name: release
 on:
   push:
     # Only main, which a pull request reaches: the token that writes runs only code that was reviewed and checked. A tag
     # pushed by hand publishes nothing; a publication that failed is run again from the Actions page.
+    branches: [main]
+  # The pull request that would be a release rehearses it: `build` runs on what the merge would be, the same steps
+  # in the same order, so what would stop the release stops its pull request, before main moves. `publish` never
+  # runs for one.
+  pull_request:
     branches: [main]
 permissions:
   contents: read
@@ -34,7 +39,8 @@ jobs:
         id: found
         env:
           GITHUB_TOKEN: ${{ github.token }}
-          BEFORE: ${{ github.event.before }}
+          # A push says what main was at before it; a pull request, what it would be merged into.
+          BEFORE: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || github.event.before }}
           AFTER: ${{ github.sha }}
         run: |
           mkdir release
@@ -95,7 +101,7 @@ jobs:
         run: pnpm test:plugin
   publish:
     needs: build
-    if: needs.build.outputs.tag != ''
+    if: github.event_name == 'push' && needs.build.outputs.tag != ''
     runs-on: ubuntu-latest
     permissions:
       contents: write

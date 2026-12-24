@@ -8,7 +8,9 @@ the tag `v<version>` on it (spec §6.4). The workflow is two jobs: `build`,
 which can write nothing, builds the assets first and then runs the checks;
 `publish`, the only one with the token that writes, runs
 `.github/scripts/publish-release.mjs` on what `build` handed over and nothing
-else. An action is added to a workflow by its commit, with its version in a
+else. `build` runs on the pull request into `main` too, on what the merge
+would be, so a release that would stop there stops its pull request first;
+`publish` runs only for the push. An action is added to a workflow by its commit, with its version in a
 comment; a test holds both.
 
 ## Before
@@ -44,7 +46,8 @@ published, and a release that went wrong is followed by the next patch.
 ## 2. Finish the branch
 
 What the pull request finds is fixed on the branch, with more commits; no new
-features go there. Everything the branch holds when it is merged is released.
+features go there. Its checks are `ci` and the `release` workflow's `build`,
+the rehearsal of the release: wait for both. Everything the branch holds when it is merged is released.
 
 ## 3. Merge
 
