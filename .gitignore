@@ -13,3 +13,5 @@ benchmarks/
 # (claude --plugin-dir plugins/claude-code); pnpm typecheck:plugin:real reads them
 plugins/claude-code/.claude-plugin/types/
 plugins/claude-code/tsconfig.json
+# What the release workflow hands from its build to its publication
+/release/

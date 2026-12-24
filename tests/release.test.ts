@@ -456,7 +456,11 @@ test("in a terminal the installer runs setup with its own arguments, and a setup
 
 test("the tag is v<version> and nothing else: a prefix in package.json is not read, and only a push to main releases, never a tag (§6.4)", () => {
   const release = readFileSync(new URL("../.github/workflows/release.yml", import.meta.url), "utf8");
-  assert.match(release, /^on:\n {2}push:\n(?: {4}#[^\n]*\n)* {4}branches: \[main\]\npermissions:/m);
+  assert.match(
+    release,
+    /^on:\n {2}push:\n(?: {4}#[^\n]*\n)* {4}branches: \[main\]\n(?: {2}#[^\n]*\n)* {2}pull_request:\n {4}branches: \[main\]\npermissions:/m,
+  );
+  assert.doesNotMatch(release, /pull_request_target/, "a pull request never runs with what main may do");
   assert.doesNotMatch(release, /^ {4}tags:/m, "a tag pushed by hand runs no code with the token that writes");
 
   const dir = mkdtempSync(join(tmpdir(), "kioku-tag-"));
@@ -607,6 +611,16 @@ test("the token that writes runs only our own script: what is not ours runs in a
   const [build, publish] = release.split(/^ {2}publish:\n/m) as [string, string];
   assert.doesNotMatch(build, /: write/, "the job that installs and tests can write nothing");
   assert.match(publish, /contents: write/);
+  assert.match(
+    publish,
+    /^ {4}needs: build\n {4}if: github\.event_name == 'push' && needs\.build\.outputs\.tag != ''\n/,
+    "a pull request rehearses the build and publishes nothing",
+  );
+  assert.match(
+    readFileSync(new URL("../.gitignore", import.meta.url), "utf8"),
+    /^\/release\/$/m,
+    "what the build hands over is not read as source by its own checks",
+  );
   assert.doesNotMatch(
     publish,
     /pnpm|npm |claude/,
