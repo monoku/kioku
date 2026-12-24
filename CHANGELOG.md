@@ -4,6 +4,13 @@ What changed in each version of Kioku. What is true now is in the
 [spec](docs/specs/README.md); what shapes it, in
 [How Kioku is designed](docs/explanation/design.md).
 
+## Unreleased
+
+- **0.11.0 is published as this version.** The workflow that publishes
+  stopped at its own lint, which read the bundle it had just built as source,
+  so 0.11.0 has no release and no tag. This version is 0.11.0 with that fixed:
+  what changed for a person or a machine is the section below.
+
 ## 0.11.0
 
 - **A brain that holds a symbolic link is not written to.** A write to a
